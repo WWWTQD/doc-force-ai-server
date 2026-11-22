@@ -35,6 +35,9 @@ RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/wh
         pyyaml \
     && pip install --no-cache-dir --no-deps vietocr
 
+# Cài đặt SDK Gemini cho stage LLM_POSTPROCESS (tách layer để giữ cache layer AI lớn phía trên)
+RUN pip install --no-cache-dir google-genai
+
 # Copy mã nguồn (bao gồm worker, app, training)
 COPY . .
 

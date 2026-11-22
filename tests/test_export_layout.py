@@ -237,3 +237,232 @@ def test_generate_docx_and_pdf_preserve_multicolumn_and_signature():
     pdf_bytes = generate_pdf_from_snapshot(snapshot)
     assert pdf_bytes.startswith(b"%PDF")
     assert len(pdf_bytes) > 5000
+
+
+def test_generate_docx_and_pdf_embed_logo_block():
+    import base64
+    from PIL import Image, ImageDraw
+
+    # Create a synthetic 120x120 circular emblem logo PNG data URL
+    img = Image.new("RGB", (120, 120), (255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse((12, 12, 108, 108), outline=(20, 60, 160), width=5)
+    draw.ellipse((32, 32, 88, 88), outline=(200, 30, 30), width=3)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    data_url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+    blocks = [
+        {
+            "id": "logo-1",
+            "type": "figure",
+            "order": 1,
+            "bbox": [240, 100, 380, 240],
+            "text": "[Logo tài liệu]",
+            "confidence": 0.99,
+            "imageDataUrl": data_url,
+            "style": {"textAlign": "center", "imageDataUrl": data_url},
+        },
+        *_sample_certificate_blocks(),
+    ]
+    snapshot = {
+        "documentId": "test-doc-logo",
+        "title": "Tai_lieu_co_logo",
+        "pages": [
+            {
+                "pageNumber": 1,
+                "layout": {
+                    "schemaVersion": 1,
+                    "pageNumber": 1,
+                    "width": 2576,
+                    "height": 3632,
+                    "blocks": blocks,
+                },
+            }
+        ],
+    }
+
+    docx_bytes = generate_docx_from_snapshot(snapshot)
+    parsed = docx.Document(io.BytesIO(docx_bytes))
+    assert len(parsed.inline_shapes) >= 1
+
+    pdf_bytes = generate_pdf_from_snapshot(snapshot)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 5000
+
+
+def test_generate_docx_and_pdf_letterhead_two_columns_and_custom_indent():
+    import base64
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (200, 70), (255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((6, 6, 64, 64), outline=(10, 10, 10), width=4)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    data_url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+    blocks = [
+        {
+            "id": "lh-logo",
+            "type": "figure",
+            "order": 1,
+            "bbox": [460, 420, 840, 510],
+            "text": "[Logo tài liệu]",
+            "confidence": 0.99,
+            "imageDataUrl": data_url,
+            "style": {"textAlign": "left", "isIndented": False, "layoutZone": "header_logo", "imageDataUrl": data_url},
+        },
+        {
+            "id": "lh-r1",
+            "type": "paragraph",
+            "order": 2,
+            "bbox": [940, 350, 1720, 400],
+            "text": "CÔNG TY TNHH ANH KHOA CAMERA RENTAL",
+            "confidence": 0.98,
+            "style": {"bold": True, "fontSizePt": 12.0, "textAlign": "left", "isIndented": False, "layoutZone": "header_right"},
+        },
+        {
+            "id": "lh-r2",
+            "type": "paragraph",
+            "order": 3,
+            "bbox": [948, 420, 1700, 460],
+            "text": "19 Nguyễn Đức Trung, Phường Thanh Khê, Thành phố",
+            "confidence": 0.97,
+            "style": {"fontSizePt": 11.5, "textAlign": "left", "isIndented": False, "layoutZone": "header_right"},
+        },
+        {
+            "id": "div-1",
+            "type": "paragraph",
+            "order": 4,
+            "bbox": [400, 620, 1720, 625],
+            "text": "────────────────────────────────────────────────────────",
+            "confidence": 0.99,
+            "style": {"textAlign": "center", "isIndented": False, "layoutZone": "divider"},
+        },
+        {
+            "id": "p-ind",
+            "type": "paragraph",
+            "order": 5,
+            "bbox": [450, 900, 1720, 1020],
+            "text": "Đoạn văn bản thụt đầu dòng 34pt chuẩn xác theo mô hình IndentAlignmentNet.",
+            "confidence": 0.98,
+            "style": {"fontSizePt": 13.0, "textAlign": "justify", "isIndented": True, "indentPt": 34.0},
+        },
+    ]
+    snapshot = {
+        "documentId": "test-lh",
+        "title": "Bien_ban_letterhead",
+        "pages": [{"pageNumber": 1, "layout": {"schemaVersion": 1, "pageNumber": 1, "width": 1944, "height": 2592, "blocks": blocks}}],
+    }
+
+    docx_bytes = generate_docx_from_snapshot(snapshot)
+    parsed = docx.Document(io.BytesIO(docx_bytes))
+    assert len(parsed.tables) == 1
+    assert len(parsed.tables[0].columns) == 2
+    assert len(parsed.inline_shapes) >= 1
+    assert "ANH KHOA CAMERA RENTAL" in parsed.tables[0].rows[0].cells[1].text
+    ind_paras = [p for p in parsed.paragraphs if "34pt" in p.text]
+    assert len(ind_paras) == 1
+    assert abs(ind_paras[0].paragraph_format.first_line_indent.pt - 34.0) < 0.5
+
+    pdf_bytes = generate_pdf_from_snapshot(snapshot)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 5000
+
+
+def test_generate_docx_and_pdf_nested_inline_bold_italic_underline():
+    blocks = [
+        {
+            "id": "mix-1",
+            "type": "paragraph",
+            "order": 1,
+            "bbox": [300, 400, 1700, 620],
+            "text": (
+                "Đoạn thường mở đầu. "
+                "<u>***Mâu thuẫn kinh tế cơ bản đậm nghiêng gạch chân***</u> "
+                "tiếp tục bằng *con đường bạo lực* và <u>**nhấn mạnh đậm gạch chân**</u>."
+            ),
+            "confidence": 0.96,
+            "style": {"fontSizePt": 13.0, "textAlign": "justify", "isIndented": True, "indentPt": 28.0},
+        }
+    ]
+    snapshot = {
+        "documentId": "test-inline-nested",
+        "title": "Nested_Inline_Formatting",
+        "pages": [{"pageNumber": 1, "layout": {"schemaVersion": 1, "pageNumber": 1, "width": 1944, "height": 2592, "blocks": blocks}}],
+    }
+
+    docx_bytes = generate_docx_from_snapshot(snapshot)
+    parsed = docx.Document(io.BytesIO(docx_bytes))
+    p = next(p for p in parsed.paragraphs if "Mâu thuẫn" in p.text)
+    biu_runs = [r for r in p.runs if "Mâu thuẫn" in r.text]
+    assert len(biu_runs) == 1
+    assert biu_runs[0].bold is True
+    assert biu_runs[0].italic is True
+    assert biu_runs[0].underline is True
+    it_runs = [r for r in p.runs if "con đường bạo lực" in r.text]
+    assert len(it_runs) == 1 and it_runs[0].italic is True and not it_runs[0].bold
+    bu_runs = [r for r in p.runs if "nhấn mạnh đậm" in r.text]
+    assert len(bu_runs) == 1 and bu_runs[0].bold is True and bu_runs[0].underline is True
+
+    pdf_bytes = generate_pdf_from_snapshot(snapshot)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 5000
+
+
+def test_generate_docx_and_pdf_table_multiline_cells_and_col_widths():
+    blocks = [
+        {
+            "id": "tbl-ml-1",
+            "type": "table",
+            "order": 1,
+            "bbox": [180, 700, 1740, 2100],
+            "text": "STT | YÊU CẦU | NỘI DUNG | DEADLINE",
+            "confidence": 0.98,
+            "style": {"fontFamily": "Times New Roman", "fontSizePt": 12.0, "textAlign": "left", "bold": False, "isIndented": False},
+            "tableData": {
+                "headers": ["STT", "YÊU CẦU", "NỘI DUNG", "DEADLINE"],
+                "colWidths": [0.08, 0.17, 0.53, 0.22],
+                "rows": [
+                    [
+                        "1",
+                        "Đặt tên team, slogan.",
+                        "- Tên đội ngắn gọn, dễ nhớ.\n- Không sử dụng từ ngữ vi phạm.\n- Gửi về mail BTC:",
+                        "07h00p\n10/08/2025",
+                    ],
+                    ["", "", "", ""],
+                ],
+            },
+        }
+    ]
+    snapshot = {
+        "documentId": "test-tbl-ml",
+        "title": "Bang_nhieu_dong_trong_o",
+        "pages": [{"pageNumber": 1, "layout": {"schemaVersion": 1, "pageNumber": 1, "width": 1944, "height": 2592, "blocks": blocks}}],
+    }
+
+    docx_bytes = generate_docx_from_snapshot(snapshot)
+    parsed = docx.Document(io.BytesIO(docx_bytes))
+    assert len(parsed.tables) == 1
+    tbl = parsed.tables[0]
+    assert len(tbl.rows) == 3 and len(tbl.columns) == 4
+    # Ô NỘI DUNG phải có đúng 3 đoạn tách dòng riêng biệt
+    content_cell = tbl.rows[1].cells[2]
+    assert len(content_cell.paragraphs) == 3
+    assert content_cell.paragraphs[0].text.startswith("- Tên đội")
+    assert content_cell.paragraphs[1].text.startswith("- Không sử dụng")
+    assert content_cell.paragraphs[2].text.startswith("- Gửi về mail")
+    # Ô DEADLINE phải có đúng 2 dòng (07h00p và 10/08/2025)
+    dl_cell = tbl.rows[1].cells[3]
+    assert len(dl_cell.paragraphs) == 2
+    assert dl_cell.paragraphs[0].text == "07h00p"
+    assert dl_cell.paragraphs[1].text == "10/08/2025"
+    # Cột NỘI DUNG rộng hơn hẳn cột STT
+    assert tbl.rows[0].cells[2].width > tbl.rows[0].cells[0].width * 3
+
+    pdf_bytes = generate_pdf_from_snapshot(snapshot)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 5000
+
+

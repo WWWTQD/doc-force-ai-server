@@ -73,7 +73,7 @@ except Exception:
 
 import cv2
 import requests
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 
 from preprocessor import ImagePreprocessor
 from ocr_engine import OCREngine
@@ -91,8 +91,21 @@ try:
 except ImportError:
     pass
 
-load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"), override=True)
-load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"), override=True)
+# Ưu tiên biến môi trường của hệ thống / Docker Compose (override=False),
+# sau đó mới fallback sang worker/.env rồi ../.env khi chạy local.
+_WORKER_ENV_PATH = os.path.join(os.path.dirname(__file__), ".env")
+_ROOT_ENV_PATH = os.path.join(os.path.dirname(__file__), "..", ".env")
+load_dotenv(dotenv_path=_WORKER_ENV_PATH, override=False)
+load_dotenv(dotenv_path=_ROOT_ENV_PATH, override=False)
+# Nếu Docker Compose truyền GEMINI_API_KEY="" (rỗng), vẫn cho phép lấy từ worker/.env hoặc ../.env
+if not os.environ.get("GEMINI_API_KEY", "").strip():
+    for _env_p in (_WORKER_ENV_PATH, _ROOT_ENV_PATH):
+        if os.path.isfile(_env_p):
+            _vals = dotenv_values(_env_p)
+            _k = (_vals.get("GEMINI_API_KEY") or "").strip()
+            if _k:
+                os.environ["GEMINI_API_KEY"] = _k
+                break
 
 def _configure_worker_logging(clear_file: bool = False):
     root = logging.getLogger()
@@ -366,6 +379,33 @@ def _process_ocr_job(job: dict, pipeline: ScanPipeline):
     lease_token = job["leaseToken"]
     pages = job.get("pages", [])
     n_pages = max(1, len(pages))
+    raw_opts = job.get("options") if isinstance(job.get("options"), dict) else {}
+    ui_gemini_key = str(raw_opts.get("geminiApiKey") or "").strip()
+    if ui_gemini_key and len(ui_gemini_key) >= 16:
+        prev_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        os.environ["GEMINI_API_KEY"] = ui_gemini_key
+        os.environ["LLM_PROVIDER"] = "gemini"
+        os.environ["LLM_CLOUD_CONSENT"] = "true"
+        if ui_gemini_key != prev_key:
+            try:
+                from gemini_provider import reset_gemini_process_state
+                reset_gemini_process_state()
+                LOG.info("  ✓ Đã kích hoạt trực tiếp GEMINI_API_KEY từ giao diện Web UI!")
+            except Exception:
+                pass
+            try:
+                # Lưu vào worker/.env (được .gitignore bảo vệ) để các job tiếp theo tự động có key
+                if os.path.isfile(_WORKER_ENV_PATH):
+                    with open(_WORKER_ENV_PATH, "r", encoding="utf-8") as fh_r:
+                        env_lines = [ln for ln in fh_r.readlines() if not ln.strip().startswith("GEMINI_API_KEY=")]
+                else:
+                    env_lines = []
+                env_lines.append(f"GEMINI_API_KEY={ui_gemini_key}\n")
+                with open(_WORKER_ENV_PATH, "w", encoding="utf-8") as fh_w:
+                    fh_w.writelines(env_lines)
+            except Exception:
+                pass
+
     job_options = parse_scan_options(
         job,
         default_llm=ENABLE_LLM_POSTPROCESS,
@@ -632,12 +672,16 @@ def main():
         LOG.warning("Không thể khởi tạo RestorationService: %s", exc)
 
     LOG.info(
-        "✓ Gemini Post-OCR (llm_postprocessor): mặc định=%s | model=%s | fallback=%s",
+        "✓ Gemini Post-OCR (llm_postprocessor): mặc định=%s | provider=%s | consent=%s | api_key=%s | model=%s | vlm_crops=%s | fallback=%s",
         "BẬT" if ENABLE_LLM_POSTPROCESS else "TẮT",
-        os.environ.get("LLM_MODEL", "gemini-3.5-flash-lite"),
+        os.environ.get("LLM_PROVIDER", "mock"),
+        os.environ.get("LLM_CLOUD_CONSENT", "false"),
+        "ĐÃ CẤU HÌNH" if os.environ.get("GEMINI_API_KEY", "").strip() else "CHƯA CÓ KEY",
+        os.environ.get("LLM_MODEL", "gemini-2.5-flash"),
+        os.environ.get("LLM_MAX_VLM_CROPS", "0"),
         os.environ.get(
             "LLM_FALLBACK_MODEL",
-            "gemini-3.1-flash-lite,gemini-3.5-flash,gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash",
+            "gemini-2.5-flash-lite,gemini-2.0-flash",
         ),
     )
 

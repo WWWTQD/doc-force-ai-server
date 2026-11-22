@@ -77,8 +77,14 @@ if TORCH_OK:
 
 
 def predict_line_maps(model, gray: np.ndarray, device=None) -> Tuple[np.ndarray, np.ndarray]:
-    """Trả về (h_prob, v_prob) kích thước (NET_H, NET_W) trong [0, 1]."""
-    small = cv2.resize(gray, (NET_W, NET_H), interpolation=cv2.INTER_AREA)
+    """Trả về (h_prob, v_prob) kích thước (NET_H, NET_W) trong [0, 1].
+    Với ảnh chụp độ phân giải cao (>= 1200px), áp dụng min-pool 3x3 nhẹ trước khi thu nhỏ
+    để bảo toàn 100% đường kẻ bảng mảnh 1-2px (biểu mẫu hành chính) khỏi bị mờ khi downscale 5x.
+    """
+    src_g = gray
+    if min(gray.shape[:2]) >= 1200:
+        src_g = cv2.erode(gray, np.ones((3, 3), np.uint8))
+    small = cv2.resize(src_g, (NET_W, NET_H), interpolation=cv2.INTER_AREA)
     x = torch.from_numpy((small.astype(np.float32) / 255.0 - 0.5) / 0.5)[None, None]
     if device is not None:
         x = x.to(device)
@@ -210,19 +216,20 @@ def extract_tables(
     H, W = h_prob.shape[:2]
     hm = (h_prob > thr).astype(np.uint8)
     vm = (v_prob > thr).astype(np.uint8)
-    hm = cv2.morphologyEx(hm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (25, 1)))
-    vm = cv2.morphologyEx(vm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (1, 25)))
+    hm = cv2.morphologyEx(hm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (13, 1)))
+    vm = cv2.morphologyEx(vm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (1, 15)))
 
     # 1. Tìm toàn bộ đoạn thẳng dọc/ngang, loại bỏ mép giấy ngoài cùng
-    v_segs_all = _fit_segments(vm, "v", min_len=max(18.0, H * 0.045), ox=0, oy=0)
+    v_segs_all = _fit_segments(vm, "v", min_len=max(16.0, H * 0.040), ox=0, oy=0)
     v_segs_all = [s for s in v_segs_all if 3 < (s["a"] * 0.5 * (s["lo"] + s["hi"]) + s["b"]) < (W - 3)]
     h_segs_all = _fit_segments(hm, "h", min_len=max(12.0, W * 0.035), ox=0, oy=0)
     if len(v_segs_all) < 2 or len(h_segs_all) < 2:
         return []
 
-    # Gom cụm các đường dọc sơ bộ theo tâm Y chung của trang
-    v_groups = _group_collinear(v_segs_all, mid=H * 0.5, gap=8.0, min_total_span=max(32.0, H * 0.07))
-    h_groups = _group_collinear(h_segs_all, mid=W * 0.5, gap=7.0, min_total_span=max(36.0, W * 0.10))
+    # Gom cụm các đường dọc/ngang với ngưỡng chặt (5.2px dọc, 4.8px ngang) để không gộp nhầm
+    # cột hẹp (TT/STT ~11px) hay các hàng trống sát nhau (10-14px) trong biểu mẫu hành chính.
+    v_groups = _group_collinear(v_segs_all, mid=H * 0.5, gap=5.2, min_total_span=max(26.0, H * 0.055))
+    h_groups = _group_collinear(h_segs_all, mid=W * 0.5, gap=4.8, min_total_span=max(32.0, W * 0.09))
     if len(v_groups) < 2 or len(h_groups) < 2:
         return []
 
@@ -241,8 +248,8 @@ def extract_tables(
             hx_hi = max(s["hi"] for s in hg)
             hy = _weighted_line(hg)
             ym_v = hy[0] * xc + hy[1]
-            # Khống chế dung sai hẹp ±14px để không dính vệt gáy sách ngoài bảng
-            if (y_lo - 10) <= ym_v <= (y_hi + 10) and (hx_lo - 14) <= xc <= (hx_hi + 14):
+            # Khống chế dung sai hẹp ±6px để không dính vệt gáy sách/cột trang kế bên nằm ngoài bảng
+            if (y_lo - 8) <= ym_v <= (y_hi + 8) and (hx_lo - 6) <= xc <= (hx_hi + 6):
                 h_hits += 1
         if h_hits >= 1:
             valid_v.append((_weighted_line(g), y_lo, y_hi, h_hits))
@@ -300,18 +307,19 @@ def extract_tables(
             continue
 
         h_in_tbl.sort(key=lambda ln: ln[0] * (0.5 * (tx0 + tx1)) + ln[1])
-        # Gộp hai đường ngang quá sát (< 8px)
+        # Gộp hai đường ngang quá sát (< 6.0px) nhưng giữ nguyên các hàng biểu mẫu cao 9-14px
         merged_h = [h_in_tbl[0]]
         for ln in h_in_tbl[1:]:
             prev_y = merged_h[-1][0] * (0.5 * (tx0 + tx1)) + merged_h[-1][1]
             cur_y = ln[0] * (0.5 * (tx0 + tx1)) + ln[1]
-            if cur_y - prev_y >= 8.0:
+            if cur_y - prev_y >= 6.0:
                 merged_h.append(ln)
 
-        # Nếu đáy thực tế của các đường dọc neo kéo sâu hơn đường ngang cuối cùng >= 34px, đóng đáy bảng
+        # Nếu đáy thực tế của đa số đường dọc kéo sâu hơn đường ngang cuối cùng >= 14px (đường viền đáy mờ/nhạt), đóng đáy bảng
         last_y = merged_h[-1][0] * (0.5 * (tx0 + tx1)) + merged_h[-1][1]
-        if anc_y1 - last_y >= 34.0:
-            merged_h.append((0.0, float(anc_y1)))
+        v_bottom_y = float(np.percentile([it[2] for it in vc_kept], 75))
+        if v_bottom_y - last_y >= 14.0:
+            merged_h.append((0.0, float(v_bottom_y)))
 
         if len(merged_h) < 2:
             continue

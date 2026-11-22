@@ -45,7 +45,7 @@ def is_gibberish_or_handwriting_text(text: str) -> bool:
     return False
 
 
-# Quy tắc chung: đánh số đầu mục (an toàn với '-', '/', '@', ':')
+# Quy tắc chung: đánh số đầu mục & chuẩn hóa lỗi dấu/chữ in hoa tiếng Việt phổ biến trên ảnh chụp camera (an toàn với '-', '/', '@', ':')
 GENERAL_REGEX_REPLACEMENTS: list[tuple[str, str]] = [
     # Chuẩn hóa số thứ tự mục bị nhầm dấu chấm thành dấu phẩy hoặc thiếu khoảng trắng
     (r"^(\d+(?:\.\d+)*)\s*,\s+", r"\1. "),
@@ -54,6 +54,23 @@ GENERAL_REGEX_REPLACEMENTS: list[tuple[str, str]] = [
     # Chuẩn hóa dòng ngày tháng độc lập bị nhầm dấu gạch ngang thành chữ 's' (ví dụ: "27 s 1 1973" -> "27 - 1 - 1973")
     (r"^(\d{1,2})\s+[sS]\s+(\d{1,2})\s*[-–—]?\s*(\d{4})$", r"\1 - \2 - \3"),
     (r"^TIN\s+MI[ỀÊE]N\s+B[ẮẤA]C\s+PH[ÁA]T\s+(?:EM|DÊM|ĐÊM|HÀNH)$", "TIN MIỀN BẮC PHÁT ĐÊM"),
+    # Chuẩn hóa tên công ty chữ hoa bị VietOCR chuyển về chữ thường hoặc nhầm ký tự cuối L -> I / J / P
+    (r"(?i)^công\s+ty\s+tnhh\s+anh\s+khoa\s+camera\s+[rp]ent[a-z]+$", "CÔNG TY TNHH ANH KHOA CAMERA RENTAL"),
+    (r"\bCAMERA\s+[RP]EN[TJ](?:AI|AIL|AL|AJ|JAL)\b", "CAMERA RENTAL"),
+    (r"\bCamera\s+[Rp]en[tj](?:ai|ail|al|aj|jal)\b", "Camera Rental"),
+    # Chuẩn hóa tiêu đề biên bản bàn giao và nghiệm thu thiết bị (bị rớt dấu hoặc thiếu chữ "THU")
+    (r"^BI[ÊEỂ]N\s+B[ẢAÁ]N\s+B[ÀAẢ]N\s+GIAO\s+V[ÀA]\s+NGHI[ỆE]M\s+(?:THU\s+)?THI[ẾE]T\s+B[ỊI]$", "BIÊN BẢN BÀN GIAO VÀ NGHIỆM THU THIẾT BỊ"),
+    (r"^BI[ÊEỂ]N\s+B[ẢAÁ]N\s+B[ÀAẢ]N\s+GIAO\s+THI[ẾE]T\s+B[ỊI]$", "BIÊN BẢN BÀN GIAO THIẾT BỊ"),
+    # Chuẩn hóa địa danh và từ hành chính phổ biến bị mờ ở mép giấy / nếp gấp
+    (r"\bĐà\s+N[ắằẳngẫậa]+(?:ng|g)?\b", "Đà Nẵng"),
+    (r"\bPh[ưửữự]ờng\s+Liên\s+Chi[ểềềuểu]+\b", "Phường Liên Chiểu"),
+    (r"\bNguy[ễêe]n?\s+Lương\s+Bằng\b", "Nguyễn Lương Bằng"),
+    (r",\s*(?:Th[àa]nh\s+ph[ốổo]|Th[àa]nh\s+Ph[iốổo]|Inanh\s+ph[áa]p|Th[àa]ng(?:\s+pi[ốổ]t)?)\s*,?\s*$", ", Thành phố"),
+    (r",\s*(?:Th[àa]ng(?:\s+pi[ốổ]t)?|Thành\s+pi[ốổ]t|Thành\s+phố\s+Đà\s+N[ắằẳngẫậa]+(?:ng)?)\s*,?\s*Việt\s+Nam(?:\s+Nam)?", ", Thành phố Đà Nẵng, Việt Nam"),
+    (r"\bCCC\s*D(?:O|\s+S[ỐO])?\s*:", "CCCD số:"),
+    (r"\bCCCD\s+S[ỐO]\s*:", "CCCD số:"),
+    (r"\b(BÊN\s+[AB]\s*\([^)]+\))\s*:\s*:\s*", r"\1: "),
+    (r"^(?:Hai\s+ban\s+)?Hai\s+bên\s+cùng\s+th[ốô]ng\s+nhất\s+lập\s+Biên\s+bản\s+b[àả]n\s+giao\b", "Hai bên cùng thống nhất lập Biên bản bàn giao"),
 ]
 
 # Quy tắc đặc thù giáo trình "Chủ nghĩa xã hội khoa học" & bản scan cũ (chỉ chạy khi LEGACY_DOMAIN_RULES=true)

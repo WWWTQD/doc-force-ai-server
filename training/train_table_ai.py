@@ -103,22 +103,57 @@ def render_sample(seed: int):
     ink = rng.randint(15, 90)
     gt: Optional[Tuple[int, int]] = None
 
-    has_table = rng.random() < 0.8
+    has_table = rng.random() < 0.82
     if has_table:
-        n_cols = rng.randint(2, 6)
-        n_rows = rng.randint(2, 9)
-        tw = rng.randint(int(RW * 0.55), int(RW * 0.92))
-        row_h = [rng.randint(46, 110) for _ in range(n_rows)]
+        mode_r = rng.random()
+        if mode_r < 0.35:
+            # Kiểu 1: Bảng biểu mẫu hành chính (vd Mẫu CT01, Biên bản) có hàng tiêu đề 2 dòng + 4-8 hàng trống/bán trống mỏng, cột đầu TT/STT rất hẹp, đường kẻ mảnh nhạt!
+            tbl_mode = "admin_form"
+            n_cols = rng.randint(3, 8)
+            n_rows = rng.randint(4, 10)
+            hdr_h = rng.randint(42, 74)
+            data_h = rng.randint(24, 42)
+            row_h = [hdr_h] + [max(22, data_h + rng.randint(-2, 3)) for _ in range(n_rows - 1)]
+        elif mode_r < 0.70:
+            # Kiểu 2: Bảng kế hoạch / nhiệm vụ có ô rất cao chứa nhiều dòng gạch đầu dòng (- / +) và cột rộng không đều
+            tbl_mode = "tall_multiline"
+            n_cols = rng.randint(3, 6)
+            n_rows = rng.randint(2, 5)
+            row_h = [rng.randint(42, 70)] + [rng.randint(130, 310) for _ in range(n_rows - 1)]
+        else:
+            # Kiểu 3: Bảng dữ liệu chuẩn / bảng điểm / hóa đơn
+            tbl_mode = "dense_data"
+            n_cols = rng.randint(2, 7)
+            n_rows = rng.randint(3, 10)
+            row_h = [rng.randint(42, 95) for _ in range(n_rows)]
+
+        tw = rng.randint(int(RW * 0.62), int(RW * 0.92))
         th = sum(row_h)
-        max_th = int(RH * 0.78)
+        max_th = int(RH * 0.86)
         if th > max_th:
-            row_h = [max(40, int(h * max_th / th)) for h in row_h]
+            row_h = [max(22, int(h * max_th / th)) for h in row_h]
             th = sum(row_h)
-        weights = [rng.uniform(0.6, 1.8) for _ in range(n_cols)]
-        col_w = [max(80, int(tw * w / sum(weights))) for w in weights]
+        if tbl_mode == "admin_form":
+            # Cột 0 (TT/STT) cực hẹp (26..48px), các cột còn lại đa dạng
+            weights = [rng.uniform(0.22, 0.38)] + [rng.uniform(0.70, 2.2) for _ in range(n_cols - 1)]
+            min_cw = 26
+        elif tbl_mode == "tall_multiline" and n_cols >= 3:
+            weights = [rng.uniform(0.32, 0.72) for _ in range(n_cols)]
+            wide_col = rng.randint(1, n_cols - 1)
+            weights[wide_col] = rng.uniform(2.2, 3.6)
+            min_cw = 42
+        else:
+            weights = [rng.uniform(0.55, 1.85) for _ in range(n_cols)]
+            min_cw = 42
+        col_w = [max(min_cw, int(tw * w / sum(weights))) for w in weights]
         tw = sum(col_w)
+        if tw > RW - 16:
+            sc_w = float(RW - 18) / float(tw)
+            col_w = [max(24, int(c * sc_w)) for c in col_w]
+            tw = sum(col_w)
         x0 = rng.randint(8, max(9, RW - tw - 8))
-        y0 = rng.randint(24, max(25, RH - th - 24))
+        y_top_max = max(25, RH - th - 10)
+        y0 = rng.randint(16, y_top_max)
         xs = [x0]
         for w in col_w:
             xs.append(xs[-1] + w)
@@ -127,22 +162,24 @@ def render_sample(seed: int):
             ys.append(ys[-1] + h)
 
         # đoạn văn phía trên/dưới bảng
-        if rng.random() < 0.6:
+        if rng.random() < 0.72:
             _draw_paragraph(d, rng, 10, y0 - 14, ink)
-        if rng.random() < 0.6:
+        if rng.random() < 0.60 and ys[-1] < RH - 65:
             _draw_paragraph(d, rng, ys[-1] + 14, RH - 10, ink)
 
-        t = rng.choice([2, 3, 3, 4, 5])
-        line_ink = min(140, ink + rng.randint(0, 40))
-        style = rng.choice(["full", "full", "full", "outer_thick"])
+        # Bao gồm cả đường kẻ siêu mảnh (1-2px) và nhạt màu xám (line_ink 85..185) giống tờ khai hành chính chụp camera
+        t = rng.choice([1, 2, 2, 3]) if tbl_mode == "admin_form" else rng.choice([2, 2, 3, 3, 4])
+        line_ink = min(185, ink + rng.randint(25, 110)) if tbl_mode == "admin_form" else min(175, ink + rng.randint(0, 75))
+        style = rng.choice(["full", "full", "outer_thick", "faint_bottom"])
 
         def thick(is_outer: bool) -> int:
-            return t + 2 if (style == "outer_thick" and is_outer) else t
+            return t + 1 if (style == "outer_thick" and is_outer) else t
 
         for ri, y in enumerate(ys):
             tt = thick(ri in (0, len(ys) - 1))
             box = [xs[0] - tt // 2, y - tt // 2, xs[-1] + tt // 2, y + tt // 2]
-            d.rectangle(box, fill=line_ink)
+            cur_ink = min(205, line_ink + rng.randint(18, 42)) if (style == "faint_bottom" and ri == len(ys) - 1) else line_ink
+            d.rectangle(box, fill=cur_ink)
             hm[max(0, box[1]):box[3] + 1, max(0, box[0]):box[2] + 1] = 1
         for ci, x in enumerate(xs):
             tt = thick(ci in (0, len(xs) - 1))
@@ -150,27 +187,56 @@ def render_sample(seed: int):
             d.rectangle(box, fill=line_ink)
             vm[max(0, box[1]):box[3] + 1, max(0, box[0]):box[2] + 1] = 1
 
+        empty_data_rows = (tbl_mode == "admin_form") and (rng.random() < 0.72)
         for r in range(n_rows):
+            if r > 0 and empty_data_rows:
+                # 72% biểu mẫu hành chính có hàng dữ liệu để trống hoàn toàn (giống Mẫu CT01!)
+                if rng.random() < 0.85:
+                    continue
             ch = ys[r + 1] - ys[r]
-            px = int(np.clip(ch * 0.42, 14, 32))
+            px = int(np.clip(ch * 0.42, 13, 26)) if ch < 120 else rng.randint(16, 24)
             for c in range(n_cols):
                 cw = xs[c + 1] - xs[c]
                 header = r == 0
-                bold = header and rng.random() < 0.7
-                italic = (not header) and rng.random() < 0.06
+                bold = header and rng.random() < 0.80
+                italic = (not header) and rng.random() < 0.08
                 font = _font(_pick_font(rng, bold, italic), px)
-                if rng.random() < 0.22:
-                    text = str(rng.randint(1, 9999))
+                if header and ch >= 46 and cw >= 64 and rng.random() < 0.55:
+                    # Tiêu đề cột 2 dòng căn giữa (vd "Họ, chữ đệm\nvà tên")
+                    l1 = _fit_text(random_vietnamese_line(rng, min_words=2, max_words=3, allow_upper=False, allow_numbering=False), font, cw - 10)
+                    l2 = _fit_text(random_vietnamese_line(rng, min_words=1, max_words=2, allow_upper=False, allow_numbering=False), font, cw - 10)
+                    if l1:
+                        d.text((xs[c] + max(4, (cw - int(font.getlength(l1))) // 2), ys[r] + 6), l1, fill=ink, font=font)
+                    if l2:
+                        d.text((xs[c] + max(4, (cw - int(font.getlength(l2))) // 2), ys[r] + 8 + px), l2, fill=ink, font=font)
+                elif not header and ch >= 120 and cw >= 160:
+                    line_step = int(px * rng.uniform(1.25, 1.48))
+                    max_lines = max(2, min(10, (ch - 14) // max(14, line_step)))
+                    n_lines_cell = rng.randint(max(2, max_lines - 2), max_lines)
+                    yy_c = ys[r] + 7
+                    for li in range(n_lines_cell):
+                        if yy_c + px >= ys[r + 1] - 4:
+                            break
+                        prefix = rng.choice(["- ", "+ ", ""]) if li in (0, 2, 4) else ""
+                        nw = rng.randint(3, 8)
+                        raw_ln = prefix + random_vietnamese_line(rng, min_words=nw, max_words=nw, allow_upper=False, allow_numbering=False)
+                        line_txt = _fit_text(raw_ln, font, cw - 14)
+                        if line_txt:
+                            d.text((xs[c] + 7, yy_c), line_txt, fill=ink, font=font)
+                        yy_c += line_step
                 else:
-                    nw = rng.randint(1, 2 if cw < 150 else 4)
-                    text = random_vietnamese_line(rng, min_words=nw, max_words=nw, allow_upper=header and rng.random() < 0.3,
-                                                  allow_numbering=False)
-                text = _fit_text(text, font, cw - 14)
-                if not text:
-                    continue
-                tw_txt = int(font.getlength(text))
-                tx = xs[c] + (cw - tw_txt) // 2 if rng.random() < 0.3 else xs[c] + 7
-                d.text((tx, ys[r] + (ch - px) // 2 - 2), text, fill=ink, font=font)
+                    if rng.random() < 0.25 or cw < 42:
+                        text = "TT" if (header and cw < 46) else str(rng.randint(1, 99))
+                    else:
+                        nw = rng.randint(1, 2 if cw < 150 else 4)
+                        text = random_vietnamese_line(rng, min_words=nw, max_words=nw, allow_upper=header and rng.random() < 0.4,
+                                                      allow_numbering=False)
+                    text = _fit_text(text, font, max(12, cw - 10))
+                    if not text:
+                        continue
+                    tw_txt = int(font.getlength(text))
+                    tx = xs[c] + max(3, (cw - tw_txt) // 2) if rng.random() < 0.45 else xs[c] + 5
+                    d.text((tx, ys[r] + max(2, (ch - px) // 2 - 2)), text, fill=ink, font=font)
         gt = (n_rows, n_cols)
     else:
         _draw_paragraph(d, rng, 10, RH - 10, ink)
@@ -180,11 +246,11 @@ def render_sample(seed: int):
 
     img = np.array(page, dtype=np.uint8)
 
-    # hình học: nghiêng + phối cảnh, áp dụng giống nhau cho ảnh và nhãn
-    ang = rng.uniform(-2.5, 2.5)
+    # hình học: nghiêng ±3.2° + phối cảnh, áp dụng giống nhau cho ảnh và nhãn
+    ang = rng.uniform(-3.2, 3.2)
     M = cv2.getRotationMatrix2D((RW / 2, RH / 2), ang, 1.0)
     M3 = np.vstack([M, [0, 0, 1]])
-    j = rng.uniform(0, 16)
+    j = rng.uniform(0, 18)
     src = np.float32([[0, 0], [RW, 0], [RW, RH], [0, RH]])
     dst = src + np_rng.uniform(-j, j, size=(4, 2)).astype(np.float32)
     P = cv2.getPerspectiveTransform(src, dst)
@@ -194,10 +260,14 @@ def render_sample(seed: int):
     vm = cv2.warpPerspective(vm, G, (RW, RH), flags=cv2.INTER_LINEAR, borderValue=0)
 
     img = apply_camera_optics(img, rng, np_rng, max_skew_deg=0.0)
+    # 40% mô phỏng phân bố ảnh đã tẩy trắng (Soft-Normalize / U-Net v5.1)
+    if rng.random() < 0.40:
+        p94 = max(175.0, float(np.percentile(img, 94)))
+        img = np.clip((img.astype(np.float32) / p94) * 252.0, 0.0, 255.0).astype(np.uint8)
 
     img = cv2.resize(img, (NET_W, NET_H), interpolation=cv2.INTER_AREA)
-    hm = (cv2.resize(hm.astype(np.float32), (NET_W, NET_H), interpolation=cv2.INTER_AREA) > 0.3).astype(np.uint8)
-    vm = (cv2.resize(vm.astype(np.float32), (NET_W, NET_H), interpolation=cv2.INTER_AREA) > 0.3).astype(np.uint8)
+    hm = (cv2.resize(hm.astype(np.float32), (NET_W, NET_H), interpolation=cv2.INTER_AREA) > 0.22).astype(np.uint8)
+    vm = (cv2.resize(vm.astype(np.float32), (NET_W, NET_H), interpolation=cv2.INTER_AREA) > 0.22).astype(np.uint8)
     return img, hm, vm, gt
 
 
@@ -264,6 +334,7 @@ def main():
     ap.add_argument("--bs", type=int, default=8)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--threads", type=int, default=10)
+    ap.add_argument("--resume", type=str, default="")
     ap.add_argument("--out", type=str, default=None)
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
@@ -273,16 +344,22 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
     t0 = time.time()
-    tr = build_set([1_000_000 + i for i in range(args.train)])
-    va = build_set([9_000_000 + i for i in range(args.val)])
-    print(f"[TableAI] Sinh {args.train} train + {args.val} val mẫu trong {time.time() - t0:.1f}s", flush=True)
+    tr = build_set([2_000_000 + i for i in range(args.train)])
+    va = build_set([9_500_000 + i for i in range(args.val)])
+    print(f"[TableAI] Sinh {args.train} train + {args.val} val mẫu (gồm bảng nhiều dòng & viền mờ) trong {time.time() - t0:.1f}s", flush=True)
 
     model = TableLineNet()
+    best = -1.0
+    if args.resume and os.path.exists(args.resume):
+        ckpt = torch.load(args.resume, map_location="cpu", weights_only=False)
+        model.load_state_dict(ckpt.get("state_dict", ckpt), strict=False)
+        f10, ex0, det0, fpn0 = evaluate(model, *va)
+        best = ex0 + f10 - fpn0
+        print(f"[TableAI] Resume từ {args.resume}: val pixelF1={f10:.4f} | exact={ex0:.4f} | det={det0:.4f} | fp={fpn0:.4f}", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     steps = args.epochs * ((args.train + args.bs - 1) // args.bs)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=steps, pct_start=0.15)
     rng = np.random.default_rng(0)
-    best = -1.0
     for ep in range(1, args.epochs + 1):
         model.train()
         order = rng.permutation(args.train)

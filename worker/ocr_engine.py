@@ -154,6 +154,22 @@ def _resolve_vietocr_ft_path() -> str | None:
     return _resolve_model_path(("vietocr_camera_ft.pth",))
 
 
+def _resolve_grouping_model_path() -> str | None:
+    return _resolve_model_path(("layout_grouping_net.pth",))
+
+
+def _resolve_logo_model_path() -> str | None:
+    return _resolve_model_path(("logo_detector_net.pth",))
+
+
+def _resolve_indent_model_path() -> str | None:
+    return _resolve_model_path(("indent_alignment_net.pth",))
+
+
+def _resolve_cell_linebreak_model_path() -> str | None:
+    return _resolve_model_path(("table_cell_linebreak_net.pth",))
+
+
 if torch is not None:
     import torch.nn as nn
     import torch.nn.functional as F
@@ -216,6 +232,9 @@ if torch is not None:
             self.head_size = nn.Sequential(
                 nn.Linear(256, 128), nn.BatchNorm1d(128), nn.ReLU(), nn.Linear(128, 1)
             )
+            self.head_underline = nn.Sequential(
+                nn.Linear(256, 128), nn.BatchNorm1d(128), nn.ReLU(), nn.Dropout(0.2), nn.Linear(128, 2)
+            )
 
         def forward(self, x):
             x = self.res1(self.stem(x))
@@ -228,6 +247,7 @@ if torch is not None:
                 self.head_italic(feat),
                 self.head_serif(feat),
                 self.head_size(feat).squeeze(-1),
+                self.head_underline(feat),
             )
 
     class _OrientResBlock(nn.Module):
@@ -357,6 +377,7 @@ class OCREngine:
                 pass
 
         self.viet_recognizer = None
+        self.viet_camera_recognizer = None
         if USE_VIETOCR and VIETOCR_AVAILABLE and self.ocr_instance is not None:
             try:
                 LOG.info("Khởi tạo VietOCR (%s)...", VIETOCR_MODEL)
@@ -369,9 +390,11 @@ class OCREngine:
                 if viet_ft_path and torch is not None:
                     try:
                         ft_state = torch.load(viet_ft_path, map_location="cpu")
-                        self.viet_recognizer.model.load_state_dict(ft_state, strict=False)
-                        self.viet_recognizer.model.eval()
-                        LOG.info("VietOCR đã nạp camera fine-tune weights (%s).", viet_ft_path)
+                        ft_pred = VietOCRPredictor(cfg)
+                        ft_pred.model.load_state_dict(ft_state, strict=False)
+                        ft_pred.model.eval()
+                        self.viet_camera_recognizer = ft_pred
+                        LOG.info("VietOCR Dual-Head Ensemble sẵn sàng: Base + Camera Crease/Blur FT (%s).", viet_ft_path)
                     except Exception as ft_exc:
                         LOG.warning("Không nạp được camera weights VietOCR (%s): %s", viet_ft_path, ft_exc)
                 LOG.info("VietOCR khởi tạo thành công — dùng làm bộ nhận dạng chữ chính.")
@@ -416,7 +439,69 @@ class OCREngine:
                 except Exception as exc:
                     LOG.warning("Không nạp được DocumentOrientationResNet (%s): %s", orient_path, exc)
 
-    def process_image(self, img: np.ndarray, page_number: int, table_ref_img: np.ndarray | None = None) -> dict:
+            self.grouping_model = None
+            grouping_path = _resolve_grouping_model_path()
+            if grouping_path:
+                try:
+                    from training.train_layout_grouping_ai import DocumentStructureGroupingNet
+                    g_ckpt = torch.load(grouping_path, map_location=self.typo_device, weights_only=False)
+                    g_model = DocumentStructureGroupingNet().to(self.typo_device)
+                    g_model.load_state_dict(g_ckpt.get("state_dict", g_ckpt) if isinstance(g_ckpt, dict) else g_ckpt)
+                    g_model.eval()
+                    self.grouping_model = g_model
+                    LOG.info("DocumentStructureGroupingNet đã nạp thành công (%s).", grouping_path)
+                except Exception as exc:
+                    LOG.warning("Không nạp được DocumentStructureGroupingNet (%s): %s", grouping_path, exc)
+
+            self.logo_model = None
+            logo_path = _resolve_logo_model_path()
+            if logo_path:
+                try:
+                    from training.train_logo_detector_ai import LogoStampDetectorNet
+                    l_ckpt = torch.load(logo_path, map_location=self.typo_device, weights_only=False)
+                    l_model = LogoStampDetectorNet().to(self.typo_device)
+                    l_model.load_state_dict(l_ckpt.get("state_dict", l_ckpt) if isinstance(l_ckpt, dict) else l_ckpt)
+                    l_model.eval()
+                    self.logo_model = l_model
+                    LOG.info("LogoStampDetectorNet đã nạp thành công (%s).", logo_path)
+                except Exception as exc:
+                    LOG.warning("Không nạp được LogoStampDetectorNet (%s): %s", logo_path, exc)
+
+            self.indent_model = None
+            indent_path = _resolve_indent_model_path()
+            if indent_path:
+                try:
+                    from training.train_indent_alignment_ai import IndentAlignmentNet
+                    ind_ckpt = torch.load(indent_path, map_location=self.typo_device, weights_only=False)
+                    ind_model = IndentAlignmentNet().to(self.typo_device)
+                    ind_model.load_state_dict(ind_ckpt.get("state_dict", ind_ckpt) if isinstance(ind_ckpt, dict) else ind_ckpt)
+                    ind_model.eval()
+                    self.indent_model = ind_model
+                    LOG.info("IndentAlignmentNet đã nạp thành công (%s).", indent_path)
+                except Exception as exc:
+                    LOG.warning("Không nạp được IndentAlignmentNet (%s): %s", indent_path, exc)
+
+            self.cell_linebreak_model = None
+            clb_path = _resolve_cell_linebreak_model_path()
+            if clb_path:
+                try:
+                    from training.train_table_cell_linebreak_ai import TableCellLineBreakNet
+                    clb_ckpt = torch.load(clb_path, map_location=self.typo_device, weights_only=False)
+                    clb_model = TableCellLineBreakNet().to(self.typo_device)
+                    clb_model.load_state_dict(clb_ckpt.get("state_dict", clb_ckpt) if isinstance(clb_ckpt, dict) else clb_ckpt)
+                    clb_model.eval()
+                    self.cell_linebreak_model = clb_model
+                    LOG.info("TableCellLineBreakNet đã nạp thành công (%s).", clb_path)
+                except Exception as exc:
+                    LOG.warning("Không nạp được TableCellLineBreakNet (%s): %s", clb_path, exc)
+
+    def process_image(
+        self,
+        img: np.ndarray,
+        page_number: int,
+        table_ref_img: np.ndarray | None = None,
+        restored_img: np.ndarray | None = None,
+    ) -> dict:
         """
         Nhận vào ảnh OpenCV (BGR) và pageNumber.
         Trả về dictionary rawLayoutJson khớp với schema LayoutValidator của Backend.
@@ -434,7 +519,15 @@ class OCREngine:
 
         if self.ocr_instance is not None:
             try:
-                return self._run_paddle_ocr(img, page_number, w, h, yolo_regions=yolo_regions, table_ref_img=table_ref_img)
+                return self._run_paddle_ocr(
+                    img,
+                    page_number,
+                    w,
+                    h,
+                    yolo_regions=yolo_regions,
+                    table_ref_img=table_ref_img,
+                    restored_img=restored_img,
+                )
             except Exception as e:
                 import traceback
                 LOG.error("Lỗi trong quá trình chạy PaddleOCR: %s. Dùng fallback engine.", e)
@@ -916,13 +1009,108 @@ class OCREngine:
                     p_last = sub_cl[-1][4]
                     merged_poly = np.array([p_first[0], p_last[1], p_last[2], p_first[3]], dtype=np.float32)
 
+                def _tight_frame_ocr_seg(seg_arr: np.ndarray) -> np.ndarray:
+                    """Co nhẹ biên trên/dưới quanh vùng mực (pad 4px) để nét chữ & dấu thanh tiếng Việt to rõ ở h=32."""
+                    sh_s, sw_s = seg_arr.shape[:2]
+                    if sh_s < 14 or sw_s < 10:
+                        return seg_arr
+                    g_s = cv2.cvtColor(seg_arr, cv2.COLOR_BGR2GRAY) if seg_arr.ndim == 3 else seg_arr
+                    p85_s = float(np.percentile(g_s, 85))
+                    thr_s = max(40.0, p85_s - 24.0)
+                    row_ink_s = (g_s < thr_s).sum(axis=1)
+                    nz_s = np.where(row_ink_s >= max(2, int(sw_s * 0.012)))[0]
+                    if len(nz_s) >= 6:
+                        y0_s = max(0, int(nz_s[0]) - 4)
+                        y1_s = min(sh_s, int(nz_s[-1]) + 5)
+                        if (y1_s - y0_s) >= 12:
+                            return seg_arr[y0_s:y1_s, :]
+                    return seg_arr
+
+                def _split_wide_line_at_word_gaps(seg_arr: np.ndarray, max_scaled_w: float = 430.0) -> list[np.ndarray]:
+                    """
+                    Tách dòng rộng (vd trang sách 1350x42px) thành 2-3 mảnh tại ĐÚNG KHE TRẮNG GIỮA TỪ
+                    (bỏ qua dải gạch chân y > 76%) để chiều rộng ở h=32 luôn <= 460px (< 512px của VietOCR),
+                    triệt tiêu hoàn toàn nén ngang mất dấu tiếng Việt và vòng lặp ảo giác Seq2Seq.
+                    """
+                    framed = _tight_frame_ocr_seg(seg_arr)
+                    fh, fw = framed.shape[:2]
+                    nat_w = fw * (32.0 / float(max(1, fh)))
+                    if nat_w <= max_scaled_w or fw < 360:
+                        return [framed]
+
+                    n_chunks = max(2, int(np.ceil(nat_w / 380.0)))
+                    g_f = cv2.cvtColor(framed, cv2.COLOR_BGR2GRAY) if framed.ndim == 3 else framed
+                    # Chỉ chiếu mực ở thân chữ [18%..76%] để đường gạch chân liền nét ở đáy không bít khe giữa từ
+                    y_core0, y_core1 = int(fh * 0.18), max(int(fh * 0.18) + 4, int(fh * 0.76))
+                    core = g_f[y_core0:y_core1, :]
+                    p85_c = float(np.percentile(core, 85))
+                    thr_c = max(40.0, p85_c - 24.0)
+                    col_ink = (core < thr_c).sum(axis=0)
+
+                    # Tìm toàn bộ khe trắng giữa các từ (col_ink == 0 hoặc <= 1 liên tiếp >= 3px)
+                    gaps: list[tuple[int, int]] = []  # (center_x, gap_width)
+                    in_gap = False
+                    g_start = 0
+                    for x_i, v_c in enumerate(col_ink):
+                        if v_c <= 0:
+                            if not in_gap:
+                                in_gap = True
+                                g_start = x_i
+                        else:
+                            if in_gap:
+                                g_len = x_i - g_start
+                                if g_len >= 3:
+                                    gaps.append(((g_start + x_i) // 2, g_len))
+                                in_gap = False
+                    if not gaps:
+                        # Fallback nhẹ cho ảnh hơi mờ: cho phép col_ink <= 1
+                        in_gap = False
+                        for x_i, v_c in enumerate(col_ink):
+                            if v_c <= 1:
+                                if not in_gap:
+                                    in_gap = True
+                                    g_start = x_i
+                            else:
+                                if in_gap:
+                                    g_len = x_i - g_start
+                                    if g_len >= 3:
+                                        gaps.append(((g_start + x_i) // 2, g_len))
+                                    in_gap = False
+
+                    cuts = [0]
+                    for k_c in range(1, n_chunks):
+                        target_x = int(round(fw * k_c / float(n_chunks)))
+                        prev_cut = cuts[-1]
+                        lo_x = max(prev_cut + 120, target_x - 140)
+                        hi_x = min(fw - 110, target_x + 140)
+                        if hi_x <= lo_x:
+                            continue
+                        cand_gaps = [g for g in gaps if lo_x <= g[0] <= hi_x]
+                        if cand_gaps:
+                            # Ưu tiên khe trắng rộng (khoảng trắng giữa từ thật) gần vị trí mục tiêu
+                            best_g = max(cand_gaps, key=lambda g: g[1] * 3.0 - abs(g[0] - target_x) * 0.08)
+                            cuts.append(best_g[0])
+                        else:
+                            best_x = lo_x + int(np.argmin(col_ink[lo_x:hi_x]))
+                            cuts.append(best_x)
+                    cuts.append(fw)
+
+                    out_segs = []
+                    for a_x, b_x in zip(cuts[:-1], cuts[1:]):
+                        if b_x - a_x < 16:
+                            continue
+                        sub_s = _tight_frame_ocr_seg(framed[:, a_x:b_x])
+                        out_segs.append(sub_s)
+                    return out_segs if out_segs else [framed]
+
                 cluster_y_norm = float(np.mean([c[0] for c in sub_cl]))
                 start_idx = len(all_pil_pieces)
                 for _, _, _, _, _, seg_crop in sub_cl:
-                    wch, wcw = seg_crop.shape[:2]
-                    nw = min(960, max(32, int(round(wcw * (32.0 / max(1, wch))))))
-                    rs_crop = cv2.resize(seg_crop, (nw, 32), interpolation=cv2.INTER_AREA)
-                    all_pil_pieces.append(Image.fromarray(cv2.cvtColor(rs_crop, cv2.COLOR_BGR2RGB)))
+                    for sub_seg in _split_wide_line_at_word_gaps(seg_crop):
+                        wch, wcw = sub_seg.shape[:2]
+                        nw = min(480, max(32, int(round(wcw * (32.0 / max(1, wch))))))
+                        rs_crop = cv2.resize(sub_seg, (nw, 32), interpolation=cv2.INTER_AREA)
+                        all_pil_pieces.append(Image.fromarray(cv2.cvtColor(rs_crop, cv2.COLOR_BGR2RGB)))
                 end_idx = len(all_pil_pieces)
                 if end_idx > start_idx:
                     line_polys.append(merged_poly)
@@ -932,14 +1120,52 @@ class OCREngine:
         if not all_pil_pieces:
             return []
 
+        try:
+            from vietnamese_syllable_validator import invalid_syllables
+        except ImportError:
+            from worker.vietnamese_syllable_validator import invalid_syllables
+
+        def _has_repetition_loop(txt_check: str) -> bool:
+            ws = [w.lower().strip(".,;:!?\"'()") for w in (txt_check or "").split() if w.strip()]
+            if len(ws) < 6:
+                return False
+            # Lặp liên tiếp 1 từ >= 3 lần hoặc 2 từ >= 3 lần (ảo giác Seq2Seq attention collapse)
+            run = 1
+            for i_w in range(1, len(ws)):
+                if ws[i_w] == ws[i_w - 1] and len(ws[i_w]) >= 2:
+                    run += 1
+                    if run >= 3:
+                        return True
+                else:
+                    run = 1
+            for i_w in range(0, len(ws) - 5):
+                if ws[i_w : i_w + 2] == ws[i_w + 2 : i_w + 4] == ws[i_w + 4 : i_w + 6]:
+                    return True
+            if len(ws) >= 12 and (len(set(ws)) / float(len(ws))) < 0.42:
+                return True
+            return False
+
         n_pieces = len(all_pil_pieces)
         indexed_pieces = list(enumerate(all_pil_pieces))
         indexed_pieces.sort(key=lambda item: item[1].size[0])
         piece_texts = [""] * n_pieces
         piece_probs = [0.92] * n_pieces
-        batch_size = 8
-        for b_start in range(0, n_pieces, batch_size):
-            chunk = indexed_pieces[b_start:b_start + batch_size]
+
+        # Nhóm các mảnh có chiều rộng sát nhau (chênh lệch <= 18% hoặc tối đa 6 ảnh/batch)
+        # để VietOCR process_input không kéo giãn chiều ngang làm biến dạng chữ hoa / dấu tiếng Việt.
+        width_buckets: list[list[tuple[int, Image.Image]]] = []
+        for idx_item in indexed_pieces:
+            w_cur = idx_item[1].size[0]
+            if (
+                not width_buckets
+                or len(width_buckets[-1]) >= 6
+                or w_cur > width_buckets[-1][0][1].size[0] * 1.18
+            ):
+                width_buckets.append([idx_item])
+            else:
+                width_buckets[-1].append(idx_item)
+
+        for chunk in width_buckets:
             chunk_imgs = [it[1] for it in chunk]
             try:
                 if torch is not None:
@@ -956,18 +1182,63 @@ class OCREngine:
                     chunk_txts = self.viet_recognizer.predict_batch(chunk_imgs)
                 chunk_prbs = [0.90] * len(chunk_txts)
 
-            for (orig_idx, _), txt, prb in zip(chunk, chunk_txts, chunk_prbs):
-                piece_texts[orig_idx] = (txt or "").strip()
+            for (orig_idx, pil_im), txt, prb in zip(chunk, chunk_txts, chunk_prbs):
+                base_txt = (txt or "").strip()
                 try:
                     p_val = float(prb)
-                    piece_probs[orig_idx] = p_val if not np.isnan(p_val) else 0.85
+                    base_prb = p_val if not np.isnan(p_val) else 0.85
                 except Exception:
-                    piece_probs[orig_idx] = 0.85
+                    base_prb = 0.85
 
-        try:
-            from vietnamese_syllable_validator import invalid_syllables
-        except ImportError:
-            from worker.vietnamese_syllable_validator import invalid_syllables
+                base_loop = _has_repetition_loop(base_txt)
+
+                # Dual-Head Camera Diacritic Ensemble: khi Base VietOCR lặp ảo giác, có từ lỗi âm tiết hoặc conf < 0.88,
+                # chạy thêm Camera Diacritic Specialist FT Head và chọn bản có ít lỗi âm tiết hơn & không lặp.
+                if (
+                    getattr(self, "viet_camera_recognizer", None) is not None
+                    and base_txt
+                    and (base_loop or base_prb < 0.88 or len(invalid_syllables(base_txt, allow_loanwords=True)) > 0)
+                ):
+                    try:
+                        with torch.inference_mode():
+                            ft_txts, ft_prbs = self.viet_camera_recognizer.predict_batch([pil_im], return_prob=True)
+                        ft_txt = (ft_txts[0] or "").strip() if ft_txts else ""
+                        ft_prb = float(ft_prbs[0]) if ft_prbs else 0.0
+                        ft_loop = _has_repetition_loop(ft_txt)
+                        if ft_txt and not ft_loop and not is_gibberish_or_handwriting_text(ft_txt):
+                            inv_base = len(invalid_syllables(base_txt, allow_loanwords=True))
+                            inv_ft = len(invalid_syllables(ft_txt, allow_loanwords=True))
+                            if base_loop or (inv_ft < inv_base and ft_prb >= base_prb - 0.12) or (
+                                inv_ft == inv_base and ft_prb > base_prb + 0.06
+                            ):
+                                base_txt = ft_txt
+                                base_prb = ft_prb
+                                base_loop = False
+                    except Exception:
+                        pass
+
+                # Cứu hộ tự động: nếu một mảnh vẫn bị lặp ảo giác Seq2Seq, tách đôi tại khe trắng giữa mảnh và đọc lại
+                if base_loop and pil_im.size[0] >= 180:
+                    try:
+                        arr_p = np.array(pil_im.convert("L"))
+                        pw_p = arr_p.shape[1]
+                        core_p = arr_p[5:25, :]
+                        col_p = (core_p < max(40.0, float(np.percentile(core_p, 85)) - 24.0)).sum(axis=0)
+                        mid_lo, mid_hi = int(pw_p * 0.35), int(pw_p * 0.65)
+                        split_m = mid_lo + int(np.argmin(col_p[mid_lo:mid_hi]))
+                        left_im = pil_im.crop((0, 0, split_m, pil_im.size[1]))
+                        right_im = pil_im.crop((split_m, 0, pw_p, pil_im.size[1]))
+                        with torch.inference_mode():
+                            h_txts, h_prbs = self.viet_recognizer.predict_batch([left_im, right_im], return_prob=True)
+                        rescued = " ".join((t or "").strip() for t in h_txts if (t or "").strip()).strip()
+                        if rescued and not _has_repetition_loop(rescued):
+                            base_txt = rescued
+                            base_prb = float(np.mean([float(x) for x in h_prbs if not np.isnan(float(x))] or [0.80]))
+                    except Exception:
+                        pass
+
+                piece_texts[orig_idx] = base_txt
+                piece_probs[orig_idx] = base_prb
 
         out = []
         for poly, y_norm_val, (s_i, e_i) in zip(line_polys, line_y_norms, line_piece_ranges):
@@ -1014,6 +1285,7 @@ class OCREngine:
         height: int,
         yolo_regions: list[dict] | None = None,
         table_ref_img: np.ndarray | None = None,
+        restored_img: np.ndarray | None = None,
     ) -> dict:
         """Thực thi PaddleOCR và nhóm các dòng chữ thành khối layout trực tiếp từ ảnh quét."""
         # PaddleOCR hỗ trợ nhận ndarray trực tiếp
@@ -1139,19 +1411,24 @@ class OCREngine:
         def _has_underline_stroke(bx1: int, by1: int, bx2: int, by2: int) -> bool:
             ch = by2 - by1
             cw = bx2 - bx1
-            if ch < 12 or cw < 75:
+            if ch < 12 or cw < 70:
                 return False
-            y_start = max(0, by1 + int(ch * 0.60))
-            y_end = min(height, by2 + max(6, int(ch * 0.24)))
+            y_start = max(0, by1 + int(ch * 0.56))
+            y_end = min(height, by2 + max(8, int(ch * 0.28)))
             strip = gray_full[y_start:y_end, max(0, bx1):min(width, bx2)]
-            if strip.size == 0 or strip.shape[0] < 3 or strip.shape[1] < 50:
+            if strip.size == 0 or strip.shape[0] < 3 or strip.shape[1] < 48:
                 return False
-            _, bw_inv = cv2.threshold(strip, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-            k_len = max(35, int(cw * 0.36))
+            # Khử nền cục bộ (xử lý tốt cả gạch chân nằm trên nền bút dạ quang xám lẫn nền trắng)
+            bg_s = cv2.morphologyEx(strip, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(5, min(11, strip.shape[0] | 1)))))
+            diff_s = np.clip(bg_s.astype(np.int16) - strip.astype(np.int16), 0, 255).astype(np.uint8)
+            bw_inv = (diff_s >= 26).astype(np.uint8) * 255
+            # Giãn nhẹ 1x3 để dung sai độ lượn ±1px của nét gạch tay hoặc độ cong nhẹ
+            bw_tol = cv2.dilate(bw_inv, cv2.getStructuringElement(cv2.MORPH_RECT, (1, 3)), iterations=1)
+            k_len = max(32, int(cw * 0.28))
             horiz_k = cv2.getStructuringElement(cv2.MORPH_RECT, (k_len, 1))
-            horiz_lines = cv2.morphologyEx(bw_inv, cv2.MORPH_OPEN, horiz_k)
+            horiz_lines = cv2.morphologyEx(bw_tol, cv2.MORPH_OPEN, horiz_k)
             row_max = int(horiz_lines.max(axis=0).astype(bool).sum()) if horiz_lines.size > 0 else 0
-            return row_max >= int(cw * 0.40)
+            return row_max >= int(cw * 0.34)
 
         def _measure_crop_stroke_and_slant(crop_g: np.ndarray) -> tuple[float, float, float]:
             """
@@ -1231,29 +1508,52 @@ class OCREngine:
         typo_predictions = []
         if self.typo_model is not None and torch is not None and raw_boxes:
             try:
+                from training.train_typography_real_fonts import extract_native_typo_windows
+
                 batch_tensors = []
+                line_win_ranges = []
                 for b in raw_boxes:
                     bx1, by1, bx2, by2 = b["bbox"]
-                    crop = gray_full[max(0, by1):min(height, by2), max(0, bx1):min(width, bx2)]
-                    if crop.size == 0:
-                        canvas = np.full((32, 128), 255, dtype=np.uint8)
-                    else:
-                        ch, cw = crop.shape[:2]
-                        scale = min(28.0 / max(1, ch), 120.0 / max(1, cw))
-                        nw, nh = max(4, int(cw * scale)), max(4, int(ch * scale))
-                        resized = cv2.resize(crop, (nw, nh), interpolation=cv2.INTER_AREA)
-                        canvas = np.full((32, 128), 255, dtype=np.uint8)
-                        oy, ox = (32 - nh) // 2, (128 - nw) // 2
-                        canvas[oy:oy + nh, ox:ox + nw] = resized
-                    batch_tensors.append(canvas.astype(np.float32) / 255.0)
+                    # Mở rộng biên dưới thêm 5px để không cắt mất nét gạch chân sát chân chữ
+                    crop = gray_full[max(0, by1 - 2):min(height, by2 + 5), max(0, bx1):min(width, bx2)]
+                    wins = extract_native_typo_windows(crop, max_windows=5)
+                    s_w = len(batch_tensors)
+                    for w_cv in wins:
+                        batch_tensors.append(w_cv.astype(np.float32) / 255.0)
+                    line_win_ranges.append((s_w, len(batch_tensors)))
+
                 t_in = torch.from_numpy(np.stack(batch_tensors, axis=0)).unsqueeze(1).to(self.typo_device)
                 with torch.inference_mode():
                     out_tuple = self.typo_model(t_in)
                     p_bold, p_italic, p_serif, p_size = out_tuple[0], out_tuple[1], out_tuple[2], out_tuple[3]
-                    bold_probs = torch.softmax(p_bold, dim=1)[:, 1].cpu().tolist()
-                    italic_probs = torch.softmax(p_italic, dim=1)[:, 1].cpu().tolist()
-                    serif_probs = torch.softmax(p_serif, dim=1)[:, 1].cpu().tolist()
-                    sizes = p_size.cpu().tolist()
+                    all_b_probs = torch.softmax(p_bold, dim=1)[:, 1].cpu().tolist()
+                    all_i_probs = torch.softmax(p_italic, dim=1)[:, 1].cpu().tolist()
+                    all_s_probs = torch.softmax(p_serif, dim=1)[:, 1].cpu().tolist()
+                    all_sizes = p_size.cpu().tolist()
+                    if len(out_tuple) >= 5:
+                        all_u_probs = torch.softmax(out_tuple[4], dim=1)[:, 1].cpu().tolist()
+                    else:
+                        all_u_probs = [0.0 for _ in all_b_probs]
+
+                bold_probs = []
+                italic_probs = []
+                serif_probs = []
+                sizes = []
+                underline_probs = []
+                win_details = []
+                for s_w, e_w in line_win_ranges:
+                    wb = all_b_probs[s_w:e_w]
+                    wi = all_i_probs[s_w:e_w]
+                    ws = all_s_probs[s_w:e_w]
+                    wsz = all_sizes[s_w:e_w]
+                    wu = all_u_probs[s_w:e_w]
+                    bold_probs.append(float(np.median(wb)) if wb else 0.0)
+                    italic_probs.append(float(np.median(wi)) if wi else 0.0)
+                    serif_probs.append(float(np.median(ws)) if ws else 0.5)
+                    sizes.append(float(np.median(wsz)) if wsz else 13.0)
+                    underline_probs.append(float(np.median(wu)) if wu else 0.0)
+                    win_details.append((wb, wi, wu))
+
                 ai_body_serifs = [
                     sp for idx_t, sp in enumerate(serif_probs)
                     if idx_t < len(raw_boxes) and (raw_boxes[idx_t]["bbox"][2] - raw_boxes[idx_t]["bbox"][0]) > width * 0.40
@@ -1264,11 +1564,17 @@ class OCREngine:
                     if (median_ai_serif >= 0.48 or (median_ai_serif >= 0.35 and median_page_serif >= 0.85))
                     else "Arial"
                 )
-                for idx_t, (b_prob, i_prob, s_prob, sz) in enumerate(zip(bold_probs, italic_probs, serif_probs, sizes)):
+                for idx_t, (b_prob, i_prob, s_prob, sz, u_prob, (wb, wi, wu)) in enumerate(
+                    zip(bold_probs, italic_probs, serif_probs, sizes, underline_probs, win_details)
+                ):
                     sw_r, slant_deg, serif_r = visual_metrics[idx_t] if idx_t < len(visual_metrics) else (median_page_sw, median_page_slant, median_page_serif)
                     rel_slant = slant_deg - median_page_slant
-                    is_bold_fused = (b_prob >= 0.85) or (b_prob >= 0.65 and sw_r >= median_page_sw * 1.03) or (sw_r >= median_page_sw * 1.18)
-                    is_italic_fused = (i_prob >= 0.85) or (i_prob >= 0.65 and rel_slant >= 2.5) or (rel_slant >= 6.0)
+                    n_w = max(1, len(wb))
+                    b_frac = sum(1 for v in wb if v >= 0.62) / float(n_w)
+                    i_frac = sum(1 for v in wi if v >= 0.62) / float(n_w)
+                    u_frac = sum(1 for v in wu if v >= 0.60) / float(n_w)
+                    is_bold_fused = (b_prob >= 0.72 and b_frac >= 0.60) or (b_prob >= 0.58 and sw_r >= median_page_sw * 1.04) or (sw_r >= median_page_sw * 1.18)
+                    is_italic_fused = (i_prob >= 0.72 and i_frac >= 0.60) or (i_prob >= 0.58 and rel_slant >= 2.5) or (rel_slant >= 6.0)
                     line_font = (
                         "Times New Roman"
                         if (0.55 * s_prob + 0.45 * float(doc_serif_family == "Times New Roman")) >= 0.50
@@ -1277,6 +1583,11 @@ class OCREngine:
                     typo_predictions.append({
                         "bold": bool(is_bold_fused),
                         "italic": bool(is_italic_fused),
+                        "underline_prob": float(u_prob),
+                        "underline_frac": float(u_frac),
+                        "win_bold_probs": wb,
+                        "win_italic_probs": wi,
+                        "win_underline_probs": wu,
                         "fontFamily": line_font,
                         "fontSizePt": round(max(11.5, min(18.0, float(sz))), 1),
                         "sw_ratio": sw_r,
@@ -1308,6 +1619,44 @@ class OCREngine:
                         continue
                     gx0, gy0, gx1, gy1 = grid.bbox
                     tx0, ty0, tx1, ty1 = int(gx0 / sx_n), int(gy0 / sy_n), int(gx1 / sx_n), int(gy1 / sy_n)
+
+                    # Mở rộng đáy hàng cuối nếu đường viền đáy bảng bị mờ/sát mép dưới nhưng vẫn còn
+                    # các dòng chữ liên tiếp nằm GỌN bên trong đúng 1 cột của bảng (không tràn qua vách cột)
+                    col_x_bounds = []
+                    y_bot_n = gy1
+                    for c_k in range(grid.n_cols):
+                        av0, bv0 = grid.v_lines[c_k]
+                        av1, bv1 = grid.v_lines[c_k + 1]
+                        cx0_img = (av0 * y_bot_n + bv0) / sx_n
+                        cx1_img = (av1 * y_bot_n + bv1) / sx_n
+                        col_x_bounds.append((min(cx0_img, cx1_img), max(cx0_img, cx1_img)))
+
+                    below_cands = sorted(
+                        (
+                            (b_item["bbox"][1], idx_b, b_item)
+                            for idx_b, b_item in enumerate(raw_boxes)
+                            if idx_b not in consumed_box_indices and b_item["bbox"][3] > ty1
+                        ),
+                        key=lambda it: it[0],
+                    )
+                    extended_ty1 = ty1
+                    for _by1, _idx_b, _b_item in below_cands:
+                        bx1_c, by1_c, bx2_c, by2_c = _b_item["bbox"]
+                        if by1_c > extended_ty1 + max(28, int(round(median_body_h * 1.65))):
+                            break
+                        # Phải nằm gọn trong đúng 1 cột (không phải đoạn văn toàn trang bên dưới bảng)
+                        fits_one_col = any(
+                            bx1_c >= (c0 - 16) and bx2_c <= (c1 + 16) and (bx2_c - bx1_c) <= (c1 - c0) * 1.05
+                            for c0, c1 in col_x_bounds
+                        )
+                        if fits_one_col:
+                            extended_ty1 = max(extended_ty1, by2_c + 8)
+                    if extended_ty1 > ty1:
+                        ty1 = min(height, extended_ty1)
+                        gy1 = int(round(ty1 * sy_n))
+                        grid.h_lines[-1] = (0.0, float(ty1 * sy_n))
+                        grid.bbox = (gx0, gy0, gx1, gy1)
+
                     matched_g = []
                     for idx_b, b_item in enumerate(raw_boxes):
                         if idx_b in consumed_box_indices:
@@ -1317,20 +1666,20 @@ class OCREngine:
                         if (tx0 - 16) <= bcx <= (tx1 + 16) and (ty0 - 10) <= bcy <= (ty1 + 10):
                             matched_g.append(idx_b)
 
-                    # Tạo ảnh vùng bảng đã tách ranh giới cột/hàng bằng màu nền giấy
+                    # Tạo ảnh vùng bảng đã tách ranh giới cột/hàng tinh gọn (8-10px thay vì 16px) để không làm mất ký tự sát viền ô
                     clean_tbl = img.copy()
                     bg_vals = np.percentile(clean_tbl[max(0, ty0):min(height, ty1), max(0, tx0):min(width, tx1)], 88, axis=(0, 1))
                     bg_color = tuple(int(v) for v in bg_vals) if clean_tbl.ndim == 3 else int(bg_vals)
-                    x_pad0, y_pad0 = max(0, tx0 - 12), max(0, ty0 - 12)
-                    x_pad1, y_pad1 = min(width, tx1 + 12), min(height, ty1 + 12)
+                    x_pad0, y_pad0 = max(0, tx0 - 10), max(0, ty0 - 10)
+                    x_pad1, y_pad1 = min(width, tx1 + 10), min(height, ty1 + 10)
                     for a_l, b_l in grid.h_lines:
                         p1 = (x_pad0, int(round((a_l * (x_pad0 * sx_n) + b_l) / sy_n)))
                         p2 = (x_pad1, int(round((a_l * (x_pad1 * sx_n) + b_l) / sy_n)))
-                        cv2.line(clean_tbl, p1, p2, bg_color, thickness=14)
+                        cv2.line(clean_tbl, p1, p2, bg_color, thickness=8)
                     for a_l, b_l in grid.v_lines:
                         p1 = (int(round((a_l * (y_pad0 * sy_n) + b_l) / sx_n)), y_pad0)
                         p2 = (int(round((a_l * (y_pad1 * sy_n) + b_l) / sx_n)), y_pad1)
-                        cv2.line(clean_tbl, p1, p2, bg_color, thickness=16)
+                        cv2.line(clean_tbl, p1, p2, bg_color, thickness=10)
 
                     crop_tbl = clean_tbl[y_pad0:y_pad1, x_pad0:x_pad1]
                     cell_dt_boxes, _ = self.ocr_instance.text_detector(crop_tbl)
@@ -1345,55 +1694,223 @@ class OCREngine:
                             if not grid.contains(cx * sx_n, cy * sy_n, margin=6.0):
                                 continue
                             r_i, c_i = grid.locate(cx * sx_n, cy * sy_n)
-                            c_img = _rotate_crop(clean_tbl, pts, pad_x=6, pad_y=None)
+                            c_img = _rotate_crop(clean_tbl, pts, pad_x=5, pad_y=None)
                             ch_c, cw_c = c_img.shape[:2]
                             if ch_c < 8 or cw_c < 8:
                                 continue
-                            nw_c = min(512, max(32, int(round(cw_c * (32.0 / max(1, ch_c))))))
+                            # Co khung dọc sát mực (+3px) giúp dấu tiếng Việt trong ô bảng sắc nét hơn ~1.6x
+                            if ch_c >= 14:
+                                cg_s = cv2.cvtColor(c_img, cv2.COLOR_BGR2GRAY) if c_img.ndim == 3 else c_img
+                                p85_cg = float(np.percentile(cg_s, 85))
+                                nz_cg = np.where((cg_s < max(40.0, p85_cg - 24.0)).sum(axis=1) >= max(1, int(cw_c * 0.015)))[0]
+                                if len(nz_cg) >= 6:
+                                    y0_cg, y1_cg = max(0, int(nz_cg[0]) - 3), min(ch_c, int(nz_cg[-1]) + 4)
+                                    if (y1_cg - y0_cg) >= 10:
+                                        c_img = c_img[y0_cg:y1_cg, :]
+                                        ch_c, cw_c = c_img.shape[:2]
+                            nw_c = min(480, max(32, int(round(cw_c * (32.0 / max(1, ch_c))))))
                             rs_c = cv2.resize(c_img, (nw_c, 32), interpolation=cv2.INTER_AREA)
                             crops_for_rec.append(Image.fromarray(cv2.cvtColor(rs_c, cv2.COLOR_BGR2RGB)))
-                            coords_for_rec.append((r_i, c_i, float(pts[:, 1].min()), float(pts[:, 0].min())))
+                            coords_for_rec.append((
+                                r_i,
+                                c_i,
+                                float(pts[:, 0].min()),
+                                float(pts[:, 1].min()),
+                                float(pts[:, 0].max()),
+                                float(pts[:, 1].max()),
+                            ))
 
+                    # Nhận dạng từng mảnh ô theo nhóm độ rộng sát nhau (width bucketing) + Dual-Head VietOCR Camera Ensemble
                     cell_buf = [[[] for _ in range(grid.n_cols)] for _ in range(grid.n_rows)]
                     if crops_for_rec and self.viet_recognizer is not None:
-                        with torch.inference_mode():
-                            rec_texts = self.viet_recognizer.predict_batch(crops_for_rec)
-                        for (r_i, c_i, y_v, x_v), txt_r in zip(coords_for_rec, rec_texts):
-                            t_clean = normalize_vietnamese_text(txt_r or "").strip()
-                            if t_clean:
-                                cell_buf[r_i][c_i].append((y_v, x_v, t_clean))
+                        try:
+                            from vietnamese_syllable_validator import invalid_syllables as _tbl_inv_syl
+                        except ImportError:
+                            from worker.vietnamese_syllable_validator import invalid_syllables as _tbl_inv_syl
 
-                    rows_g = [
-                        [" ".join(it[2] for it in sorted(cell_buf[r_i][c_i], key=lambda k: (k[0], k[1]))).strip() for c_i in range(grid.n_cols)]
-                        for r_i in range(grid.n_rows)
-                    ]
-                    # Bù an toàn từ raw_boxes nếu ô có box DBNet nằm gọn bên trong nhưng bị sót
+                        idx_crops = sorted(enumerate(crops_for_rec), key=lambda it: it[1].size[0])
+                        tbl_buckets: list[list[tuple[int, Image.Image]]] = []
+                        for it_c in idx_crops:
+                            w_c = it_c[1].size[0]
+                            if not tbl_buckets or len(tbl_buckets[-1]) >= 6 or w_c > tbl_buckets[-1][0][1].size[0] * 1.18:
+                                tbl_buckets.append([it_c])
+                            else:
+                                tbl_buckets[-1].append(it_c)
+
+                        rec_texts = [""] * len(crops_for_rec)
+                        for bkt in tbl_buckets:
+                            b_imgs = [x[1] for x in bkt]
+                            try:
+                                with torch.inference_mode():
+                                    b_txts, b_prbs = self.viet_recognizer.predict_batch(b_imgs, return_prob=True)
+                            except Exception:
+                                with torch.inference_mode():
+                                    b_txts = self.viet_recognizer.predict_batch(b_imgs)
+                                b_prbs = [0.90] * len(b_txts)
+                            for (orig_i, pil_c), t_b, p_b in zip(bkt, b_txts, b_prbs):
+                                txt_use = (t_b or "").strip()
+                                try:
+                                    prb_use = float(p_b) if not np.isnan(float(p_b)) else 0.85
+                                except Exception:
+                                    prb_use = 0.85
+                                if (
+                                    getattr(self, "viet_camera_recognizer", None) is not None
+                                    and txt_use
+                                    and (prb_use < 0.88 or len(_tbl_inv_syl(txt_use, allow_loanwords=True)) > 0)
+                                ):
+                                    try:
+                                        with torch.inference_mode():
+                                            ft_t, ft_p = self.viet_camera_recognizer.predict_batch([pil_c], return_prob=True)
+                                        cand_t = (ft_t[0] or "").strip() if ft_t else ""
+                                        cand_p = float(ft_p[0]) if ft_p else 0.0
+                                        if cand_t and not is_gibberish_or_handwriting_text(cand_t):
+                                            inv0 = len(_tbl_inv_syl(txt_use, allow_loanwords=True))
+                                            inv1 = len(_tbl_inv_syl(cand_t, allow_loanwords=True))
+                                            if (inv1 < inv0 and cand_p >= prb_use - 0.12) or (inv1 == inv0 and cand_p > prb_use + 0.06):
+                                                txt_use = cand_t
+                                    except Exception:
+                                        pass
+                                rec_texts[orig_i] = txt_use
+
+                        for (r_i, c_i, x0_v, y0_v, x1_v, y1_v), txt_r in zip(coords_for_rec, rec_texts):
+                            t_clean = normalize_vietnamese_text(txt_r or "").strip()
+                            if t_clean and not is_gibberish_or_handwriting_text(t_clean):
+                                cell_buf[r_i][c_i].append({
+                                    "x0": x0_v, "y0": y0_v, "x1": x1_v, "y1": y1_v, "text": t_clean
+                                })
+
+                    # Bù an toàn từ raw_boxes nếu ô có box nằm gọn bên trong nhưng bị sót
                     for idx_b in matched_g:
                         bx1, by1, bx2, by2 = raw_boxes[idx_b]["bbox"]
                         r_i, c_i = grid.locate((bx1 + bx2) / 2.0 * sx_n, (by1 + by2) / 2.0 * sy_n)
                         q_rc = grid.cell_quad(r_i, c_i)
                         col_w_img = max(1.0, (q_rc[1][0] - q_rc[0][0]) / sx_n)
-                        if not rows_g[r_i][c_i] and (bx2 - bx1) <= col_w_img * 1.15:
+                        if not cell_buf[r_i][c_i] and (bx2 - bx1) <= col_w_img * 1.15:
                             fallback_t = normalize_vietnamese_text(raw_boxes[idx_b]["text"]).strip()
                             if fallback_t:
-                                rows_g[r_i][c_i] = fallback_t
+                                cell_buf[r_i][c_i].append({
+                                    "x0": float(bx1), "y0": float(by1), "x1": float(bx2), "y1": float(by2), "text": fallback_t
+                                })
 
+                    # Lắp ghép nội dung từng ô & tách xuống dòng (\n) chính xác bằng mạng TableCellLineBreakNet
+                    def _assemble_cell_multiline(items_cell: list[dict], r_idx_c: int, c_idx_c: int) -> str:
+                        if not items_cell:
+                            return ""
+                        if len(items_cell) == 1:
+                            return items_cell[0]["text"]
+                        hs_c = [max(10.0, it["y1"] - it["y0"]) for it in items_cell]
+                        med_h_c = float(np.median(hs_c)) if hs_c else max(16.0, float(median_body_h))
+                        # 1. Gom các mảnh cùng hàng ngang trong ô thành từng dòng hiển thị (visual lines)
+                        sorted_items = sorted(items_cell, key=lambda it: (0.5 * (it["y0"] + it["y1"]), it["x0"]))
+                        v_lines_c: list[list[dict]] = []
+                        for it in sorted_items:
+                            ym_it = 0.5 * (it["y0"] + it["y1"])
+                            placed_c = False
+                            for vl in v_lines_c:
+                                ym_vl = float(np.mean([0.5 * (x["y0"] + x["y1"]) for x in vl]))
+                                if abs(ym_it - ym_vl) < med_h_c * 0.48:
+                                    vl.append(it)
+                                    placed_c = True
+                                    break
+                            if not placed_c:
+                                v_lines_c.append([it])
+                        vis_lines = []
+                        for vl in v_lines_c:
+                            vl.sort(key=lambda x: x["x0"])
+                            vis_lines.append({
+                                "x0": min(x["x0"] for x in vl),
+                                "y0": min(x["y0"] for x in vl),
+                                "x1": max(x["x1"] for x in vl),
+                                "y1": max(x["y1"] for x in vl),
+                                "text": " ".join(x["text"] for x in vl).strip(),
+                            })
+                        vis_lines.sort(key=lambda x: x["y0"])
+                        if len(vis_lines) == 1:
+                            return vis_lines[0]["text"]
+
+                        q_rc = grid.cell_quad(r_idx_c, c_idx_c)
+                        cell_x0_img = min(q_rc[0][0], q_rc[3][0]) / sx_n
+                        cell_x1_img = max(q_rc[1][0], q_rc[2][0]) / sx_n
+                        is_hdr_c = (r_idx_c == 0)
+
+                        # 2. Dự đoán xuống dòng (\n) vs nối tiếp (" ") bằng TableCellLineBreakNet
+                        parts_out = [vis_lines[0]["text"]]
+                        for li_k in range(len(vis_lines) - 1):
+                            cur_l = vis_lines[li_k]
+                            nxt_l = vis_lines[li_k + 1]
+                            use_nl = False
+                            if getattr(self, "cell_linebreak_model", None) is not None and torch is not None:
+                                try:
+                                    from training.train_table_cell_linebreak_ai import extract_cell_line_pair_features
+                                    fv = extract_cell_line_pair_features(
+                                        cur_l, nxt_l, cell_x0_img, cell_x1_img, med_h_c, is_header_row=is_hdr_c
+                                    )
+                                    with torch.inference_mode():
+                                        lb_logits = self.cell_linebreak_model(
+                                            torch.from_numpy(fv).unsqueeze(0).to(self.typo_device)
+                                        )
+                                        p_nl = float(torch.softmax(lb_logits, dim=1)[0, 1].cpu().item())
+                                    use_nl = p_nl >= 0.50
+                                except Exception:
+                                    use_nl = False
+                            else:
+                                nt_s = nxt_l["text"]
+                                ct_s = cur_l["text"]
+                                use_nl = (not is_hdr_c) and (
+                                    bool(re.match(r"^\s*[-–—+*•]", nt_s))
+                                    or ct_s.endswith(":")
+                                    or (nxt_l["y0"] - cur_l["y1"]) > med_h_c * 1.1
+                                )
+                            parts_out.append(("\n" if use_nl else " ") + nxt_l["text"])
+                        return "".join(parts_out).strip()
+
+                    rows_g = [
+                        [_assemble_cell_multiline(cell_buf[r_i][c_i], r_i, c_i) for c_i in range(grid.n_cols)]
+                        for r_i in range(grid.n_rows)
+                    ]
+
+                    header_non_empty = sum(1 for val in rows_g[0] if val)
                     non_empty_cells = sum(1 for row in rows_g for val in row if val)
-                    if non_empty_cells < 3:
+                    # Hỗ trợ cả bảng đầy dữ liệu lẫn bảng biểu mẫu hành chính có hàng dữ liệu để trống (vd Mẫu CT01)
+                    if non_empty_cells < 3 and not (grid.n_rows >= 3 and grid.n_cols >= 3 and header_non_empty >= 2):
                         continue
                     for idx_b in matched_g:
                         consumed_box_indices.add(idx_b)
+
+                    # Tính tỉ lệ bề rộng thực tế của từng cột từ các đường kẻ dọc TableLineNet
+                    ym_tbl_n = 0.5 * (gy0 + gy1)
+                    v_xs_mid = [a_l * ym_tbl_n + b_l for a_l, b_l in grid.v_lines]
+                    raw_col_ws = [max(4.0, v_xs_mid[c_k + 1] - v_xs_mid[c_k]) for c_k in range(grid.n_cols)]
+                    tot_col_w = float(sum(raw_col_ws))
+                    col_widths_norm = [round(w_c / tot_col_w, 4) for w_c in raw_col_ws]
+
+                    # Cắt bỏ cột rìa ngoài cùng bị dính rãnh gáy sách (hẹp < 12% và rỗng 100% kể cả dòng tiêu đề)
+                    while len(rows_g[0]) >= 3 and col_widths_norm[0] < 0.12 and all(not r[0].strip() for r in rows_g):
+                        rows_g = [r[1:] for r in rows_g]
+                        raw_col_ws = raw_col_ws[1:]
+                        tot_col_w = float(sum(raw_col_ws))
+                        col_widths_norm = [round(w_c / tot_col_w, 4) for w_c in raw_col_ws]
+                    while len(rows_g[0]) >= 3 and col_widths_norm[-1] < 0.12 and all(not r[-1].strip() for r in rows_g):
+                        rows_g = [r[:-1] for r in rows_g]
+                        raw_col_ws = raw_col_ws[:-1]
+                        tot_col_w = float(sum(raw_col_ws))
+                        col_widths_norm = [round(w_c / tot_col_w, 4) for w_c in raw_col_ws]
+
+                    flat_summary_lines = [
+                        " | ".join(cell.replace("\n", " / ") for cell in r)
+                        for r in rows_g
+                    ]
                     detected_tables.append({
                         "type": "table",
                         "bbox": [tx0, ty0, tx1, ty1],
-                        "text": "\n".join(" | ".join(r) for r in rows_g),
+                        "text": "\n".join(flat_summary_lines),
                         "confidence": 0.98,
-                        "style": {"fontFamily": page_font_family, "fontSizePt": 12.0, "textAlign": "left", "bold": False},
-                        "tableData": {"headers": rows_g[0], "rows": rows_g[1:]},
+                        "style": {"fontFamily": page_font_family, "fontSizePt": 12.0, "textAlign": "left", "bold": False, "isIndented": False},
+                        "tableData": {"headers": rows_g[0], "rows": rows_g[1:], "colWidths": col_widths_norm},
                         "is_indented": False,
                         "standalone_line": True,
                     })
-                    LOG.info("  ✓ TableLineNet (Barrier DBNet+VietOCR): bảng %dx%d ô tại y=%d..%d.", grid.n_rows, grid.n_cols, ty0, ty1)
+                    LOG.info("  ✓ TableLineNet (Width-Bucket Dual-OCR + CellLineBreakNet): bảng %dx%d ô tại y=%d..%d.", grid.n_rows, grid.n_cols, ty0, ty1)
             except Exception as net_tbl_exc:
                 LOG.warning("TableLineNet bỏ qua: %s", net_tbl_exc)
 
@@ -1488,6 +2005,7 @@ class OCREngine:
                             "fontSizePt": 12.0,
                             "textAlign": "left",
                             "bold": False,
+                            "isIndented": False,
                         },
                         "tableData": {
                             "headers": headers,
@@ -1503,6 +2021,235 @@ class OCREngine:
                 _detect_tables_opencv_fallback()
             except Exception as tbl_exc:
                 LOG.debug("Phát hiện bảng tự động bỏ qua: %s", tbl_exc)
+
+        # ── Phát hiện & tách Logo / Huy hiệu / Con dấu / Biểu đồ TRỰC TIẾP từ ảnh ĐÃ TẨY TRẮNG (U-Net v5.1 / Magic Clean) ──
+        detected_logos = []
+        if getattr(self, "logo_model", None) is not None and torch is not None:
+            try:
+                from training.train_logo_detector_ai import (
+                    encode_logo_crop_to_data_url,
+                    is_radial_or_symmetric_emblem,
+                    preprocess_logo_patch,
+                )
+                # Ưu tiên tuyệt đối ảnh ĐÃ TẨY TRẮNG (`restored_img`) để logo trắng tinh, sắc nét, không còn bóng xám nền giấy!
+                if restored_img is not None and restored_img.shape[:2] == (height, width):
+                    logo_src = restored_img
+                    logo_gray_full = cv2.cvtColor(restored_img, cv2.COLOR_BGR2GRAY) if restored_img.ndim == 3 else restored_img
+                    logo_src_label = "restored_clean"
+                else:
+                    logo_src = img
+                    logo_gray_full = gray_full
+                    logo_src_label = "ocr_input"
+                cand_logo_boxes = []
+                # (1) Từ YOLO regions có nhãn figure / logo / picture / chart
+                for reg in (yolo_regions or []):
+                    r_cls = str(reg.get("class_name", "")).lower()
+                    if any(k in r_cls for k in ("figure", "logo", "picture", "stamp", "seal", "chart")):
+                        rx1, ry1, rx2, ry2 = [int(v) for v in reg["bbox"]]
+                        cand_logo_boxes.append((rx1, ry1, rx2, ry2, True))
+                # (2) Quét Black-Hat morphology đa tỉ lệ trên ảnh đã tẩy trắng ở vùng đầu trang (y < 28% height):
+                #     - Kernel ngang (25, 15) để bắt trọn cụm Logo + Tên thương hiệu (vd [AK ANH KHOA CAMERA RENTAL])
+                #     - Kernel hẹp (9, 9) để bắt phần biểu tượng / huy hiệu đơn
+                top_h = int(height * 0.28)
+                if top_h >= 60:
+                    top_gray = logo_gray_full[:top_h, :]
+                    bh_k = max(21, min(41, (min(width, height) // 55) | 1))
+                    top_bh = cv2.morphologyEx(
+                        top_gray,
+                        cv2.MORPH_BLACKHAT,
+                        cv2.getStructuringElement(cv2.MORPH_RECT, (bh_k, bh_k)),
+                    )
+                    _, top_bw = cv2.threshold(top_bh, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+                    min_logo_h = max(38, int(min(width, height) * 0.035))
+                    max_logo_h = int(min(width, height) * 0.24)
+                    min_logo_w = min_logo_h
+                    max_logo_w = int(width * 0.34)
+                    for kw_c, kh_c in ((25, 15), (9, 9)):
+                        top_closed = cv2.morphologyEx(
+                            top_bw,
+                            cv2.MORPH_CLOSE,
+                            cv2.getStructuringElement(cv2.MORPH_RECT, (kw_c, kh_c)),
+                        )
+                        n_cc, _, cc_stats, _ = cv2.connectedComponentsWithStats(top_closed, connectivity=8)
+                        for cc_i in range(1, n_cc):
+                            lx, ly, lw, lh, l_area = cc_stats[cc_i]
+                            if not (min_logo_w <= lw <= max_logo_w and min_logo_h <= lh <= max_logo_h):
+                                continue
+                            aspect_l = lw / float(max(1, lh))
+                            if not (0.60 <= aspect_l <= 4.55):
+                                continue
+                            if l_area < lw * lh * 0.20:
+                                continue
+                            cand_logo_boxes.append((int(lx), int(ly), int(lx + lw), int(ly + lh), False))
+
+                kept_logo_bboxes = []
+                for lx1, ly1, lx2, ly2, from_yolo in cand_logo_boxes:
+                    lx1, ly1 = max(0, lx1), max(0, ly1)
+                    lx2, ly2 = min(width, lx2), min(height, ly2)
+                    lw, lh = lx2 - lx1, ly2 - ly1
+                    if lw < 36 or lh < 36:
+                        continue
+                    in_tbl = any(
+                        max(0, min(lx2, tb["bbox"][2]) - max(lx1, tb["bbox"][0]))
+                        * max(0, min(ly2, tb["bbox"][3]) - max(ly1, tb["bbox"][1]))
+                        > 0.15 * lw * lh
+                        for tb in detected_tables
+                    )
+                    if in_tbl:
+                        continue
+                    text_ov_count = 0
+                    for idx_b, rb in enumerate(raw_boxes):
+                        rbx1, rby1, rbx2, rby2 = rb["bbox"]
+                        rbw = rbx2 - rbx1
+                        if rbw > max(lw * 1.25, width * 0.34):
+                            ov_a = max(0, min(lx2, rbx2) - max(lx1, rbx1)) * max(0, min(ly2, rby2) - max(ly1, rby1))
+                            if ov_a > 0.15 * lw * lh:
+                                text_ov_count += 1
+                    if text_ov_count > 0:
+                        continue
+                    inside_boxes = [
+                        rb for rb in raw_boxes
+                        if lx1 - 12 <= 0.5 * (rb["bbox"][0] + rb["bbox"][2]) <= lx2 + 12
+                        and ly1 - 10 <= 0.5 * (rb["bbox"][1] + rb["bbox"][3]) <= ly2 + 10
+                    ]
+                    if len(inside_boxes) >= 3:
+                        continue
+                    if any(
+                        max(0, min(lx2, kx2) - max(lx1, kx1)) * max(0, min(ly2, ky2) - max(ly1, ky1))
+                        > 0.25 * min(lw * lh, (kx2 - kx1) * (ky2 - ky1))
+                        for kx1, ky1, kx2, ky2 in kept_logo_bboxes
+                    ):
+                        continue
+                    patch_g = logo_gray_full[ly1:ly2, lx1:lx2]
+                    if not from_yolo and not is_radial_or_symmetric_emblem(patch_g):
+                        continue
+                    patch_64 = preprocess_logo_patch(patch_g)
+                    t_patches = [patch_64.astype(np.float32) / 255.0]
+                    if lw > int(lh * 1.25):
+                        sq_g = patch_g[:, : min(lw, int(round(lh * 1.20)))]
+                        t_patches.append(preprocess_logo_patch(sq_g).astype(np.float32) / 255.0)
+                    t_logo = torch.from_numpy(np.stack(t_patches, axis=0)).unsqueeze(1).to(self.typo_device)
+                    with torch.inference_mode():
+                        logo_probs = torch.softmax(self.logo_model(t_logo), dim=1)[:, 1].cpu().tolist()
+                    logo_prob = float(max(logo_probs))
+                    min_prob = 0.76 if from_yolo else 0.82
+                    if logo_prob < min_prob:
+                        continue
+                    pad_c = 6
+                    crop_color = logo_src[max(0, ly1 - pad_c):min(height, ly2 + pad_c), max(0, lx1 - pad_c):min(width, lx2 + pad_c)]
+                    data_url = encode_logo_crop_to_data_url(crop_color, max_side=320)
+                    if not data_url:
+                        continue
+                    kept_logo_bboxes.append((lx1, ly1, lx2, ly2))
+                    for idx_b, rb in enumerate(raw_boxes):
+                        rbx1, rby1, rbx2, rby2 = rb["bbox"]
+                        rcx, rcy = 0.5 * (rbx1 + rbx2), 0.5 * (rby1 + rby2)
+                        if (lx1 - 10) <= rcx <= (lx2 + 10) and (ly1 - 8) <= rcy <= (ly2 + 8) and (rbx2 - rbx1) <= lw * 1.15:
+                            consumed_box_indices.add(idx_b)
+                    l_center = 0.5 * (lx1 + lx2)
+                    if l_center < dominant_left + col_width * 0.36:
+                        l_align = "left"
+                    elif l_center > dominant_left + col_width * 0.64:
+                        l_align = "right"
+                    else:
+                        l_align = "center"
+                    detected_logos.append({
+                        "type": "figure",
+                        "bbox": [lx1, ly1, lx2, ly2],
+                        "text": "[Logo tài liệu]",
+                        "confidence": round(logo_prob, 3),
+                        "imageDataUrl": data_url,
+                        "style": {
+                            "fontFamily": page_font_family,
+                            "fontSizePt": 11.0,
+                            "textAlign": l_align,
+                            "bold": False,
+                            "isIndented": False,
+                            "layoutZone": "header_logo" if ly1 < height * 0.28 else "body_figure",
+                            "imageDataUrl": data_url,
+                        },
+                        "is_indented": False,
+                        "standalone_line": True,
+                        "y_norm": float(0.5 * (ly1 + ly2)),
+                    })
+                    LOG.info(
+                        "  ✓ LogoStampDetectorNet (%s): đã tách & nhúng Logo tại (%d,%d..%d,%d) conf=%.2f",
+                        logo_src_label, lx1, ly1, lx2, ly2, logo_prob,
+                    )
+            except Exception as logo_exc:
+                LOG.debug("LogoStampDetectorNet bỏ qua: %s", logo_exc)
+
+        # ── Phát hiện Đường kẻ ngang phân cách giữa trang (Horizontal Divider Line / Rule) ──
+        detected_dividers = []
+        try:
+            div_y0, div_y1 = int(height * 0.12), int(height * 0.45)
+            if div_y1 > div_y0 + 40:
+                ref_gray_div = (
+                    cv2.cvtColor(table_ref_img, cv2.COLOR_BGR2GRAY)
+                    if (table_ref_img is not None and table_ref_img.shape[:2] == (height, width) and table_ref_img.ndim == 3)
+                    else (table_ref_img if (table_ref_img is not None and table_ref_img.shape[:2] == (height, width)) else gray_full)
+                )
+                div_strip = ref_gray_div[div_y0:div_y1, :]
+                bh_div = cv2.morphologyEx(
+                    div_strip,
+                    cv2.MORPH_BLACKHAT,
+                    cv2.getStructuringElement(cv2.MORPH_RECT, (1, 15)),
+                )
+                _, bw_div = cv2.threshold(bh_div, 8, 255, cv2.THRESH_BINARY)
+                min_div_w = max(240, int(col_width * 0.42))
+                h_open = cv2.morphologyEx(
+                    bw_div,
+                    cv2.MORPH_OPEN,
+                    cv2.getStructuringElement(cv2.MORPH_RECT, (max(70, int(col_width * 0.15)), 1)),
+                )
+                h_join = cv2.morphologyEx(
+                    h_open,
+                    cv2.MORPH_CLOSE,
+                    cv2.getStructuringElement(cv2.MORPH_RECT, (35, 3)),
+                )
+                n_dc, _, dc_stats, _ = cv2.connectedComponentsWithStats(h_join, connectivity=8)
+                for dc_i in range(1, n_dc):
+                    dx, dy_rel, dw, dh, _ = dc_stats[dc_i]
+                    dy = div_y0 + int(dy_rel)
+                    if dw < min_div_w or dh > 28:
+                        continue
+                    dx1, dy1, dx2, dy2 = int(dx), int(dy), int(dx + dw), int(dy + dh)
+                    d_ym = 0.5 * (dy1 + dy2)
+                    # Không lấy đường kẻ bảng hoặc đường gạch chân nằm sát ngay trong/dưới dòng tiêu đề
+                    in_tbl_d = any(
+                        (tb["bbox"][1] - 12) <= d_ym <= (tb["bbox"][3] + 12)
+                        for tb in detected_tables
+                    )
+                    if in_tbl_d:
+                        continue
+                    near_text_line = any(
+                        idx_b not in consumed_box_indices
+                        and (rb["bbox"][1] - 6) <= d_ym <= (rb["bbox"][3] + 18)
+                        and max(0, min(dx2, rb["bbox"][2]) - max(dx1, rb["bbox"][0])) > 80
+                        for idx_b, rb in enumerate(raw_boxes)
+                    )
+                    if near_text_line:
+                        continue
+                    detected_dividers.append({
+                        "type": "paragraph",
+                        "bbox": [dx1, dy1, dx2, dy2],
+                        "text": "────────────────────────────────────────────────────────",
+                        "confidence": 0.99,
+                        "style": {
+                            "fontFamily": page_font_family,
+                            "fontSizePt": 11.0,
+                            "textAlign": "center",
+                            "bold": False,
+                            "isIndented": False,
+                            "layoutZone": "divider",
+                        },
+                        "is_indented": False,
+                        "standalone_line": True,
+                        "y_norm": float(d_ym),
+                    })
+                    LOG.info("  ✓ Phát hiện Đường kẻ ngang phân cách trang (Divider Line) tại y=%d (w=%dpx).", int(d_ym), dw)
+        except Exception as div_exc:
+            LOG.debug("Phát hiện đường kẻ ngang phân cách bỏ qua: %s", div_exc)
 
         import re
 
@@ -1649,7 +2396,10 @@ class OCREngine:
                 "slant_deg": slant_deg,
                 "rel_slant": rel_slant,
             }
-            has_ul = _has_underline_stroke(bx1, by1, bx2, by2)
+            has_ul = (
+                (_has_underline_stroke(bx1, by1, bx2, by2) and float(typo.get("underline_prob", 0.5)) >= 0.32)
+                or (float(typo.get("underline_prob", 0.0)) >= 0.78 and float(typo.get("underline_frac", 0.0)) >= 0.60)
+            )
 
             upper_txt = normalized_text.upper()
             lower_txt = normalized_text.lower()
@@ -1672,8 +2422,15 @@ class OCREngine:
             is_right_half_block = (
                 not is_peer_row
                 and not is_page_num
+                and by1 >= height * 0.25
                 and bx1 > (dominant_left + 0.35 * col_width)
                 and b_center > (col_center + 0.08 * col_width)
+            )
+            is_top_right_letterhead = (
+                not is_peer_row
+                and by1 < height * 0.25
+                and bx1 > (dominant_left + 0.30 * col_width)
+                and bool(detected_logos)
             )
             is_geom_centered = (
                 not is_peer_row
@@ -1691,19 +2448,136 @@ class OCREngine:
                 or ("độc lập" in lower_txt)
                 or ("cộng hòa" in lower_txt)
                 or (by1 < height * 0.10)
-                or (typo.get("bold", False) or sw_r >= median_page_sw * 1.08 or len(normalized_text) <= 45)
+                or (
+                    b_width < col_width * 0.62
+                    and len(normalized_text) <= 45
+                    and (typo.get("bold", False) or sw_r >= median_page_sw * 1.08)
+                )
             )
 
             diff_from_left = bx1 - dominant_left
-            is_indented = (
+            local_window_lefts = [
+                raw_boxes[k]["bbox"][0]
+                for k in range(max(0, idx_b - 5), min(n_raw, idx_b + 6))
+                if k not in consumed_box_indices and (raw_boxes[k]["bbox"][2] - raw_boxes[k]["bbox"][0]) > width * 0.25
+            ]
+            local_left_margin = float(min(local_window_lefts)) if local_window_lefts else float(dominant_left)
+            local_diff_left = bx1 - local_left_margin
+
+            # Dự đoán độ thụt dòng, căn giữa và vị trí cột ngang bằng mạng IndentAlignmentNet
+            ai_indent_cls = -1
+            ai_indent_prob = 0.0
+            ai_indent_pt = 0.0
+            if getattr(self, "indent_model", None) is not None and torch is not None:
+                try:
+                    from training.train_indent_alignment_ai import extract_line_indent_features
+                    prev_rb_bb = None
+                    for k_p in range(idx_b - 1, -1, -1):
+                        if k_p not in consumed_box_indices:
+                            prev_rb_bb = raw_boxes[k_p]["bbox"]
+                            break
+                    next_rb_bb = None
+                    for k_n in range(idx_b + 1, n_raw):
+                        if k_n not in consumed_box_indices:
+                            next_rb_bb = raw_boxes[k_n]["bbox"]
+                            break
+                    has_left_logo_band = any(
+                        (lg["bbox"][2] <= bx1 + 20)
+                        and (lg["bbox"][1] - median_body_h * 4.0) <= by1 <= (lg["bbox"][3] + median_body_h * 3.0)
+                        for lg in detected_logos
+                    )
+                    ind_feat = extract_line_indent_features(
+                        [bx1, by1, bx2, by2],
+                        text=normalized_text,
+                        dominant_left=dominant_left,
+                        dominant_right=dominant_right,
+                        local_left_margin=local_left_margin,
+                        page_height=height,
+                        median_body_h=median_body_h,
+                        prev_bbox=prev_rb_bb,
+                        next_bbox=next_rb_bb,
+                        has_logo_in_header=bool(detected_logos),
+                        has_left_logo_same_band=has_left_logo_band,
+                        is_peer_row=is_peer_row,
+                        is_form_label=is_form_label,
+                        is_bold=bool(typo.get("bold", False)),
+                        is_italic=bool(typo.get("italic", False)),
+                    )
+                    with torch.inference_mode():
+                        ind_logits, ind_pt_t = self.indent_model(
+                            torch.from_numpy(ind_feat).unsqueeze(0).to(self.typo_device)
+                        )
+                        ind_probs = torch.softmax(ind_logits, dim=1)[0].cpu().numpy()
+                        ai_indent_cls = int(np.argmax(ind_probs))
+                        ai_indent_prob = float(ind_probs[ai_indent_cls])
+                        ai_indent_pt = float(ind_pt_t[0].cpu().item())
+                except Exception:
+                    ai_indent_cls = -1
+
+            # Hợp nhất dự đoán AI IndentAlignmentNet với kiểm tra hình học chuẩn
+            is_paren_code_center = (
                 not is_peer_row
                 and not is_right_half_block
+                and bool(re.match(r"^\(\s*(?:Số|Sô|No\.?|Ký hiệu|Kèm theo)\b.*\)$", normalized_text, re.IGNORECASE))
+                and abs(b_center - col_center) <= col_width * 0.14
+            )
+            if ai_indent_cls == 2 and ai_indent_prob >= 0.72 and not is_peer_row and not is_form_label and not is_bullet_or_num:
+                is_centered = True
+            elif is_paren_code_center:
+                is_centered = True
+
+            if ai_indent_cls == 3 and ai_indent_prob >= 0.72 and bool(detected_logos) and by1 < height * 0.28:
+                is_top_right_letterhead = True
+                is_centered = False
+                is_right_half_block = False
+
+            if ai_indent_cls == 4 and ai_indent_prob >= 0.78 and by1 >= height * 0.50 and not is_peer_row:
+                is_right_half_block = True
+                is_centered = False
+
+            geom_indented = (
+                not is_peer_row
+                and not is_right_half_block
+                and not is_top_right_letterhead
                 and not is_centered
                 and not is_form_label
                 and not is_bullet_or_num
-                and (diff_from_left >= min_indent)
+                and (local_diff_left >= min_indent * 0.85)
                 and (diff_from_left <= max_indent)
             )
+            min_real_indent_px = max(min_indent * 0.65, col_width * 0.024)
+            if (
+                ai_indent_cls == 1
+                and ai_indent_prob >= 0.70
+                and local_diff_left >= min_real_indent_px
+                and ai_indent_pt >= 12.0
+                and not is_peer_row
+                and not is_right_half_block
+                and not is_top_right_letterhead
+                and not is_centered
+                and not is_form_label
+                and not is_bullet_or_num
+            ):
+                is_indented = True
+            elif ai_indent_cls in (0, 2, 3, 4) and ai_indent_prob >= 0.78:
+                is_indented = False
+            else:
+                is_indented = geom_indented and (local_diff_left >= min_real_indent_px)
+
+            # Tính giá trị độ thụt đầu dòng thực tế (pt) tỉ lệ chính xác trên khổ giấy A4
+            computed_indent_pt = 0.0
+            if is_indented:
+                if ai_indent_cls == 1 and 14.0 <= ai_indent_pt <= 52.0:
+                    computed_indent_pt = round(ai_indent_pt, 1)
+                else:
+                    computed_indent_pt = round(float(np.clip((max(0.0, local_diff_left) / col_width) * 460.0, 18.0, 44.0)), 1)
+
+            computed_left_indent_pt = 0.0
+            if is_top_right_letterhead:
+                if ai_indent_cls == 3 and 120.0 <= ai_indent_pt <= 290.0:
+                    computed_left_indent_pt = round(ai_indent_pt, 1)
+                else:
+                    computed_left_indent_pt = round(float(np.clip(((bx1 - dominant_left) / col_width) * 460.0, 140.0, 280.0)), 1)
 
             # Phân loại chính xác cấp độ Tiêu đề (Heading Levels 0, 1, 2, 3) & Đề mục nghiêng
             is_level3_heading = bool(re.match(r"^\d+\.\d+\.\d+\.?\s*\S+", normalized_text))
@@ -1793,7 +2667,7 @@ class OCREngine:
                 estimated_pt = 11.5
             elif is_top_admin_pair:
                 estimated_pt = 13.0
-            elif block_type == "heading" or (ratio_h >= 1.38 and not is_right_half_block):
+            elif block_type == "heading" or (ratio_h >= 1.55 and not is_right_half_block and not is_form_label and not is_bullet_or_num):
                 estimated_pt = round(min(24.0, max(13.5, 0.72 * pixel_pt + 0.28 * ai_pt)) * 2.0) / 2.0
             elif ratio_h <= 0.68 and b_width < col_width * 0.55:
                 estimated_pt = round(max(10.0, min(12.0, pixel_pt)) * 2.0) / 2.0
@@ -1818,6 +2692,7 @@ class OCREngine:
             style_meta = {
                 "fontFamily": line_font_family,
                 "fontSizePt": estimated_pt,
+                "isIndented": False,
             }
 
             if is_page_num:
@@ -1828,31 +2703,45 @@ class OCREngine:
                 style_meta["bold"] = is_uppercase or ("cộng hòa" in lower_txt) or ("độc lập" in lower_txt) or typo.get("bold", False)
                 if ("độc lập" in lower_txt and "hạnh phúc" in lower_txt) or has_ul:
                     style_meta["underline"] = True
+            elif is_top_right_letterhead:
+                style_meta["textAlign"] = "left"
+                style_meta["isIndented"] = False
+                style_meta["layoutZone"] = "header_right"
+                if computed_left_indent_pt > 0.0:
+                    style_meta["leftIndentPt"] = computed_left_indent_pt
+                if is_uppercase or typo.get("bold", False):
+                    style_meta["bold"] = True
             elif is_right_half_block:
                 style_meta["textAlign"] = "right"
+                style_meta["isIndented"] = False
                 if is_uppercase or typo.get("bold", False):
                     style_meta["bold"] = True
                 if any(k in lower_txt for k in ["ngày ", "tháng ", "năm "]) or typo.get("italic", False):
                     style_meta["italic"] = True
             elif is_form_label or is_bullet_or_num or is_peer_row:
                 style_meta["textAlign"] = "left"
+                style_meta["isIndented"] = False
                 if (is_uppercase and not is_form_label) or normalized_text.startswith("Điều ") or typo.get("bold", False):
                     style_meta["bold"] = True
                 if typo.get("italic", False):
                     style_meta["italic"] = True
             elif block_type == "heading" or is_centered or is_admin_header:
                 style_meta["textAlign"] = "center" if (is_centered or is_admin_header or is_chapter_prefix or is_main_title or is_mid_centered_heading) else "left"
-                style_meta["bold"] = True
+                if block_type == "heading" or is_admin_header or is_uppercase or typo.get("bold", False):
+                    style_meta["bold"] = True
                 if is_level3_heading or (typo.get("italic", False) and not is_main_title and not is_level1_heading):
                     style_meta["italic"] = True
                 if is_indented and style_meta["textAlign"] != "center":
                     style_meta["isIndented"] = True
+                    if computed_indent_pt > 0.0:
+                        style_meta["indentPt"] = computed_indent_pt
                 if ("độc lập" in lower_txt and "hạnh phúc" in lower_txt) or has_ul:
                     style_meta["underline"] = True
             elif is_sub_italic_header:
                 style_meta["textAlign"] = "left"
                 style_meta["italic"] = True
                 style_meta["isIndented"] = True
+                style_meta["indentPt"] = computed_indent_pt if computed_indent_pt > 0.0 else 28.0
             elif "nhà xuất bản" in lower_txt or (any(k in lower_txt for k in ["ngày ", "tháng ", "năm "]) and bx1 > width * 0.36):
                 style_meta["textAlign"] = "right" if bx2 > dominant_right - 60 or bx1 > width * 0.36 else "center"
                 if "nhà xuất bản" in lower_txt:
@@ -1866,25 +2755,140 @@ class OCREngine:
                     style_meta["textAlign"] = "left"
                 if is_indented:
                     style_meta["isIndented"] = True
+                    if computed_indent_pt > 0.0:
+                        style_meta["indentPt"] = computed_indent_pt
                 if is_uppercase or normalized_text.startswith("Điều ") or typo.get("bold", False):
                     style_meta["bold"] = True
                 if typo.get("italic", False):
                     style_meta["italic"] = True
                 if has_ul:
                     style_meta["underline"] = True
-                    normalized_text = f"<u>{normalized_text}</u>"
 
-                # Phát hiện cụm mở đầu đoạn văn in nghiêng cho văn bản xuôi
-                if not style_meta.get("bold") and not style_meta.get("italic") and "*" not in normalized_text:
-                    lead_match = re.match(
-                        r"^((?:Phương pháp|Các phương pháp|Về mặt|Một là|Hai là|Ba là|Bốn là|Năm là|Thứ nhất|Thứ hai)[^.:]{0,45}[.:])(\s+.*)?$",
-                        normalized_text,
-                    )
-                    if lead_match:
-                        prefix_str = lead_match.group(1)
-                        rest_str = lead_match.group(2) or ""
-                        if (typo.get("rel_slant", 0.0)) >= 4.5 or prefix_str.lower().startswith(("phương pháp", "các phương pháp", "về mặt")):
-                            normalized_text = f"*{prefix_str}*{rest_str}"
+            # Phân tích in đậm / in nghiêng / gạch chân nội tuyến (inline sub-line spans) từ các cửa sổ Native-Height
+            def _wrap_inline_style(span_txt: str, ib: bool, ii: bool, iu: bool) -> str:
+                s_clean = span_txt.strip()
+                if not s_clean or ("**" in s_clean) or ("<u>" in s_clean):
+                    return span_txt
+                lead_ws = span_txt[: len(span_txt) - len(span_txt.lstrip())]
+                trail_ws = span_txt[len(span_txt.rstrip()) :]
+                core = s_clean
+                if ib and ii:
+                    core = f"***{core}***"
+                elif ib:
+                    core = f"**{core}**"
+                elif ii:
+                    core = f"*{core}*"
+                if iu:
+                    core = f"<u>{core}</u>"
+                return f"{lead_ws}{core}{trail_ws}"
+
+            if (
+                block_type == "paragraph"
+                and "*" not in normalized_text
+                and "<u>" not in normalized_text
+                and self.typo_model is not None
+                and torch is not None
+            ):
+                wb_line = typo.get("win_bold_probs") or []
+                wi_line = typo.get("win_italic_probs") or []
+                wu_line = typo.get("win_underline_probs") or []
+                n_wl = len(wb_line)
+                words_line_toks = normalized_text.split()
+                if n_wl >= 2 and len(words_line_toks) >= 4:
+                    # Chỉ gắn định dạng nội tuyến khi trong cùng 1 dòng có sự phân hóa rõ rệt giữa cửa sổ thường vs nổi bật
+                    win_flags = []
+                    for w_idx in range(n_wl):
+                        fb = (not style_meta.get("bold")) and (wb_line[w_idx] >= 0.72) and (min(wb_line) <= 0.38)
+                        fi = (not style_meta.get("italic")) and (wi_line[w_idx] >= 0.72) and (min(wi_line) <= 0.38)
+                        fu = (not style_meta.get("underline")) and (wu_line[w_idx] >= 0.72) and (min(wu_line) <= 0.38)
+                        win_flags.append((fb, fi, fu))
+                    if any(any(fl) for fl in win_flags) and not all(fl == win_flags[0] for fl in win_flags):
+                        n_words_l = len(words_line_toks)
+                        # Ánh xạ mỗi từ sang cửa sổ gần nhất theo tỉ lệ chiều dài ký tự tích lũy
+                        tot_chars_l = max(1, sum(len(wt) + 1 for wt in words_line_toks))
+                        word_flags = []
+                        cum_c = 0
+                        for wt in words_line_toks:
+                            center_ratio = (cum_c + len(wt) * 0.5) / float(tot_chars_l)
+                            w_i = min(n_wl - 1, max(0, int(round(center_ratio * (n_wl - 1)))))
+                            word_flags.append(win_flags[w_i])
+                            cum_c += len(wt) + 1
+                        # Làm mượt ranh giới chuyển định dạng về đúng dấu câu kết câu (., :, ;) nếu cách <= 2 từ
+                        for wi_k in range(1, n_words_l):
+                            if word_flags[wi_k] != word_flags[wi_k - 1]:
+                                for shift_k in (-1, 1, -2, 2):
+                                    cand_k = wi_k + shift_k
+                                    if 1 <= cand_k < n_words_l and words_line_toks[cand_k - 1].endswith((".", ":", ";")):
+                                        fill_fl = word_flags[wi_k - 1] if cand_k > wi_k else word_flags[wi_k]
+                                        lo_s, hi_s = min(wi_k, cand_k), max(wi_k, cand_k)
+                                        for f_i in range(lo_s, hi_s):
+                                            word_flags[f_i] = fill_fl
+                                        break
+                        # Gom các từ liên tiếp cùng định dạng thành các span sạch
+                        rebuilt_spans = []
+                        cur_fl = word_flags[0]
+                        cur_ws = [words_line_toks[0]]
+                        for wt, fl in zip(words_line_toks[1:], word_flags[1:]):
+                            if fl == cur_fl:
+                                cur_ws.append(wt)
+                            else:
+                                seg_str = " ".join(cur_ws)
+                                rebuilt_spans.append(_wrap_inline_style(seg_str, cur_fl[0], cur_fl[1], cur_fl[2]) if any(cur_fl) else seg_str)
+                                cur_fl = fl
+                                cur_ws = [wt]
+                        seg_str = " ".join(cur_ws)
+                        rebuilt_spans.append(_wrap_inline_style(seg_str, cur_fl[0], cur_fl[1], cur_fl[2]) if any(cur_fl) else seg_str)
+                        normalized_text = " ".join(rebuilt_spans)
+
+            # Phân tích cụm mở đầu (vd "Một là,", "Địa chỉ:") khi dòng vẫn chưa có inline tag
+            if (
+                block_type == "paragraph"
+                and not style_meta.get("bold")
+                and not style_meta.get("italic")
+                and "*" not in normalized_text
+                and "<u>" not in normalized_text
+                and self.typo_model is not None
+                and torch is not None
+            ):
+                sep_match = re.match(r"^([^:,.\n]{3,68}[:,])(\s+\S+.*)$", normalized_text)
+                if sep_match:
+                    prefix_str = sep_match.group(1)
+                    rest_str = sep_match.group(2)
+                    frac = len(prefix_str) / float(max(1, len(normalized_text)))
+                    if 0.08 <= frac <= 0.62 and (bx2 - bx1) >= 120:
+                        split_x = bx1 + int(round((bx2 - bx1) * frac))
+                        crop_l = gray_full[max(0, by1 - 2):min(height, by2 + 4), max(0, bx1):min(width, split_x)]
+                        crop_r = gray_full[max(0, by1 - 2):min(height, by2 + 4), max(0, split_x):min(width, bx2)]
+                        if crop_l.size > 0 and crop_r.size > 0 and crop_l.shape[1] >= 18 and crop_r.shape[1] >= 24:
+                            try:
+                                from training.train_typography_real_fonts import preprocess_crop_for_typo
+
+                                t_l = preprocess_crop_for_typo(crop_l, window_pos=0.5).astype(np.float32) / 255.0
+                                t_r = preprocess_crop_for_typo(crop_r, window_pos=0.5).astype(np.float32) / 255.0
+                                sub_t = torch.from_numpy(np.stack([t_l, t_r], axis=0)).unsqueeze(1).to(self.typo_device)
+                                with torch.inference_mode():
+                                    out_sub = self.typo_model(sub_t)
+                                    pb_s, pi_s = out_sub[0], out_sub[1]
+                                    pb_l, pb_r = torch.softmax(pb_s, dim=1)[:, 1].cpu().tolist()
+                                    pi_l, pi_r = torch.softmax(pi_s, dim=1)[:, 1].cpu().tolist()
+                                sw_l, sl_l, _ = _measure_crop_stroke_and_slant(crop_l)
+                                sw_r_sub, sl_r, _ = _measure_crop_stroke_and_slant(crop_r)
+                                prefix_is_bold = (
+                                    (pb_l >= 0.70 and (pb_l - pb_r) >= 0.22)
+                                    or (pb_l >= 0.55 and sw_l >= sw_r_sub * 1.14)
+                                )
+                                prefix_is_italic = (
+                                    (pi_l >= 0.70 and (pi_l - pi_r) >= 0.22)
+                                    or (pi_l >= 0.55 and (sl_l - sl_r) >= 3.5)
+                                )
+                                if prefix_is_bold and prefix_is_italic:
+                                    normalized_text = f"***{prefix_str}***{rest_str}"
+                                elif prefix_is_bold:
+                                    normalized_text = f"**{prefix_str}**{rest_str}"
+                                elif prefix_is_italic:
+                                    normalized_text = f"*{prefix_str}*{rest_str}"
+                            except Exception:
+                                pass
 
             standalone_flag = bool(
                 is_sub_italic_header
@@ -1892,6 +2896,7 @@ class OCREngine:
                 or is_chapter_prefix
                 or is_peer_row
                 or is_right_half_block
+                or is_top_right_letterhead
                 or (by1 < height * 0.10 and is_centered)
                 or is_mid_centered_heading
                 or is_form_label
@@ -1912,6 +2917,11 @@ class OCREngine:
 
         if detected_tables:
             line_items.extend(detected_tables)
+        if detected_logos:
+            line_items.extend(detected_logos)
+        if detected_dividers:
+            line_items.extend(detected_dividers)
+        if detected_tables or detected_logos or detected_dividers:
             line_items.sort(key=lambda it: (it.get("y_norm", it["bbox"][1]), it["bbox"][0]))
 
         # Gộp các dòng liên tiếp thuộc cùng một đoạn văn hoặc tiêu đề dài bị tràn dòng
@@ -1942,10 +2952,19 @@ class OCREngine:
                     "_last_bbox": list(item["bbox"]),
                     "_b_votes": [1 if item["style"].get("bold") else 0],
                     "_i_votes": [1 if item["style"].get("italic") else 0],
+                    "_u_votes": [1 if item["style"].get("underline") else 0],
+                    "_line_entries": [(
+                        item["text"],
+                        bool(item["style"].get("bold")),
+                        bool(item["style"].get("italic")),
+                        bool(item["style"].get("underline")),
+                    )],
                     "_sizes": [float(item["style"].get("fontSizePt", 13.0))],
                 }
                 if "tableData" in item:
                     blk["tableData"] = item["tableData"]
+                if "imageDataUrl" in item:
+                    blk["imageDataUrl"] = item["imageDataUrl"]
                 blocks.append(blk)
                 continue
 
@@ -1981,7 +3000,7 @@ class OCREngine:
                 prev["_last_bbox"] = [min(lpx1, cx1), min(lpy1, cy1), max(lpx2, cx2), max(lpy2, cy2)]
                 continue
 
-            # 2. Kiểm tra tiêu đề dài bị tràn dòng (giữ tách khi độ rộng/cỡ chữ khác biệt lớn hoặc dòng sau là tiêu đề độc lập)
+            # 2. Phân tích gộp tiêu đề nhiều dòng & gộp đoạn văn bằng mạng nơ-ron DocumentStructureGroupingNet
             prev_w_hd = max(1.0, float(lpx2 - lpx1))
             cur_w_hd = max(1.0, float(cx2 - cx1))
             prev_h_hd = max(1.0, float(lpy2 - lpy1))
@@ -1990,22 +3009,57 @@ class OCREngine:
             prev_pt_hd = float(prev["style"].get("fontSizePt", 14.0))
             cur_is_standalone_doc_title = any(kw in item["text"].upper() for kw in _STANDALONE_TITLE_WORDS) and cur_w_hd < prev_w_hd * 0.65
 
+            ai_pair_cls = -1
+            ai_pair_prob = 0.0
+            if (
+                getattr(self, "grouping_model", None) is not None
+                and torch is not None
+                and "tableData" not in prev
+                and "tableData" not in item
+                and not prev.get("_is_peer_row", False)
+                and not item.get("is_peer_row", False)
+            ):
+                try:
+                    from training.train_layout_grouping_ai import extract_pair_features
+                    feat_vec = extract_pair_features(
+                        {
+                            "last_bbox": prev.get("_last_bbox", prev["bbox"]),
+                            "type": prev["type"],
+                            "text": prev["text"],
+                            "style": prev["style"],
+                        },
+                        item,
+                        dominant_left=dominant_left,
+                        dominant_right=dominant_right,
+                        median_body_h=median_body_h,
+                    )
+                    with torch.inference_mode():
+                        g_logits = self.grouping_model(torch.from_numpy(feat_vec).unsqueeze(0).to(self.typo_device))
+                        g_probs = torch.softmax(g_logits, dim=1)[0].cpu().numpy()
+                        ai_pair_cls = int(np.argmax(g_probs))
+                        ai_pair_prob = float(g_probs[ai_pair_cls])
+                except Exception:
+                    ai_pair_cls = -1
+
             is_wrapped_heading_cont = False
             if (
                 prev["type"] == "heading"
-                and item["type"] == "heading"
                 and not prev.get("_standalone", False)
                 and not item.get("standalone_line", False)
                 and not prev.get("_is_peer_row", False)
                 and not item.get("is_peer_row", False)
-                and v_gap <= median_body_h * 0.90
+                and "tableData" not in item
+                and v_gap <= median_body_h * 0.95
                 and not bool(new_para_prefix.match(item["text"]))
                 and not cur_is_standalone_doc_title
-                and abs(prev_pt_hd - cur_pt_hd) < 1.0
-                and abs(prev_h_hd - cur_h_hd) <= 0.28 * max(prev_h_hd, cur_h_hd)
+                and abs(prev_h_hd - cur_h_hd) <= 0.35 * max(prev_h_hd, cur_h_hd)
             ):
-                if (
-                    prev["text"].isupper()
+                if ai_pair_cls == 2 and ai_pair_prob >= 0.72:
+                    is_wrapped_heading_cont = True
+                elif (
+                    item["type"] == "heading"
+                    and abs(prev_pt_hd - cur_pt_hd) < 1.0
+                    and prev["text"].isupper()
                     and item["text"].isupper()
                     and prev["style"].get("textAlign") == "center"
                     and min(prev_w_hd, cur_w_hd) >= 0.45 * max(prev_w_hd, cur_w_hd)
@@ -2014,8 +3068,9 @@ class OCREngine:
                 elif (
                     prev_reached_right
                     and not item["is_indented"]
-                    and (cx2 - cx1) < col_width * 0.55
+                    and (cx2 - cx1) < col_width * 0.65
                     and not prev["text"].endswith((".", ":"))
+                    and (item["type"] == "heading" or (prev["text"].isupper() and item["text"].isupper() and item["style"].get("bold")))
                 ):
                     is_wrapped_heading_cont = True
 
@@ -2027,6 +3082,20 @@ class OCREngine:
                 prev["_last_bbox"] = list(item["bbox"])
                 continue
 
+            ai_allows_para_merge = (
+                ai_pair_cls == 1
+                and ai_pair_prob >= 0.75
+                and prev["type"] == "paragraph"
+                and item["type"] == "paragraph"
+                and not prev.get("_standalone", False)
+                and not item.get("standalone_line", False)
+                and not prev.get("_is_peer_row", False)
+                and not item.get("is_peer_row", False)
+                and not item["is_indented"]
+                and not bool(new_para_prefix.match(item["text"]))
+                and v_gap <= median_body_h * 0.95
+            )
+
             starts_new_para = (
                 item["type"] != "paragraph"
                 or prev["type"] != "paragraph"
@@ -2036,11 +3105,11 @@ class OCREngine:
                 or item.get("is_peer_row", False)
                 or item["is_indented"]
                 or bool(new_para_prefix.match(item["text"]))
-                or (bool(new_para_prefix.match(prev["text"])) and not prev_reached_right)
-                or prev["style"].get("textAlign") in ("center", "right")
+                or (bool(new_para_prefix.match(prev["text"])) and not prev_reached_right and not ai_allows_para_merge)
+                or (prev["style"].get("textAlign") in ("center", "right") and not ai_allows_para_merge)
                 or item["style"].get("textAlign") in ("center", "right")
-                or not prev_reached_right
-                or v_gap > median_body_h * 0.92
+                or (not prev_reached_right and not ai_allows_para_merge)
+                or v_gap > median_body_h * 0.95
             )
             if not starts_new_para:
                 prev["text"] = f"{prev['text']} {item['text']}"
@@ -2051,6 +3120,13 @@ class OCREngine:
                 prev["_last_bbox"] = list(item["bbox"])
                 prev.setdefault("_b_votes", []).append(1 if item["style"].get("bold") else 0)
                 prev.setdefault("_i_votes", []).append(1 if item["style"].get("italic") else 0)
+                prev.setdefault("_u_votes", []).append(1 if item["style"].get("underline") else 0)
+                prev.setdefault("_line_entries", []).append((
+                    item["text"],
+                    bool(item["style"].get("bold")),
+                    bool(item["style"].get("italic")),
+                    bool(item["style"].get("underline")),
+                ))
                 prev.setdefault("_sizes", []).append(float(item["style"].get("fontSizePt", 13.0)))
             else:
                 blk = {
@@ -2067,28 +3143,86 @@ class OCREngine:
                     "_last_bbox": list(item["bbox"]),
                     "_b_votes": [1 if item["style"].get("bold") else 0],
                     "_i_votes": [1 if item["style"].get("italic") else 0],
+                    "_u_votes": [1 if item["style"].get("underline") else 0],
+                    "_line_entries": [(
+                        item["text"],
+                        bool(item["style"].get("bold")),
+                        bool(item["style"].get("italic")),
+                        bool(item["style"].get("underline")),
+                    )],
                     "_sizes": [float(item["style"].get("fontSizePt", 13.0))],
                 }
                 if "tableData" in item:
                     blk["tableData"] = item["tableData"]
+                if "imageDataUrl" in item:
+                    blk["imageDataUrl"] = item["imageDataUrl"]
                 blocks.append(blk)
 
         for blk in blocks:
             b_votes = blk.pop("_b_votes", [])
             i_votes = blk.pop("_i_votes", [])
+            u_votes = blk.pop("_u_votes", [])
+            line_entries = blk.pop("_line_entries", [])
             sizes_blk = blk.pop("_sizes", [])
             blk.pop("_last_y_norm", None)
             blk.pop("_last_bbox", None)
             blk.pop("_is_peer_row", None)
             if len(b_votes) >= 2 and blk.get("type") == "paragraph":
-                if sum(b_votes) / len(b_votes) >= 0.55:
+                n_lv = float(len(b_votes))
+                blk_b = (sum(b_votes) / n_lv) >= 0.72
+                blk_i = (sum(i_votes) / n_lv) >= 0.72
+                blk_u = (sum(u_votes) / n_lv) >= 0.72 if u_votes else False
+                if blk_b:
                     blk["style"]["bold"] = True
                 else:
                     blk["style"].pop("bold", None)
-                if sum(i_votes) / len(i_votes) >= 0.55:
+                if blk_i:
                     blk["style"]["italic"] = True
                 else:
                     blk["style"].pop("italic", None)
+                if blk_u:
+                    blk["style"]["underline"] = True
+                else:
+                    blk["style"].pop("underline", None)
+
+                # Bảo toàn 100% định dạng in đậm / nghiêng / gạch chân nội tuyến trên các đoạn văn pha trộn
+                has_mixed = (
+                    (not blk_b and any(b_votes))
+                    or (not blk_i and any(i_votes))
+                    or (not blk_u and any(u_votes))
+                )
+                if has_mixed and line_entries:
+                    merged_runs = []
+                    for l_txt, lb, li, lu in line_entries:
+                        eff_b = lb and not blk_b
+                        eff_i = li and not blk_i
+                        eff_u = lu and not blk_u
+                        already_tagged = ("**" in l_txt) or ("<u>" in l_txt) or (l_txt.startswith("*") and l_txt.endswith("*"))
+                        sig = (False, False, False) if already_tagged else (eff_b, eff_i, eff_u)
+                        if merged_runs and merged_runs[-1][0] == sig and not already_tagged:
+                            merged_runs[-1][1].append(l_txt)
+                        else:
+                            merged_runs.append((sig, [l_txt]))
+                    rebuilt_parts = []
+                    for (rb, ri, ru), txts_r in merged_runs:
+                        chunk_s = " ".join(txts_r).strip()
+                        if not chunk_s:
+                            continue
+                        if rb or ri or ru:
+                            core_s = chunk_s
+                            if rb and ri:
+                                core_s = f"***{core_s}***"
+                            elif rb:
+                                core_s = f"**{core_s}**"
+                            elif ri:
+                                core_s = f"*{core_s}*"
+                            if ru:
+                                core_s = f"<u>{core_s}</u>"
+                            rebuilt_parts.append(core_s)
+                        else:
+                            rebuilt_parts.append(chunk_s)
+                    if rebuilt_parts:
+                        blk["text"] = " ".join(rebuilt_parts)
             if len(sizes_blk) >= 2 and blk.get("type") == "paragraph":
                 med_pt = round(float(np.median(sizes_blk)) * 2.0) / 2.0
                 blk["style"]["fontSizePt"] = med_pt

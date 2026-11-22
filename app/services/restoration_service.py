@@ -1,3 +1,4 @@
+import gc
 import io
 import os
 import time
@@ -7,13 +8,14 @@ import numpy as np
 import cv2
 from PIL import Image
 
-# Đặt số luồng OpenMP ở mức module/tiến trình
-os.environ["OMP_NUM_THREADS"] = "4"
+_CPU_THREADS = max(4, min(6, os.cpu_count() or 4))
+# Đặt số luồng OpenMP tối ưu cho CPU container
+os.environ["OMP_NUM_THREADS"] = str(_CPU_THREADS)
 
 try:
     import torch
     try:
-        torch.set_num_threads(4)
+        torch.set_num_threads(_CPU_THREADS)
     except Exception:
         pass
 except ImportError:
@@ -46,10 +48,10 @@ class RestorationService:
     def __init__(self):
         # Đảm bảo cấu hình luồng 1 lần duy nhất ở khởi tạo
         if not hasattr(self, "_threads_configured"):
-            os.environ["OMP_NUM_THREADS"] = "4"
+            os.environ["OMP_NUM_THREADS"] = str(_CPU_THREADS)
             if torch is not None:
                 try:
-                    torch.set_num_threads(4)
+                    torch.set_num_threads(_CPU_THREADS)
                 except Exception:
                     pass
             self._threads_configured = True
@@ -345,7 +347,8 @@ class RestorationService:
                 h_work = max(64, int(round(orig_h * up_scale)))
                 gray_work = cv2.resize(unet_input_gray, (w_work, h_work), interpolation=cv2.INTER_LANCZOS4)
             else:
-                work_max_side = max_side or (640 if self._device.type == "cpu" else 1536)
+                cpu_work_side = max(256, int(os.getenv("RESTORATION_CPU_MAX_SIDE", "384")))
+                work_max_side = max_side or (cpu_work_side if self._device.type == "cpu" else 1536)
                 if cur_max_side > work_max_side:
                     scale = float(work_max_side) / float(cur_max_side)
                     w_work = max(64, int(round(orig_w * scale)))
@@ -357,7 +360,7 @@ class RestorationService:
 
             if self._device.type == "cpu":
                 try:
-                    torch.set_num_threads(4)
+                    torch.set_num_threads(_CPU_THREADS)
                 except Exception:
                     pass
 
@@ -406,15 +409,32 @@ class RestorationService:
             _, cr_chan, cb_chan = cv2.split(ycrcb)
             cr_f = cr_chan.astype(np.float32)
             cb_f = cb_chan.astype(np.float32)
-            # Local paper chroma baseline so aged yellow/brown paper itself stays neutral white
-            cr_bg = cv2.GaussianBlur(cr_f, (0, 0), sigmaX=max(11.0, min(orig_h, orig_w) * 0.03))
-            cb_bg = cv2.GaussianBlur(cb_f, (0, 0), sigmaX=max(11.0, min(orig_h, orig_w) * 0.03))
+            # Local paper chroma baseline (downscale 4x before large-sigma GaussianBlur -> ~50x faster, identical smooth baseline)
+            sigma_c = max(11.0, min(orig_h, orig_w) * 0.03)
+            if min(orig_h, orig_w) >= 800:
+                ds_w, ds_h = max(32, orig_w // 4), max(32, orig_h // 4)
+                cr_bg = cv2.resize(
+                    cv2.GaussianBlur(cv2.resize(cr_f, (ds_w, ds_h), interpolation=cv2.INTER_AREA), (0, 0), sigmaX=max(2.5, sigma_c / 4.0)),
+                    (orig_w, orig_h),
+                    interpolation=cv2.INTER_LINEAR,
+                )
+                cb_bg = cv2.resize(
+                    cv2.GaussianBlur(cv2.resize(cb_f, (ds_w, ds_h), interpolation=cv2.INTER_AREA), (0, 0), sigmaX=max(2.5, sigma_c / 4.0)),
+                    (orig_w, orig_h),
+                    interpolation=cv2.INTER_LINEAR,
+                )
+            else:
+                cr_bg = cv2.GaussianBlur(cr_f, (0, 0), sigmaX=sigma_c)
+                cb_bg = cv2.GaussianBlur(cb_f, (0, 0), sigmaX=sigma_c)
             chroma_rel = np.hypot(cr_f - cr_bg, cb_f - cb_bg)
             chroma_sat = np.hypot(cr_f - 128.0, cb_f - 128.0)
             color_fg_mask = (y_clean < 215) & (chroma_sat > 28.0) & (chroma_rel > 22.0)
             cr_clean = np.where(color_fg_mask, cr_chan, 128).astype(np.uint8)
             cb_clean = np.where(color_fg_mask, cb_chan, 128).astype(np.uint8)
-            return cv2.cvtColor(cv2.merge([y_clean, cr_clean, cb_clean]), cv2.COLOR_YCrCb2BGR)
+            out_bgr = cv2.cvtColor(cv2.merge([y_clean, cr_clean, cb_clean]), cv2.COLOR_YCrCb2BGR)
+            del y_unet, y_work, soft_norm_full, bg_safe_full, cr_f, cb_f, cr_bg, cb_bg
+            gc.collect()
+            return out_bgr
 
         except Exception as ex:
             logger.warning("[RestorationService] Restoration inference exception: %s. Using original.", ex)

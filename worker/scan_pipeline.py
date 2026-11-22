@@ -157,6 +157,11 @@ class ScanPipeline:
                 warped_img = rotate_image(warped_img, rotation)
 
             try:
+                warped_img = self.preprocessor.dewarp_curved_page(warped_img)
+            except Exception as exc:
+                LOG.warning("Lỗi khi nắn phẳng trang cong 2D: %s", exc)
+
+            try:
                 warped_img = self.preprocessor.clean_handwriting_and_book_gutter(warped_img)
             except Exception as exc:
                 LOG.warning("Lỗi khi lọc chữ viết tay / gáy sách: %s", exc)
@@ -264,7 +269,12 @@ class ScanPipeline:
                 ocr_input_img = pre_unet_table_img
 
         _notify("OCR")
-        layout = self.ocr_engine.process_image(ocr_input_img, page_number, table_ref_img=pre_unet_table_img)
+        layout = self.ocr_engine.process_image(
+            ocr_input_img,
+            page_number,
+            table_ref_img=pre_unet_table_img,
+            restored_img=restored,
+        )
         scan_meta = geometry.to_metadata()
         scan_meta["restorationMode"] = actual_restoration_mode
         layout["scan"] = scan_meta

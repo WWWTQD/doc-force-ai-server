@@ -306,6 +306,16 @@ class DocumentScanner:
                 if sc > best_score:
                     best_score = sc
                     best_rot = cand
+            # Nếu tập ứng viên ban đầu đều có điểm thấp (< 0.25), chấm thêm các góc còn lại để không bao giờ xoay nhầm trang đã thẳng
+            if best_score < 0.25:
+                for cand in (0, 90, 180, 270):
+                    if cand in scores:
+                        continue
+                    sc = self.orientation_scorer(rotate_image(img, cand))
+                    scores[cand] = sc
+                    if sc > best_score:
+                        best_score = sc
+                        best_rot = cand
             LOG.info("Orientation score: %s -> chọn %d°", {k: round(v, 3) for k, v in scores.items()}, best_rot)
             return best_rot
         except Exception as exc:

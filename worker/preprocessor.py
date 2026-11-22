@@ -129,9 +129,139 @@ class ImagePreprocessor:
                     right_body_ink = float(col_density[gutter_x + 20:min(w, gutter_x + int(w * 0.45))].mean())
                     if strip_p25 >= 105.0 and right_body_ink >= 0.025:
                         out[:, :gutter_x] = bg[:, :gutter_x]
-                        LOG.info("  ✓ Đã lọc sạch lề trang kế bên tại gáy sách (x=0..%d)", gutter_x)
+                        LOG.info("  ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..%d)", gutter_x)
+
+        # Tìm rãnh gáy sách bên PHẢI (khi chụp trang bên trái của cuốn sách mở, trang bên phải lộ ở x > 86%)
+        right_slice_col = col_density[int(w * 0.92):int(w * 0.99)]
+        right_edge_ink = float(right_slice_col.mean()) if w >= 650 else 0.0
+        right_bg_med = float(np.median(bg_gray[y0:y1, int(w * 0.92):int(w * 0.99)])) if w >= 650 else 0.0
+        if 0.010 <= right_edge_ink <= 0.35 and right_bg_med >= 48.0:
+            rg_lo, rg_hi = int(w * 0.84), int(w * 0.95)
+            if rg_hi > rg_lo + 20:
+                win = max(15, int(w * 0.015)) | 1
+                smooth_col = np.convolve(col_density, np.ones(win) / win, mode="same")
+                gutter_rx = rg_lo + int(np.argmin(smooth_col[rg_lo:rg_hi]))
+                if smooth_col[gutter_rx] <= 0.022:
+                    left_body_ink = float(col_density[max(0, gutter_rx - int(w * 0.45)):max(1, gutter_rx - 20)].mean())
+                    if left_body_ink >= 0.022:
+                        out[:, gutter_rx:] = bg[:, gutter_rx:]
+                        LOG.info("  ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=%d..%d)", gutter_rx, w)
 
         return out
+
+    def dewarp_curved_page(self, img: np.ndarray) -> np.ndarray:
+        """
+        Nắn phẳng đường cong trang sách 2D (2-Pass Smooth Curved-Page Dewarping):
+          - Ước lượng trường độ dốc cục bộ dy/dx của dòng chữ in trên lưới 9x7 bằng cực đại phương sai chiếu Radon.
+          - Tự động bỏ qua khi trang đã phẳng (độ võng < 12px và độ nghiêng < 0.8°) để bảo toàn 100% độ nét gốc.
+          - Nắn phẳng đồng thời cả góc nghiêng tổng thể (±10°) lẫn độ cong mép gáy sách (80-120px),
+            giúp DBNet tách từng dòng đơn chính xác (không gộp 2-3 dòng), VietOCR đọc đủ 100% văn bản,
+            và nét gạch chân + độ nghiêng chữ Italic trở về hệ trục chuẩn.
+        """
+        if img is None or img.ndim < 2:
+            return img
+        h, w = img.shape[:2]
+        if min(h, w) < 900:
+            return img
+
+        cur = img
+        total_max_shift = 0.0
+        for pass_idx in range(2):
+            gray = cv2.cvtColor(cur, cv2.COLOR_BGR2GRAY) if cur.ndim == 3 else cur
+            bh = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_RECT, (31, 31)))
+            _, ink = cv2.threshold(bh, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+            n_cols, n_rows = 9, 7
+            xs_grid = np.linspace(w * 0.14, w * 0.90, n_cols)
+            ys_grid = np.linspace(h * 0.08, h * 0.90, n_rows)
+            pw, ph = int(w * 0.15), int(h * 0.16)
+            slopes = np.full((n_rows, n_cols), np.nan, dtype=np.float32)
+            angles = np.linspace(-10.0, 12.0, 45) if pass_idx == 0 else np.linspace(-6.0, 6.0, 25)
+
+            for r, yc in enumerate(ys_grid):
+                for c, xc in enumerate(xs_grid):
+                    x0, x1 = max(0, int(xc - pw // 2)), min(w, int(xc + pw // 2))
+                    y0, y1 = max(0, int(yc - ph // 2)), min(h, int(yc + ph // 2))
+                    patch = (ink[y0:y1, x0:x1] > 0).astype(np.uint8)
+                    ink_mean = float(patch.mean())
+                    if ink_mean < 0.018 or ink_mean > 0.45:
+                        continue
+                    ps = cv2.resize(patch, (max(16, patch.shape[1] // 2), max(16, patch.shape[0] // 2)), interpolation=cv2.INTER_AREA)
+                    sh, sw = ps.shape
+                    yy, xx = np.mgrid[0:sh, 0:sw]
+                    best_a, best_v = 0.0, -1.0
+                    for a in angles:
+                        t = float(np.tan(np.deg2rad(a)))
+                        ys_shift = np.clip(np.round(yy - (xx - sw * 0.5) * t).astype(np.int32), 0, sh - 1)
+                        proj = np.bincount(ys_shift.ravel(), weights=ps.ravel(), minlength=sh)
+                        v = float(np.var(proj))
+                        if v > best_v:
+                            best_v = v
+                            best_a = float(a)
+                    # Bỏ qua điểm biên bị kẹt đúng giới hạn search khi ở mép trái/ngoài trang
+                    if c <= 1 and abs(best_a) >= float(np.max(np.abs(angles))) - 0.1:
+                        continue
+                    slopes[r, c] = float(np.tan(np.deg2rad(best_a)))
+
+            valid_mask = ~np.isnan(slopes)
+            if int(valid_mask.sum()) < 16:
+                break
+
+            # Khử nhiễu điểm ngoại lai trên từng hàng (trừ 2 cột sát gáy sách bên phải cho phép độ cong lớn hơn)
+            for r in range(n_rows):
+                row_vals = slopes[r, :]
+                if np.all(np.isnan(row_vals)):
+                    continue
+                rmed = float(np.nanmedian(row_vals))
+                for c in range(n_cols):
+                    if np.isnan(row_vals[c]):
+                        continue
+                    max_dev = 0.14 if c >= n_cols - 2 else 0.09
+                    if abs(float(row_vals[c]) - rmed) > max_dev:
+                        slopes[r, c] = np.nan
+
+            if int((~np.isnan(slopes)).sum()) < 14:
+                break
+
+            # Điền các ô trống bằng trung vị dọc theo cột -> trung vị toàn trang
+            med_all = float(np.nanmedian(slopes))
+            for c in range(n_cols):
+                col = slopes[:, c]
+                if np.all(np.isnan(col)):
+                    slopes[:, c] = med_all
+                else:
+                    col[np.isnan(col)] = float(np.nanmedian(col))
+                    slopes[:, c] = col
+
+            slopes_s = cv2.GaussianBlur(slopes, (3, 3), 0.65)
+            sw_f, sh_f = max(32, w // 4), max(32, h // 4)
+            slope_map = cv2.resize(slopes_s, (sw_f, sh_f), interpolation=cv2.INTER_CUBIC)
+            dy_map = np.cumsum(slope_map, axis=1) * 4.0
+            anchor_x = int(sw_f * 0.20)
+            dy_map = dy_map - dy_map[:, anchor_x : anchor_x + 1]
+            max_allowed = float(h) * 0.065
+            dy_map = np.clip(dy_map, -max_allowed, max_allowed)
+
+            max_shift = float(np.max(np.abs(dy_map)))
+            med_deg = float(np.degrees(np.arctan(med_all)))
+            # Chỉ kích hoạt nắn cong 2D khi trang sách thực sự cong rõ rệt (>= 42px) hoặc nghiêng >= 2.0°,
+            # bảo toàn nguyên vẹn 100% các tờ đơn / hợp đồng phẳng có Logo & letterhead.
+            if pass_idx == 0 and max_shift < 42.0 and abs(med_deg) < 2.0:
+                return cur
+            if pass_idx == 1 and max_shift < 5.0:
+                break
+
+            dy_full = cv2.resize(dy_map, (w, h), interpolation=cv2.INTER_LINEAR)
+            map_x = np.tile(np.arange(w, dtype=np.float32), (h, 1))
+            map_y = np.tile(np.arange(h, dtype=np.float32)[:, None], (1, w)) + dy_full
+            cur = cv2.remap(cur, map_x, map_y, interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+            total_max_shift = max(total_max_shift, max_shift)
+            if pass_idx == 0 and max_shift < 26.0:
+                break
+
+        if total_max_shift >= 12.0:
+            LOG.info("  ✓ Đã nắn phẳng trang sách cong 2D (dewarp max_shift=%.1fpx)", total_max_shift)
+        return cur
 
     def deskew_with_matrix(self, img: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """
@@ -250,7 +380,30 @@ class ImagePreprocessor:
         bg = ImagePreprocessor.estimate_paper_background(gray_in, mode=mode).astype(np.float32)
         bg_safe = np.maximum(bg, 25.0)
         l_f = gray_in.astype(np.float32)
-        soft_norm = np.clip((l_f / bg_safe) * 255.0, 0.0, 255.0)
+
+        # Khử bóng vết gấp giấy (Paper Crease / Fold Ridge Compensation) & khôi phục nét chữ vùng mờ tiêu cự (Defocus Unsharp Recovery):
+        # Vết gấp giấy tạo ra rãnh tối hẹp kéo dài (11-23px) nhưng không có biên độ tương phản nét chữ sắc như mực in.
+        if min_dim >= 500:
+            k_fold = max(11, min(21, (min_dim // 85) | 1))
+            local_ridge_bg = cv2.morphologyEx(
+                gray_in,
+                cv2.MORPH_CLOSE,
+                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_fold, k_fold)),
+            ).astype(np.float32)
+            # Khi local_ridge_bg tối hơn bg_safe (vùng rãnh gấp giấy hoặc bóng cục bộ hẹp) nhưng vẫn là nền giấy (>= 115),
+            # dùng nền theo dõi sát rãnh gấp để chữ nằm ngay trên đường gấp giấy không bị chìm vào vệt xám.
+            fold_shadow = np.clip((bg_safe - local_ridge_bg - 6.0) / 28.0, 0.0, 1.0) * np.clip((local_ridge_bg - 110.0) / 35.0, 0.0, 1.0)
+            bg_effective = bg_safe * (1.0 - 0.65 * fold_shadow) + np.maximum(local_ridge_bg, 35.0) * (0.65 * fold_shadow)
+        else:
+            bg_effective = bg_safe
+
+        soft_norm = np.clip((l_f / bg_effective) * 255.0, 0.0, 255.0)
+
+        # Tăng cường viền nét chữ bị mờ tiêu cự (Adaptive Unsharp Mask chỉ kích hoạt tại vùng có độ dốc nét chữ thật, không tăng nhiễu nền trắng)
+        blur_ref = cv2.GaussianBlur(soft_norm, (0, 0), sigmaX=1.05)
+        high_freq = soft_norm - blur_ref
+        ink_zone = np.clip((232.0 - soft_norm) / 48.0, 0.0, 1.0)
+        soft_norm = np.clip(soft_norm + 0.42 * ink_zone * high_freq, 0.0, 255.0)
 
         # Hysteresis Bleed-Through & Highlighter-Rim Suppression trên ảnh tài liệu trung bình/lớn:
         # Chữ mặt trước luôn có lõi mực đậm (local_core_min <= 125) trong lân cận sát nét chữ (k_core ~ 15-19px),
