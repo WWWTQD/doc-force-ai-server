@@ -1,0 +1,9 @@
+{
+  "pixel_f1": 96.53,
+  "grid_exact_acc": 100.0,
+  "detect_acc": 100.0,
+  "false_positive_rate": 0.0,
+  "cell_linebreak_val_acc": 100.0,
+  "params": 5039348,
+  "elapsed_sec": 2646.0
+}

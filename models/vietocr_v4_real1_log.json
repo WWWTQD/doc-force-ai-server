@@ -1,0 +1,10 @@
+{
+  "params": 22371113,
+  "improved": false,
+  "baseline_cer_pct": 6.09,
+  "best_cer_pct": 6.09,
+  "char_acc_pct": 93.91,
+  "diacritic_err_pct": 1.71,
+  "exact_line_acc_pct": 50.0,
+  "elapsed_sec": 1497.7
+}

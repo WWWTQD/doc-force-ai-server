@@ -275,6 +275,16 @@ class RestorationService:
         y_fused = np.minimum(bg_clean_255, stroke_envelope)
         edge_ring = np.clip(edge_band * (1.0 - 0.4 * stroke_conf), 0.0, 1.0)
         y_out = np.clip(y_fused + 0.35 * edge_ring * hf_detail, 0.0, 255.0)
+
+        # 4. Preserve continuous-tone embedded figures/photos/charts cleanly without washing them out
+        if hasattr(prep, "compute_figure_protection_mask") and clean_bgr.ndim == 3:
+            fig_mask = prep.compute_figure_protection_mask(clean_bgr)
+            if float(fig_mask.max()) > 0.05:
+                # Contrast-stretched clean tonal rendering inside embedded photo/chart rectangles
+                fig_norm = np.clip(soft_norm, 0.0, 255.0)
+                fig_clean = np.clip(0.55 * gray_f + 0.45 * fig_norm + 0.25 * hf_detail, 0.0, 255.0)
+                y_out = (1.0 - fig_mask) * y_out + fig_mask * fig_clean
+
         return y_out.astype(np.uint8)
 
     def restore_image_bgr(

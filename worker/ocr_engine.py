@@ -139,7 +139,19 @@ def _resolve_model_path(filenames: tuple[str, ...]) -> str | None:
 
 
 def _resolve_typography_model_path() -> str | None:
-    return _resolve_model_path(("typography_real_best.pth", "typography_best.pth"))
+    return _resolve_model_path(("unified_typography_net.pth", "typography_real_best.pth", "typography_best.pth"))
+
+
+def _resolve_unified_layout_model_path() -> str | None:
+    return _resolve_model_path(("unified_layout_net.pth",))
+
+
+def _resolve_unified_table_model_path() -> str | None:
+    return _resolve_model_path(("unified_table_net.pth",))
+
+
+def _resolve_unified_visual_asset_model_path() -> str | None:
+    return _resolve_model_path(("unified_visual_asset_net.pth",))
 
 
 def _resolve_orientation_model_path() -> str | None:
@@ -381,7 +393,11 @@ class OCREngine:
         if USE_VIETOCR and VIETOCR_AVAILABLE and self.ocr_instance is not None:
             try:
                 LOG.info("Khởi tạo VietOCR (%s)...", VIETOCR_MODEL)
-                cfg = VietOCRCfg.load_config_from_name(VIETOCR_MODEL)
+                _local_vcfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", "vietocr_vgg_seq2seq_cfg.yml")
+                if VIETOCR_MODEL == "vgg_seq2seq" and os.path.isfile(_local_vcfg):
+                    cfg = VietOCRCfg.load_config_from_file(_local_vcfg)
+                else:
+                    cfg = VietOCRCfg.load_config_from_name(VIETOCR_MODEL)
                 cfg["device"] = "cuda" if use_gpu else "cpu"
                 cfg["cnn"]["pretrained"] = False
                 cfg["predictor"]["beamsearch"] = False
@@ -401,99 +417,170 @@ class OCREngine:
             except Exception as e:
                 LOG.error("Lỗi khởi tạo VietOCR: %s. Dùng bộ nhận dạng của PaddleOCR.", e)
 
+        self.unified_layout_model = None
+        self.unified_table_model = None
+        self.visual_asset_model = None
+        self._using_unified_orient = False
+        self.grouping_model = None
+        self.logo_model = None
+        self.indent_model = None
+        self.cell_linebreak_model = None
+
         if torch is not None:
+            # ── Model #4: UnifiedTypographyNet (~12.4M params) [fallback: DeepDocumentTypographyResNet] ──
             typo_path = _resolve_typography_model_path()
             if typo_path:
                 try:
-                    ckpt = torch.load(typo_path, map_location=self.typo_device)
-                    model = DeepDocumentTypographyResNet().to(self.typo_device)
-                    state = ckpt.get("model_state_dict", ckpt) if isinstance(ckpt, dict) else ckpt
-                    model.load_state_dict(state, strict=False)
-                    model.eval()
-                    self.typo_model = model
-                    LOG.info("DeepDocumentTypographyResNet đã nạp thành công (%s).", typo_path)
+                    ckpt = torch.load(typo_path, map_location=self.typo_device, weights_only=False)
+                    is_unified_typo = isinstance(ckpt, dict) and ckpt.get("arch") == "UnifiedTypographyNet"
+                    if is_unified_typo:
+                        from unified_models import UnifiedTypographyNet
+                        model = UnifiedTypographyNet().to(self.typo_device)
+                        state = ckpt.get("model_state_dict", ckpt.get("state_dict", ckpt))
+                        model.load_state_dict(state, strict=True)
+                        model.eval()
+                        self.typo_model = model
+                        LOG.info("UnifiedTypographyNet (~12.4M) đã nạp thành công (%s).", typo_path)
+                    else:
+                        model = DeepDocumentTypographyResNet().to(self.typo_device)
+                        state = ckpt.get("model_state_dict", ckpt) if isinstance(ckpt, dict) else ckpt
+                        model.load_state_dict(state, strict=False)
+                        model.eval()
+                        self.typo_model = model
+                        LOG.info("DeepDocumentTypographyResNet đã nạp thành công (%s).", typo_path)
                 except Exception as exc:
-                    LOG.warning("Không nạp được DeepDocumentTypographyResNet (%s): %s", typo_path, exc)
+                    LOG.warning("Không nạp được Typography model (%s): %s", typo_path, exc)
 
-            orient_path = _resolve_orientation_model_path()
-            table_path = _resolve_table_model_path()
-            if table_path and TABLE_NET_AVAILABLE:
+            # ── Model #3: UnifiedTableStructureNet (~5.2M params) gộp TableLineNet + TableCellLineBreakNet ──
+            utbl_path = _resolve_unified_table_model_path()
+            if utbl_path:
                 try:
-                    t_ckpt = torch.load(table_path, map_location=self.typo_device)
-                    t_model = TableLineNet().to(self.typo_device)
-                    t_model.load_state_dict(t_ckpt.get("state_dict", t_ckpt) if isinstance(t_ckpt, dict) else t_ckpt)
-                    t_model.eval()
-                    self.table_model = t_model
-                    LOG.info("TableLineNet đã nạp thành công (%s).", table_path)
+                    from unified_models import UnifiedTableStructureNet
+                    ut_ckpt = torch.load(utbl_path, map_location=self.typo_device, weights_only=False)
+                    ut_model = UnifiedTableStructureNet().to(self.typo_device)
+                    ut_model.load_state_dict(ut_ckpt.get("state_dict", ut_ckpt), strict=True)
+                    ut_model.eval()
+                    self.unified_table_model = ut_model
+                    self.table_model = ut_model
+                    self.cell_linebreak_model = ut_model
+                    LOG.info("UnifiedTableStructureNet (~5.2M, gộp Lưới bảng + Xuống dòng ô) đã nạp thành công (%s).", utbl_path)
                 except Exception as exc:
-                    LOG.warning("Không nạp được TableLineNet (%s): %s", table_path, exc)
-            if orient_path:
-                try:
-                    o_ckpt = torch.load(orient_path, map_location=self.typo_device)
-                    o_model = DocumentOrientationResNet(num_classes=4).to(self.typo_device)
-                    o_state = o_ckpt.get("state_dict", o_ckpt) if isinstance(o_ckpt, dict) else o_ckpt
-                    o_model.load_state_dict(o_state, strict=False)
-                    o_model.eval()
-                    self.orient_model = o_model
-                    LOG.info("DocumentOrientationResNet đã nạp thành công (%s).", orient_path)
-                except Exception as exc:
-                    LOG.warning("Không nạp được DocumentOrientationResNet (%s): %s", orient_path, exc)
+                    LOG.warning("Không nạp được UnifiedTableStructureNet (%s): %s", utbl_path, exc)
 
-            self.grouping_model = None
-            grouping_path = _resolve_grouping_model_path()
-            if grouping_path:
-                try:
-                    from training.train_layout_grouping_ai import DocumentStructureGroupingNet
-                    g_ckpt = torch.load(grouping_path, map_location=self.typo_device, weights_only=False)
-                    g_model = DocumentStructureGroupingNet().to(self.typo_device)
-                    g_model.load_state_dict(g_ckpt.get("state_dict", g_ckpt) if isinstance(g_ckpt, dict) else g_ckpt)
-                    g_model.eval()
-                    self.grouping_model = g_model
-                    LOG.info("DocumentStructureGroupingNet đã nạp thành công (%s).", grouping_path)
-                except Exception as exc:
-                    LOG.warning("Không nạp được DocumentStructureGroupingNet (%s): %s", grouping_path, exc)
+            if self.table_model is None:
+                table_path = _resolve_table_model_path()
+                if table_path and TABLE_NET_AVAILABLE:
+                    try:
+                        t_ckpt = torch.load(table_path, map_location=self.typo_device)
+                        t_model = TableLineNet().to(self.typo_device)
+                        t_model.load_state_dict(t_ckpt.get("state_dict", t_ckpt) if isinstance(t_ckpt, dict) else t_ckpt)
+                        t_model.eval()
+                        self.table_model = t_model
+                        LOG.info("TableLineNet đã nạp thành công (%s).", table_path)
+                    except Exception as exc:
+                        LOG.warning("Không nạp được TableLineNet (%s): %s", table_path, exc)
 
-            self.logo_model = None
-            logo_path = _resolve_logo_model_path()
-            if logo_path:
-                try:
-                    from training.train_logo_detector_ai import LogoStampDetectorNet
-                    l_ckpt = torch.load(logo_path, map_location=self.typo_device, weights_only=False)
-                    l_model = LogoStampDetectorNet().to(self.typo_device)
-                    l_model.load_state_dict(l_ckpt.get("state_dict", l_ckpt) if isinstance(l_ckpt, dict) else l_ckpt)
-                    l_model.eval()
-                    self.logo_model = l_model
-                    LOG.info("LogoStampDetectorNet đã nạp thành công (%s).", logo_path)
-                except Exception as exc:
-                    LOG.warning("Không nạp được LogoStampDetectorNet (%s): %s", logo_path, exc)
+            if self.cell_linebreak_model is None:
+                clb_path = _resolve_cell_linebreak_model_path()
+                if clb_path:
+                    try:
+                        from training.train_table_cell_linebreak_ai import TableCellLineBreakNet
+                        clb_ckpt = torch.load(clb_path, map_location=self.typo_device, weights_only=False)
+                        clb_model = TableCellLineBreakNet().to(self.typo_device)
+                        clb_model.load_state_dict(clb_ckpt.get("state_dict", clb_ckpt) if isinstance(clb_ckpt, dict) else clb_ckpt)
+                        clb_model.eval()
+                        self.cell_linebreak_model = clb_model
+                        LOG.info("TableCellLineBreakNet đã nạp thành công (%s).", clb_path)
+                    except Exception as exc:
+                        LOG.warning("Không nạp được TableCellLineBreakNet (%s): %s", clb_path, exc)
 
-            self.indent_model = None
-            indent_path = _resolve_indent_model_path()
-            if indent_path:
+            # ── Model #5: UnifiedDocumentLayoutNet (~9.2M params) gộp Orientation + Grouping + Indent/Align ──
+            ulayout_path = _resolve_unified_layout_model_path()
+            if ulayout_path:
                 try:
-                    from training.train_indent_alignment_ai import IndentAlignmentNet
-                    ind_ckpt = torch.load(indent_path, map_location=self.typo_device, weights_only=False)
-                    ind_model = IndentAlignmentNet().to(self.typo_device)
-                    ind_model.load_state_dict(ind_ckpt.get("state_dict", ind_ckpt) if isinstance(ind_ckpt, dict) else ind_ckpt)
-                    ind_model.eval()
-                    self.indent_model = ind_model
-                    LOG.info("IndentAlignmentNet đã nạp thành công (%s).", indent_path)
+                    from unified_models import UnifiedDocumentLayoutNet
+                    ul_ckpt = torch.load(ulayout_path, map_location=self.typo_device, weights_only=False)
+                    ul_model = UnifiedDocumentLayoutNet().to(self.typo_device)
+                    ul_model.load_state_dict(ul_ckpt.get("state_dict", ul_ckpt), strict=True)
+                    ul_model.eval()
+                    self.unified_layout_model = ul_model
+                    self.orient_model = ul_model.forward_orientation
+                    self.grouping_model = ul_model.forward_grouping
+                    self.indent_model = ul_model.forward_indent
+                    self._using_unified_orient = True
+                    LOG.info("UnifiedDocumentLayoutNet (~9.2M, gộp Xoay 4 hướng + Gộp đoạn + Thụt lề) đã nạp thành công (%s).", ulayout_path)
                 except Exception as exc:
-                    LOG.warning("Không nạp được IndentAlignmentNet (%s): %s", indent_path, exc)
+                    LOG.warning("Không nạp được UnifiedDocumentLayoutNet (%s): %s", ulayout_path, exc)
 
-            self.cell_linebreak_model = None
-            clb_path = _resolve_cell_linebreak_model_path()
-            if clb_path:
+            if self.orient_model is None:
+                orient_path = _resolve_orientation_model_path()
+                if orient_path:
+                    try:
+                        o_ckpt = torch.load(orient_path, map_location=self.typo_device)
+                        o_model = DocumentOrientationResNet(num_classes=4).to(self.typo_device)
+                        o_state = o_ckpt.get("state_dict", o_ckpt) if isinstance(o_ckpt, dict) else o_ckpt
+                        o_model.load_state_dict(o_state, strict=False)
+                        o_model.eval()
+                        self.orient_model = o_model
+                        LOG.info("DocumentOrientationResNet đã nạp thành công (%s).", orient_path)
+                    except Exception as exc:
+                        LOG.warning("Không nạp được DocumentOrientationResNet (%s): %s", orient_path, exc)
+
+            if self.grouping_model is None:
+                grouping_path = _resolve_grouping_model_path()
+                if grouping_path:
+                    try:
+                        from training.train_layout_grouping_ai import DocumentStructureGroupingNet
+                        g_ckpt = torch.load(grouping_path, map_location=self.typo_device, weights_only=False)
+                        g_model = DocumentStructureGroupingNet().to(self.typo_device)
+                        g_model.load_state_dict(g_ckpt.get("state_dict", g_ckpt) if isinstance(g_ckpt, dict) else g_ckpt)
+                        g_model.eval()
+                        self.grouping_model = g_model
+                        LOG.info("DocumentStructureGroupingNet đã nạp thành công (%s).", grouping_path)
+                    except Exception as exc:
+                        LOG.warning("Không nạp được DocumentStructureGroupingNet (%s): %s", grouping_path, exc)
+
+            if self.indent_model is None:
+                indent_path = _resolve_indent_model_path()
+                if indent_path:
+                    try:
+                        from training.train_indent_alignment_ai import IndentAlignmentNet
+                        ind_ckpt = torch.load(indent_path, map_location=self.typo_device, weights_only=False)
+                        ind_model = IndentAlignmentNet().to(self.typo_device)
+                        ind_model.load_state_dict(ind_ckpt.get("state_dict", ind_ckpt) if isinstance(ind_ckpt, dict) else ind_ckpt)
+                        ind_model.eval()
+                        self.indent_model = ind_model
+                        LOG.info("IndentAlignmentNet đã nạp thành công (%s).", indent_path)
+                    except Exception as exc:
+                        LOG.warning("Không nạp được IndentAlignmentNet (%s): %s", indent_path, exc)
+
+            # ── Model #2: UnifiedVisualAssetNet (~12.0M params) gộp Logo + Ảnh + Biểu đồ + Chữ ký ──
+            uvis_path = _resolve_unified_visual_asset_model_path()
+            if uvis_path:
                 try:
-                    from training.train_table_cell_linebreak_ai import TableCellLineBreakNet
-                    clb_ckpt = torch.load(clb_path, map_location=self.typo_device, weights_only=False)
-                    clb_model = TableCellLineBreakNet().to(self.typo_device)
-                    clb_model.load_state_dict(clb_ckpt.get("state_dict", clb_ckpt) if isinstance(clb_ckpt, dict) else clb_ckpt)
-                    clb_model.eval()
-                    self.cell_linebreak_model = clb_model
-                    LOG.info("TableCellLineBreakNet đã nạp thành công (%s).", clb_path)
+                    from unified_models import UnifiedVisualAssetNet
+                    uv_ckpt = torch.load(uvis_path, map_location=self.typo_device, weights_only=False)
+                    uv_model = UnifiedVisualAssetNet().to(self.typo_device)
+                    uv_model.load_state_dict(uv_ckpt.get("state_dict", uv_ckpt), strict=True)
+                    uv_model.eval()
+                    self.visual_asset_model = uv_model
+                    LOG.info("UnifiedVisualAssetNet (~12.0M, gộp Logo + Ảnh minh họa + Biểu đồ + Chữ ký) đã nạp thành công (%s).", uvis_path)
                 except Exception as exc:
-                    LOG.warning("Không nạp được TableCellLineBreakNet (%s): %s", clb_path, exc)
+                    LOG.warning("Không nạp được UnifiedVisualAssetNet (%s): %s", uvis_path, exc)
+
+            if self.visual_asset_model is None:
+                logo_path = _resolve_logo_model_path()
+                if logo_path:
+                    try:
+                        from training.train_logo_detector_ai import LogoStampDetectorNet
+                        l_ckpt = torch.load(logo_path, map_location=self.typo_device, weights_only=False)
+                        l_model = LogoStampDetectorNet().to(self.typo_device)
+                        l_model.load_state_dict(l_ckpt.get("state_dict", l_ckpt) if isinstance(l_ckpt, dict) else l_ckpt)
+                        l_model.eval()
+                        self.logo_model = l_model
+                        LOG.info("LogoStampDetectorNet đã nạp thành công (%s).", logo_path)
+                    except Exception as exc:
+                        LOG.warning("Không nạp được LogoStampDetectorNet (%s): %s", logo_path, exc)
 
     def process_image(
         self,
@@ -625,7 +712,11 @@ class OCREngine:
                 tensors = []
                 for p in selected:
                     p128 = cv2.resize(p, (128, 128), interpolation=cv2.INTER_AREA)
-                    t = (p128.astype(np.float32) / 255.0 - 0.5) / 0.5
+                    if getattr(self, "_using_unified_orient", False):
+                        f = p128.astype(np.float32) / 255.0
+                        t = np.clip((f - float(f.mean())) / max(0.08, float(f.std())), -3.0, 3.0)
+                    else:
+                        t = (p128.astype(np.float32) / 255.0 - 0.5) / 0.5
                     tensors.append(t)
                 batch_t = torch.from_numpy(np.stack(tensors, axis=0)).unsqueeze(1).to(self.typo_device)
                 with torch.inference_mode():
@@ -2022,16 +2113,18 @@ class OCREngine:
             except Exception as tbl_exc:
                 LOG.debug("Phát hiện bảng tự động bỏ qua: %s", tbl_exc)
 
-        # ── Phát hiện & tách Logo / Huy hiệu / Con dấu / Biểu đồ TRỰC TIẾP từ ảnh ĐÃ TẨY TRẮNG (U-Net v5.1 / Magic Clean) ──
+        # ── Phát hiện & tách Logo / Hình ảnh / Biểu đồ / Chữ ký TRỰC TIẾP từ ảnh ĐÃ TẨY TRẮNG (UnifiedVisualAssetNet v6) ──
         detected_logos = []
-        if getattr(self, "logo_model", None) is not None and torch is not None:
+        _has_unified_vis = getattr(self, "visual_asset_model", None) is not None and torch is not None
+        _has_legacy_logo = getattr(self, "logo_model", None) is not None and torch is not None
+        if _has_unified_vis or _has_legacy_logo:
             try:
                 from training.train_logo_detector_ai import (
                     encode_logo_crop_to_data_url,
                     is_radial_or_symmetric_emblem,
                     preprocess_logo_patch,
                 )
-                # Ưu tiên tuyệt đối ảnh ĐÃ TẨY TRẮNG (`restored_img`) để logo trắng tinh, sắc nét, không còn bóng xám nền giấy!
+                # Ưu tiên tuyệt đối ảnh ĐÃ TẨY TRẮNG (`restored_img`) để logo/ảnh/biểu đồ sạch nền & nguyên vẹn sắc độ!
                 if restored_img is not None and restored_img.shape[:2] == (height, width):
                     logo_src = restored_img
                     logo_gray_full = cv2.cvtColor(restored_img, cv2.COLOR_BGR2GRAY) if restored_img.ndim == 3 else restored_img
@@ -2040,16 +2133,16 @@ class OCREngine:
                     logo_src = img
                     logo_gray_full = gray_full
                     logo_src_label = "ocr_input"
-                cand_logo_boxes = []
-                # (1) Từ YOLO regions có nhãn figure / logo / picture / chart
+
+                cand_logo_boxes = []  # (x1, y1, x2, y2, source_tag)
+                # (1) Từ YOLO regions có nhãn figure / logo / picture / chart / signature
                 for reg in (yolo_regions or []):
                     r_cls = str(reg.get("class_name", "")).lower()
-                    if any(k in r_cls for k in ("figure", "logo", "picture", "stamp", "seal", "chart")):
+                    if any(k in r_cls for k in ("figure", "logo", "picture", "stamp", "seal", "chart", "signature")):
                         rx1, ry1, rx2, ry2 = [int(v) for v in reg["bbox"]]
-                        cand_logo_boxes.append((rx1, ry1, rx2, ry2, True))
-                # (2) Quét Black-Hat morphology đa tỉ lệ trên ảnh đã tẩy trắng ở vùng đầu trang (y < 28% height):
-                #     - Kernel ngang (25, 15) để bắt trọn cụm Logo + Tên thương hiệu (vd [AK ANH KHOA CAMERA RENTAL])
-                #     - Kernel hẹp (9, 9) để bắt phần biểu tượng / huy hiệu đơn
+                        cand_logo_boxes.append((rx1, ry1, rx2, ry2, "yolo"))
+
+                # (2) Quét Black-Hat morphology đa tỉ lệ ở vùng đầu trang (y < 28%) bắt Logo + Thương hiệu
                 top_h = int(height * 0.28)
                 if top_h >= 60:
                     top_gray = logo_gray_full[:top_h, :]
@@ -2080,10 +2173,32 @@ class OCREngine:
                                 continue
                             if l_area < lw * lh * 0.20:
                                 continue
-                            cand_logo_boxes.append((int(lx), int(ly), int(lx + lw), int(ly + lh), False))
+                            cand_logo_boxes.append((int(lx), int(ly), int(lx + lw), int(ly + lh), "header_logo"))
 
+                # (3) Khi bật UnifiedVisualAssetNet: quét TOÀN TRANG tìm Ảnh chụp minh họa & Biểu đồ / Sơ đồ trên ảnh tẩy trắng
+                if _has_unified_vis:
+                    try:
+                        from preprocessor import ImagePreprocessor as _VisPrep
+                        fig_mask_f = _VisPrep.compute_figure_protection_mask(
+                            logo_src if logo_src.ndim == 3 else cv2.cvtColor(logo_src, cv2.COLOR_GRAY2BGR)
+                        )
+                        fig_bin = (fig_mask_f >= 0.40).astype(np.uint8) * 255
+                        n_fc, _, f_stats, _ = cv2.connectedComponentsWithStats(fig_bin, connectivity=8)
+                        for fi in range(1, n_fc):
+                            fx, fy, fw, fh, _ = f_stats[fi]
+                            if fw >= width * 0.14 and fh >= height * 0.08 and fw <= width * 0.88 and fh <= height * 0.72:
+                                cand_logo_boxes.append((int(fx), int(fy), int(fx + fw), int(fy + fh), "body_figure"))
+                    except Exception:
+                        pass
+
+                _ASSET_LABEL_MAP = {
+                    1: ("[Logo tài liệu]", "header_logo", 340),
+                    2: ("[Hình ảnh minh họa]", "body_figure", 640),
+                    3: ("[Biểu đồ / Sơ đồ]", "body_figure", 640),
+                    4: ("[Chữ ký]", "signature", 320),
+                }
                 kept_logo_bboxes = []
-                for lx1, ly1, lx2, ly2, from_yolo in cand_logo_boxes:
+                for lx1, ly1, lx2, ly2, src_tag in cand_logo_boxes:
                     lx1, ly1 = max(0, lx1), max(0, ly1)
                     lx2, ly2 = min(width, lx2), min(height, ly2)
                     lw, lh = lx2 - lx1, ly2 - ly1
@@ -2097,67 +2212,94 @@ class OCREngine:
                     )
                     if in_tbl:
                         continue
-                    text_ov_count = 0
-                    for idx_b, rb in enumerate(raw_boxes):
-                        rbx1, rby1, rbx2, rby2 = rb["bbox"]
-                        rbw = rbx2 - rbx1
-                        if rbw > max(lw * 1.25, width * 0.34):
-                            ov_a = max(0, min(lx2, rbx2) - max(lx1, rbx1)) * max(0, min(ly2, rby2) - max(ly1, rby1))
-                            if ov_a > 0.15 * lw * lh:
-                                text_ov_count += 1
-                    if text_ov_count > 0:
-                        continue
-                    inside_boxes = [
-                        rb for rb in raw_boxes
-                        if lx1 - 12 <= 0.5 * (rb["bbox"][0] + rb["bbox"][2]) <= lx2 + 12
-                        and ly1 - 10 <= 0.5 * (rb["bbox"][1] + rb["bbox"][3]) <= ly2 + 10
-                    ]
-                    if len(inside_boxes) >= 3:
-                        continue
+                    if src_tag != "body_figure":
+                        text_ov_count = 0
+                        for idx_b, rb in enumerate(raw_boxes):
+                            rbx1, rby1, rbx2, rby2 = rb["bbox"]
+                            rbw = rbx2 - rbx1
+                            if rbw > max(lw * 1.25, width * 0.34):
+                                ov_a = max(0, min(lx2, rbx2) - max(lx1, rbx1)) * max(0, min(ly2, rby2) - max(ly1, rby1))
+                                if ov_a > 0.15 * lw * lh:
+                                    text_ov_count += 1
+                        if text_ov_count > 0:
+                            continue
+                        inside_boxes = [
+                            rb for rb in raw_boxes
+                            if lx1 - 12 <= 0.5 * (rb["bbox"][0] + rb["bbox"][2]) <= lx2 + 12
+                            and ly1 - 10 <= 0.5 * (rb["bbox"][1] + rb["bbox"][3]) <= ly2 + 10
+                        ]
+                        if len(inside_boxes) >= 3:
+                            continue
                     if any(
                         max(0, min(lx2, kx2) - max(lx1, kx1)) * max(0, min(ly2, ky2) - max(ly1, ky1))
                         > 0.25 * min(lw * lh, (kx2 - kx1) * (ky2 - ky1))
                         for kx1, ky1, kx2, ky2 in kept_logo_bboxes
                     ):
                         continue
+
                     patch_g = logo_gray_full[ly1:ly2, lx1:lx2]
-                    if not from_yolo and not is_radial_or_symmetric_emblem(patch_g):
-                        continue
-                    patch_64 = preprocess_logo_patch(patch_g)
-                    t_patches = [patch_64.astype(np.float32) / 255.0]
-                    if lw > int(lh * 1.25):
-                        sq_g = patch_g[:, : min(lw, int(round(lh * 1.20)))]
-                        t_patches.append(preprocess_logo_patch(sq_g).astype(np.float32) / 255.0)
-                    t_logo = torch.from_numpy(np.stack(t_patches, axis=0)).unsqueeze(1).to(self.typo_device)
-                    with torch.inference_mode():
-                        logo_probs = torch.softmax(self.logo_model(t_logo), dim=1)[:, 1].cpu().tolist()
-                    logo_prob = float(max(logo_probs))
-                    min_prob = 0.76 if from_yolo else 0.82
-                    if logo_prob < min_prob:
-                        continue
+                    asset_cls = 1
+                    asset_prob = 0.0
+                    if _has_unified_vis:
+                        from training.train_unified_visual_asset_net import preprocess_visual_asset_patch
+                        p_in = preprocess_visual_asset_patch(patch_g)
+                        t_in = torch.from_numpy(p_in).unsqueeze(0).to(self.typo_device)
+                        with torch.inference_mode():
+                            probs_5 = torch.softmax(self.visual_asset_model(t_in), dim=1)[0].cpu().numpy()
+                        best_fg_cls = int(np.argmax(probs_5[1:]) + 1)
+                        asset_prob = float(probs_5[best_fg_cls])
+                        # Bảo vệ header_logo chỉ giữ khi thực sự là logo/hình/biểu đồ rõ ràng
+                        if src_tag == "header_logo" and best_fg_cls == 1 and not is_radial_or_symmetric_emblem(patch_g) and asset_prob < 0.90:
+                            continue
+                        min_prob = 0.72 if src_tag in ("yolo", "body_figure") else 0.80
+                        if asset_prob < min_prob or float(probs_5[0]) > 0.35:
+                            continue
+                        asset_cls = best_fg_cls
+                    else:
+                        if src_tag != "yolo" and not is_radial_or_symmetric_emblem(patch_g):
+                            continue
+                        patch_64 = preprocess_logo_patch(patch_g)
+                        t_patches = [patch_64.astype(np.float32) / 255.0]
+                        if lw > int(lh * 1.25):
+                            sq_g = patch_g[:, : min(lw, int(round(lh * 1.20)))]
+                            t_patches.append(preprocess_logo_patch(sq_g).astype(np.float32) / 255.0)
+                        t_logo = torch.from_numpy(np.stack(t_patches, axis=0)).unsqueeze(1).to(self.typo_device)
+                        with torch.inference_mode():
+                            logo_probs = torch.softmax(self.logo_model(t_logo), dim=1)[:, 1].cpu().tolist()
+                        asset_prob = float(max(logo_probs))
+                        min_prob = 0.76 if src_tag == "yolo" else 0.82
+                        if asset_prob < min_prob:
+                            continue
+                        asset_cls = 1
+
+                    label_txt, default_zone, max_crop_side = _ASSET_LABEL_MAP.get(asset_cls, ("[Hình ảnh]", "body_figure", 512))
                     pad_c = 6
                     crop_color = logo_src[max(0, ly1 - pad_c):min(height, ly2 + pad_c), max(0, lx1 - pad_c):min(width, lx2 + pad_c)]
-                    data_url = encode_logo_crop_to_data_url(crop_color, max_side=320)
+                    data_url = encode_logo_crop_to_data_url(crop_color, max_side=max_crop_side)
                     if not data_url:
                         continue
                     kept_logo_bboxes.append((lx1, ly1, lx2, ly2))
+                    # Loại bỏ các mảnh OCR rác nằm BÊN TRONG ảnh chụp/biểu đồ/logo đã trích xuất
                     for idx_b, rb in enumerate(raw_boxes):
                         rbx1, rby1, rbx2, rby2 = rb["bbox"]
                         rcx, rcy = 0.5 * (rbx1 + rbx2), 0.5 * (rby1 + rby2)
-                        if (lx1 - 10) <= rcx <= (lx2 + 10) and (ly1 - 8) <= rcy <= (ly2 + 8) and (rbx2 - rbx1) <= lw * 1.15:
+                        if (lx1 - 8) <= rcx <= (lx2 + 8) and (ly1 - 6) <= rcy <= (ly2 + 6) and (rbx2 - rbx1) <= lw * 1.15:
                             consumed_box_indices.add(idx_b)
                     l_center = 0.5 * (lx1 + lx2)
-                    if l_center < dominant_left + col_width * 0.36:
+                    if asset_cls in (2, 3) and lw >= width * 0.25:
+                        l_align = "center"
+                    elif l_center < dominant_left + col_width * 0.36:
                         l_align = "left"
                     elif l_center > dominant_left + col_width * 0.64:
                         l_align = "right"
                     else:
                         l_align = "center"
+                    zone_val = "header_logo" if (asset_cls == 1 and ly1 < height * 0.28) else default_zone
                     detected_logos.append({
                         "type": "figure",
                         "bbox": [lx1, ly1, lx2, ly2],
-                        "text": "[Logo tài liệu]",
-                        "confidence": round(logo_prob, 3),
+                        "text": label_txt,
+                        "confidence": round(asset_prob, 3),
                         "imageDataUrl": data_url,
                         "style": {
                             "fontFamily": page_font_family,
@@ -2165,7 +2307,7 @@ class OCREngine:
                             "textAlign": l_align,
                             "bold": False,
                             "isIndented": False,
-                            "layoutZone": "header_logo" if ly1 < height * 0.28 else "body_figure",
+                            "layoutZone": zone_val,
                             "imageDataUrl": data_url,
                         },
                         "is_indented": False,
@@ -2173,11 +2315,11 @@ class OCREngine:
                         "y_norm": float(0.5 * (ly1 + ly2)),
                     })
                     LOG.info(
-                        "  ✓ LogoStampDetectorNet (%s): đã tách & nhúng Logo tại (%d,%d..%d,%d) conf=%.2f",
-                        logo_src_label, lx1, ly1, lx2, ly2, logo_prob,
+                        "  ✓ UnifiedVisualAssetNet (%s): tách %s tại (%d,%d..%d,%d) conf=%.2f",
+                        logo_src_label, label_txt, lx1, ly1, lx2, ly2, asset_prob,
                     )
             except Exception as logo_exc:
-                LOG.debug("LogoStampDetectorNet bỏ qua: %s", logo_exc)
+                LOG.debug("UnifiedVisualAssetNet bỏ qua: %s", logo_exc)
 
         # ── Phát hiện Đường kẻ ngang phân cách giữa trang (Horizontal Divider Line / Rule) ──
         detected_dividers = []

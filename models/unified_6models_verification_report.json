@@ -1,0 +1,226 @@
+{
+  "models": {
+    "1_DocumentRestorationUNet_v6": {
+      "file": "C:\\Users\\imdrx\\IdeaProjects\\doc-force-ai-server\\models\\restoration_best.pth",
+      "params": 18218563,
+      "metrics": {
+        "baseline_psnr": 16.17,
+        "baseline_ssim": 0.8207,
+        "val_psnr": 20.33,
+        "val_ssim": 0.9035
+      }
+    },
+    "2_UnifiedVisualAssetNet": {
+      "file": "C:\\Users\\imdrx\\IdeaProjects\\doc-force-ai-server\\models\\unified_visual_asset_net.pth",
+      "params": 11790373,
+      "metrics": {
+        "val_acc": 98.0,
+        "per_class_acc": {
+          "background_text": 96.67,
+          "logo_stamp": 100.0,
+          "photo_image": 93.33,
+          "chart_diagram": 100.0,
+          "signature": 100.0
+        }
+      }
+    },
+    "3_UnifiedTableStructureNet": {
+      "file": "C:\\Users\\imdrx\\IdeaProjects\\doc-force-ai-server\\models\\unified_table_net.pth",
+      "params": 5039348,
+      "metrics": {
+        "pixel_f1": 96.53,
+        "grid_exact_acc": 100.0,
+        "detect_acc": 100.0,
+        "false_positive_rate": 0.0,
+        "cell_linebreak_val_acc": 100.0
+      }
+    },
+    "4_UnifiedTypographyNet": {
+      "file": "C:\\Users\\imdrx\\IdeaProjects\\doc-force-ai-server\\models\\unified_typography_net.pth",
+      "params": 12510633,
+      "metrics": {
+        "bold_acc": 97.36,
+        "italic_acc": 100.0,
+        "underline_acc": 99.17,
+        "serif_acc": 99.72,
+        "size_mae_pt": 1.528
+      }
+    },
+    "5_UnifiedDocumentLayoutNet": {
+      "file": "C:\\Users\\imdrx\\IdeaProjects\\doc-force-ai-server\\models\\unified_layout_net.pth",
+      "params": 9439053,
+      "metrics": {
+        "orientation_val_acc": 92.12,
+        "orientation_page_val_acc": 100.0,
+        "grouping_val_acc": 100.0,
+        "indent_val_acc": 100.0,
+        "indent_pt_mae": 0.455
+      }
+    },
+    "6_VietOCR_CameraSpecialist": {
+      "file": "C:\\Users\\imdrx\\IdeaProjects\\doc-force-ai-server\\models\\vietocr_camera_ft.pth",
+      "params": 22371113
+    }
+  },
+  "real1_tests": {
+    "page_6": {
+      "bg_p80_before": 255.0,
+      "bg_p80_after": 255.0,
+      "sharpness_var_before": 166.9,
+      "sharpness_var_after": 593.9,
+      "tables_detected": [
+        [
+          1,
+          1
+        ]
+      ],
+      "orient_4rot_correct": "4/4",
+      "visual_assets_extracted": []
+    },
+    "page_15": {
+      "bg_p80_before": 242.0,
+      "bg_p80_after": 255.0,
+      "sharpness_var_before": 258.8,
+      "sharpness_var_after": 1478.1,
+      "tables_detected": [],
+      "orient_4rot_correct": "4/4",
+      "visual_assets_extracted": [
+        {
+          "bbox": [
+            215,
+            388,
+            615,
+            772
+          ],
+          "class": "photo_image",
+          "conf": 83.09
+        },
+        {
+          "bbox": [
+            184,
+            968,
+            649,
+            1121
+          ],
+          "class": "background_text",
+          "conf": 55.77
+        }
+      ]
+    },
+    "page_22": {
+      "bg_p80_before": 236.0,
+      "bg_p80_after": 255.0,
+      "sharpness_var_before": 388.3,
+      "sharpness_var_after": 2191.0,
+      "tables_detected": [
+        [
+          7,
+          2
+        ]
+      ],
+      "orient_4rot_correct": "4/4",
+      "visual_assets_extracted": []
+    },
+    "page_25": {
+      "bg_p80_before": 233.0,
+      "bg_p80_after": 255.0,
+      "sharpness_var_before": 424.5,
+      "sharpness_var_after": 2678.0,
+      "tables_detected": [],
+      "orient_4rot_correct": "4/4",
+      "visual_assets_extracted": []
+    },
+    "page_52": {
+      "bg_p80_before": 255.0,
+      "bg_p80_after": 255.0,
+      "sharpness_var_before": 239.7,
+      "sharpness_var_after": 1293.6,
+      "tables_detected": [],
+      "orient_4rot_correct": "4/4",
+      "visual_assets_extracted": []
+    },
+    "page_25_typography_sample_lines": [
+      {
+        "y": [
+          20,
+          86
+        ],
+        "bold": 0.03,
+        "italic": 0.85,
+        "underline": 0.02,
+        "size_pt": 12.7
+      },
+      {
+        "y": [
+          108,
+          208
+        ],
+        "bold": 0.04,
+        "italic": 0.65,
+        "underline": 0.05,
+        "size_pt": 13.3
+      },
+      {
+        "y": [
+          224,
+          325
+        ],
+        "bold": 0.03,
+        "italic": 0.84,
+        "underline": 0.02,
+        "size_pt": 13.2
+      },
+      {
+        "y": [
+          323,
+          397
+        ],
+        "bold": 0.01,
+        "italic": 0.47,
+        "underline": 0.01,
+        "size_pt": 13.1
+      },
+      {
+        "y": [
+          419,
+          460
+        ],
+        "bold": 0.67,
+        "italic": 0.76,
+        "underline": 0.05,
+        "size_pt": 13.1
+      },
+      {
+        "y": [
+          480,
+          663
+        ],
+        "bold": 0.0,
+        "italic": 0.46,
+        "underline": 0.32,
+        "size_pt": 12.7
+      },
+      {
+        "y": [
+          691,
+          733
+        ],
+        "bold": 0.34,
+        "italic": 0.19,
+        "underline": 0.02,
+        "size_pt": 13.4
+      },
+      {
+        "y": [
+          757,
+          879
+        ],
+        "bold": 0.0,
+        "italic": 0.58,
+        "underline": 0.06,
+        "size_pt": 13.1
+      }
+    ]
+  },
+  "total_params": 79369083
+}

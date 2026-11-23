@@ -78,12 +78,16 @@ if TORCH_OK:
 
 def predict_line_maps(model, gray: np.ndarray, device=None) -> Tuple[np.ndarray, np.ndarray]:
     """Trả về (h_prob, v_prob) kích thước (NET_H, NET_W) trong [0, 1].
-    Với ảnh chụp độ phân giải cao (>= 1200px), áp dụng min-pool 3x3 nhẹ trước khi thu nhỏ
-    để bảo toàn 100% đường kẻ bảng mảnh 1-2px (biểu mẫu hành chính) khỏi bị mờ khi downscale 5x.
+    Với ảnh chụp camera độ phân giải >= 900px (gồm 1296x972 ở real1 và scan độ phân giải cao),
+    áp dụng min-pool nhẹ (2x2 cho 900..1500px, 3x3 cho >=1500px) trước khi thu nhỏ để bảo toàn 100%
+    đường kẻ bảng mảnh 1-2px khỏi bị mờ khi downscale về 512x384.
     """
     src_g = gray
-    if min(gray.shape[:2]) >= 1200:
+    max_s = max(gray.shape[:2])
+    if max_s >= 1500:
         src_g = cv2.erode(gray, np.ones((3, 3), np.uint8))
+    elif max_s >= 900:
+        src_g = cv2.erode(gray, np.ones((2, 2), np.uint8))
     small = cv2.resize(src_g, (NET_W, NET_H), interpolation=cv2.INTER_AREA)
     x = torch.from_numpy((small.astype(np.float32) / 255.0 - 0.5) / 0.5)[None, None]
     if device is not None:

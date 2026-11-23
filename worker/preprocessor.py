@@ -147,7 +147,188 @@ class ImagePreprocessor:
                         out[:, gutter_rx:] = bg[:, gutter_rx:]
                         LOG.info("  ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=%d..%d)", gutter_rx, w)
 
+        # Bước 3: Lọc sạch đường kẻ ô ly / dòng kẻ vở mờ (faint notebook grid lines) mà KHÔNG chạm nét chữ in
+        out = self._remove_notebook_grid_lines(out, bg)
+
+        # Bước 4: Lọc sạch viền mép đen photocopy, viền trang bên cạnh và mặt bàn đá lấm tấm ở rìa ảnh
+        out = self._clean_outer_borders_and_desk_margin(out, bg)
+
         return out
+
+    @staticmethod
+    def _remove_notebook_grid_lines(img: np.ndarray, bg: np.ndarray) -> np.ndarray:
+        """
+        Xóa sạch đường kẻ ô ly / kẻ ngang vở (xanh nhạt, tím nhạt hoặc xám mờ 1-3px chạy dài)
+        trong khi bảo vệ tuyệt đối 100% nét chữ đen/đậm và bảng biểu thực sự.
+        """
+        h, w = img.shape[:2]
+        if min(h, w) < 600:
+            return img
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        bg_gray = cv2.cvtColor(bg, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        drop = np.maximum(0.0, bg_gray - gray)
+
+        # Bảo vệ tuyệt đối chữ đậm / bảng kẻ đậm (drop >= 58 là nét mực thực)
+        strong_ink = drop >= 58.0
+        # Ứng viên ô ly: nét mảnh tương phản thấp/trung bình (drop ∈ [6, 52])
+        faint_line = ((drop >= 6.0) & (drop <= 52.0)).astype(np.uint8) * 255
+        # Tách đường ngang & đường dọc mảnh dài >= 22% cạnh ảnh (ô ly/kẻ vở chạy xuyên trang)
+        kh_len = max(90, int(w * 0.22))
+        kv_len = max(90, int(h * 0.22))
+        h_lines = cv2.morphologyEx(faint_line, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (kh_len, 1)))
+        v_lines = cv2.morphologyEx(faint_line, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, kv_len)))
+
+        # Chỉ kích hoạt nếu có mật độ đường kẻ lưới thực sự (ít nhất 4 đường ngang song song hoặc cả ngang+dọc)
+        h_rows = int((h_lines.mean(axis=1) > 12.0).sum())
+        v_cols = int((v_lines.mean(axis=0) > 12.0).sum())
+        if h_rows < 8 and not (h_rows >= 4 and v_cols >= 4):
+            return img
+
+        grid_mask = cv2.bitwise_or(h_lines, v_lines)
+        # Loại bỏ mọi pixel trùng với nét chữ đậm (giãn 1px quanh chữ để tuyệt đối không làm mờ biên chữ)
+        strong_dil = cv2.dilate(strong_ink.astype(np.uint8) * 255, np.ones((3, 3), np.uint8), iterations=1)
+        clean_mask = (grid_mask > 0) & (strong_dil == 0)
+        if int(clean_mask.sum()) > 0:
+            out = img.copy()
+            out[clean_mask] = bg[clean_mask]
+            LOG.info("  ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (%d px) — giữ nguyên 100%% nét chữ", int(clean_mask.sum()))
+            return out
+        return img
+
+    @staticmethod
+    def _clean_outer_borders_and_desk_margin(img: np.ndarray, bg: np.ndarray) -> np.ndarray:
+        """
+        Làm trắng sạch:
+          1. Viền đen mép trang photocopy / gáy sách dọc đậm sát rìa trái/phải (x < 9% hoặc x > 90%).
+          2. Mặt bàn lấm tấm / viền trang kế bên nằm ngoài biên giấy tại 4 cạnh (trái/phải/trên/dưới).
+          3. Tuyệt đối bảo vệ phần chữ nội dung chính giữa trang.
+        """
+        h, w = img.shape[:2]
+        if min(h, w) < 600:
+            return img
+        out = img.copy()
+        gray = cv2.cvtColor(out, cv2.COLOR_BGR2GRAY)
+        bg_gray = cv2.cvtColor(bg, cv2.COLOR_BGR2GRAY)
+        paper_white = np.full_like(out, int(np.clip(np.percentile(bg_gray[int(h * 0.15):int(h * 0.85), int(w * 0.15):int(w * 0.85)], 80), 215, 250)))
+
+        # 1. Phát hiện vạch đen dọc dài ở rìa trái (< 10%) hoặc rìa phải (> 88%) như mép gáy sách / photocopy
+        drop = np.maximum(0, bg_gray.astype(np.int16) - gray.astype(np.int16))
+        dark_mask = ((drop >= 24) | (gray < 145)).astype(np.uint8) * 255
+        vert_bar = cv2.morphologyEx(
+            dark_mask,
+            cv2.MORPH_OPEN,
+            cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(120, int(h * 0.25)))),
+        )
+        n_vc, _, v_stats, _ = cv2.connectedComponentsWithStats(vert_bar, connectivity=8)
+        for vi in range(1, n_vc):
+            vx, vy, vw, vh, _ = v_stats[vi]
+            if vh < h * 0.25 or vw > w * 0.08:
+                continue
+            vcx = vx + 0.5 * vw
+            # Chỉ xóa khi nằm sát mép ngoài trang (trái < 10% hoặc phải > 89%) — không đụng khung bìa/bảng
+            if vcx < w * 0.095:
+                cut_x = min(w, vx + vw + 6)
+                # Kiểm tra không cắt vào cột chữ chính
+                body_left_ink = float((drop[int(h * 0.15):int(h * 0.85), cut_x:min(w, cut_x + 28)] >= 26).mean())
+                if body_left_ink < 0.06:
+                    out[:, :cut_x] = paper_white[:, :cut_x]
+            elif vcx > w * 0.895:
+                cut_x = max(0, vx - 6)
+                body_right_ink = float((drop[int(h * 0.15):int(h * 0.85), max(0, cut_x - 28):cut_x] >= 26).mean())
+                if body_right_ink < 0.06:
+                    out[:, cut_x:] = paper_white[:, cut_x:]
+
+        # 2. Phát hiện rìa mặt bàn / viền tối ngoài tờ giấy ở 4 cạnh (top < 5%, bottom > 95%, left < 6%, right > 94%)
+        # Dựa vào rãnh chuyển độ sáng đột ngột giữa giấy trắng và mặt bàn/bóng ngoài mép
+        y_mid0, y_mid1 = int(h * 0.15), int(h * 0.85)
+        x_mid0, x_mid1 = int(w * 0.15), int(w * 0.85)
+        paper_med = float(np.median(gray[y_mid0:y_mid1, x_mid0:x_mid1]))
+
+        # Cạnh trên/dưới (tối đa 4.5% chiều cao): chỉ tẩy nếu tối hơn giấy >= 22 mức và không có dòng chữ
+        top_band = int(h * 0.045)
+        for ry in range(top_band):
+            row_med = float(np.median(gray[ry, x_mid0:x_mid1]))
+            if paper_med - row_med >= 22.0:
+                out[ry, :] = paper_white[ry, :]
+            else:
+                break
+        bot_band = int(h * 0.045)
+        for ry in range(h - 1, h - bot_band - 1, -1):
+            row_med = float(np.median(gray[ry, x_mid0:x_mid1]))
+            if paper_med - row_med >= 22.0:
+                out[ry, :] = paper_white[ry, :]
+            else:
+                break
+
+        # Cạnh trái/phải: tẩy dải bàn tối hoặc lấm tấm (độ lệch chuẩn kết cấu thấp nhưng tối hơn giấy) ở rìa < 8%
+        max_side_strip = int(w * 0.085)
+        for cx in range(max_side_strip):
+            col_med = float(np.median(gray[y_mid0:y_mid1, cx]))
+            if paper_med - col_med >= 20.0:
+                out[:, cx] = paper_white[:, cx]
+            else:
+                break
+        for cx in range(w - 1, w - max_side_strip - 1, -1):
+            col_med = float(np.median(gray[y_mid0:y_mid1, cx]))
+            if paper_med - col_med >= 20.0:
+                out[:, cx] = paper_white[:, cx]
+            else:
+                break
+
+        return out
+
+    @staticmethod
+    def compute_figure_protection_mask(img_bgr: np.ndarray) -> np.ndarray:
+        """
+        Trả về mặt nạ mềm [0..1] bảo vệ các vùng Hình ảnh minh họa / Biểu đồ / Ảnh chụp nhúng trong trang
+        (như Hình 2.2, Hình 3.1, Hình 3.2, Hình 3.3 trong báo cáo) để quá trình tẩy trắng U-Net/Magic
+        KHÔNG xóa hoặc làm mất chi tiết sắc độ của hình ảnh, trong khi nền giấy xung quanh vẫn trắng tinh 255.
+        """
+        h, w = img_bgr.shape[:2]
+        mask = np.zeros((h, w), dtype=np.float32)
+        if min(h, w) < 400:
+            return mask
+        gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY) if img_bgr.ndim == 3 else img_bgr
+        # Ước lượng nền giấy toàn trang
+        scale = min(0.5, 420.0 / float(max(h, w)))
+        sw, sh = max(32, int(round(w * scale))), max(32, int(round(h * scale)))
+        g_s = cv2.resize(gray, (sw, sh), interpolation=cv2.INTER_AREA)
+        k_bg = max(25, (min(sw, sh) // 6) | 1)
+        bg_s = cv2.medianBlur(g_s, k_bg)
+        drop_s = np.maximum(0.0, bg_s.astype(np.float32) - g_s.astype(np.float32))
+
+        # Ảnh minh họa / biểu đồ đậm có khối liền mạch tối hơn nền giấy >= 22 mức với mật độ lấp đầy cao
+        dense_s = (drop_s >= 22.0).astype(np.uint8) * 255
+        dense_s = cv2.morphologyEx(dense_s, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9)))
+        dense_s = cv2.morphologyEx(dense_s, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7)))
+
+        n_cc, _, stats, _ = cv2.connectedComponentsWithStats(dense_s, connectivity=8)
+        for i in range(1, n_cc):
+            x, y, cw, ch, area = stats[i]
+            # Hình ảnh/biểu đồ nhúng: đủ lớn (>= 8% rộng và >= 5% cao), mật độ >= 0.42, không phải dải mép toàn trang
+            if cw < sw * 0.08 or ch < sh * 0.055:
+                continue
+            if cw > sw * 0.88 or ch > sh * 0.72:
+                continue
+            if x <= 2 or (x + cw) >= sw - 2:
+                continue
+            fill = float(area) / float(max(1, cw * ch))
+            if fill < 0.38:
+                continue
+            # Xác nhận có phân bố sắc độ liên tục (ảnh thật/biểu đồ) chứ không phải chỉ 1 dòng chữ to
+            patch_drop = drop_s[y : y + ch, x : x + cw]
+            mid_tone_frac = float(((patch_drop >= 18.0) & (patch_drop <= 125.0)).mean())
+            if mid_tone_frac < 0.30:
+                continue
+            x0 = max(0, int(round((x - 3) / scale)))
+            y0 = max(0, int(round((y - 3) / scale)))
+            x1 = min(w, int(round((x + cw + 3) / scale)))
+            y1 = min(h, int(round((y + ch + 3) / scale)))
+            mask[y0:y1, x0:x1] = 1.0
+
+        if float(mask.max()) > 0.0:
+            mask = cv2.GaussianBlur(mask, (15, 15), 0)
+        return np.clip(mask, 0.0, 1.0)
 
     def dewarp_curved_page(self, img: np.ndarray) -> np.ndarray:
         """

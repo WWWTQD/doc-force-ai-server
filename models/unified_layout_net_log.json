@@ -1,0 +1,9 @@
+{
+  "orientation_val_acc": 92.12,
+  "orientation_page_val_acc": 100.0,
+  "grouping_val_acc": 100.0,
+  "indent_val_acc": 100.0,
+  "indent_pt_mae": 0.455,
+  "params": 9439053,
+  "elapsed_sec": 1477.6
+}
