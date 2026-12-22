@@ -1,0 +1,6 @@
+{
+  "test_cer_pct": 6.24,
+  "test_char_acc_pct": 93.76,
+  "test_diacritic_err_pct": 2.06,
+  "test_exact_line_acc_pct": 53.0
+}

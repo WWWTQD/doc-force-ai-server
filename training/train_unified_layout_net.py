@@ -41,6 +41,7 @@ for p in (PROJECT_ROOT, WORKER_DIR):
         sys.path.insert(0, p)
 
 from worker.unified_models import UnifiedDocumentLayoutNet, count_parameters
+from training.epoch_logger import TrainingArtifactExporter
 from training.train_layout_grouping_ai import build_dataset as generate_grouping_dataset
 from training.train_indent_alignment_ai import _generate_synthetic_samples as generate_indent_dataset
 from training.train_orientation_ai import render_upright_doc_patch
@@ -215,7 +216,8 @@ def train_branch_orientation(
     epochs: int,
     batch_size: int,
     device: torch.device,
-) -> float:
+    exporter: TrainingArtifactExporter | None = None,
+) -> Tuple[float, Optional[np.ndarray]]:
     params = (
         list(model.orient_stem.parameters())
         + list(model.orient_s1.parameters())
@@ -230,6 +232,7 @@ def train_branch_orientation(
     va_loader = DataLoader(TensorDataset(X_va, y_va), batch_size=batch_size, shuffle=False)
 
     best_acc = 0.0
+    best_probs = None
     best_state = None
     for ep in range(1, epochs + 1):
         model.train()
@@ -248,20 +251,27 @@ def train_branch_orientation(
 
         model.eval()
         correct, total = 0, 0
+        all_p = []
         with torch.inference_mode():
             for bx, by in va_loader:
                 bx, by = bx.to(device), by.to(device)
-                pred = model.forward_orientation(bx).argmax(dim=1)
+                logits = model.forward_orientation(bx)
+                all_p.append(torch.softmax(logits, dim=1).cpu().numpy())
+                pred = logits.argmax(dim=1)
                 correct += int((pred == by).sum().item())
                 total += by.size(0)
         acc = correct / max(1, total)
-        print(f"  [Orientation] Ep {ep:02d}/{epochs} | loss={tot_loss / max(1, n_seen):.4f} | val_acc={acc * 100:.2f}% ({correct}/{total})", flush=True)
+        tr_loss = round(tot_loss / max(1, n_seen), 4)
+        print(f"  [Orientation] Ep {ep:02d}/{epochs} | loss={tr_loss:.4f} | val_acc={acc * 100:.2f}% ({correct}/{total})", flush=True)
+        if exporter is not None:
+            exporter.log_epoch(ep, {"orient_train_loss": tr_loss, "orient_patch_val_acc_pct": round(acc * 100.0, 2)}, model=model)
         if acc >= best_acc:
             best_acc = acc
+            best_probs = np.concatenate(all_p, axis=0)
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items() if k.startswith("orient_")}
     if best_state is not None:
         model.load_state_dict(best_state, strict=False)
-    return best_acc
+    return best_acc, best_probs
 
 
 def train_branch_grouping(
@@ -399,6 +409,8 @@ def main():
     parser.add_argument("--n-train-mlp", type=int, default=20000)
     parser.add_argument("--n-val-mlp", type=int, default=4000)
     parser.add_argument("--orient-only-resume", action="store_true")
+    parser.add_argument("--run-name", type=str, default="05_Document_Layout_Net")
+    parser.add_argument("--save-every-epoch", action="store_true")
     parser.add_argument("--out", type=str, default=os.path.join(PROJECT_ROOT, "models", "unified_layout_net.pth"))
     args = parser.parse_args()
 
@@ -424,7 +436,15 @@ def main():
     X_tr, y_tr, X_va, y_va, val_real = build_orientation_dataset(real_paths)
     print(f"Orientation dataset: train={len(X_tr)} patches, val={len(X_va)} patches ({len(val_real)} unseen real1 pages).", flush=True)
 
-    orient_acc = train_branch_orientation(model, X_tr, y_tr, X_va, y_va, epochs=args.orient_epochs, batch_size=64, device=device)
+    exporter = TrainingArtifactExporter(
+        PROJECT_ROOT,
+        args.run_name,
+        args_dict={"arch": "UnifiedDocumentLayoutNet", "params": n_params, "orient_epochs": args.orient_epochs, "train_patches": len(X_tr), "val_patches": len(X_va), "device": str(device)},
+        class_names=["0_deg", "90_deg", "180_deg", "270_deg"],
+        save_every_epoch=args.save_every_epoch,
+    )
+
+    orient_acc, orient_probs = train_branch_orientation(model, X_tr, y_tr, X_va, y_va, epochs=args.orient_epochs, batch_size=64, device=device, exporter=exporter)
     orient_page_acc = eval_page_level_orientation(model, val_real, device)
     print(f"  [Orientation] Unseen real1 page-level 6-patch vote acc={orient_page_acc*100:.2f}% ({len(val_real)*4} tests)", flush=True)
     if args.orient_only_resume and prev_metrics:
@@ -450,9 +470,13 @@ def main():
         "state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
     }
     torch.save(ckpt, args.out)
+    if orient_probs is not None:
+        sample_imgs = [np.clip((X_va[i, 0].numpy() * 0.25 + 0.5) * 255.0, 0, 255).astype(np.uint8) for i in range(min(16, len(X_va)))]
+        exporter.finalize_classification(y_va.numpy(), orient_probs, ["0_deg", "90_deg", "180_deg", "270_deg"], sample_images=sample_imgs)
+    exporter.record_best_weight(args.out)
     log_path = os.path.join(PROJECT_ROOT, "models", "unified_layout_net_log.json")
     with open(log_path, "w", encoding="utf-8") as f:
-        json.dump(ckpt["metrics"] | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1)}, f, indent=2)
+        json.dump(ckpt["metrics"] | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1), "orientation_epoch_history": exporter.history}, f, indent=2)
     print(
         f"✓ Saved {args.out} ({n_params/1e6:.2f}M params) in {time.time() - t0:.1f}s | "
         f"OrientPatch={orient_acc*100:.2f}% | OrientPage={orient_page_acc*100:.2f}% | Group={group_acc*100:.2f}% | Indent={indent_acc*100:.2f}% (MAE={indent_mae:.2f}pt)",

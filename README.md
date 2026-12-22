@@ -135,5 +135,5 @@ Next development steps
 
 License & Notes
 
-This repository provides baseline implementations using OpenCV and pytesseract. It is designed to be modular so that heavier AI models (PyTorch/ONNX/Yolo/PaddleOCR) can be integrated later without changing the API.
+This repository provides the Doc Forge AI Worker & Service using OpenCV, 7 self-trained Pure-PyTorch models, PaddleOCR, and VietOCR.
 

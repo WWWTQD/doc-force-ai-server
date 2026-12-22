@@ -1,0 +1,10 @@
+=== DocForge Training Artifact Log: 02_Visual_Asset_Net (2026-12-17 10:54:48) ===
+[2026-12-17 10:54:52] Epoch 000 | train_loss= | val_loss=0.3002 | val_acc_pct=92.4
+[2026-12-17 10:55:48] Epoch 001 | train_loss=0.2427 | val_loss=0.1894 | val_acc_pct=96.8
+[2026-12-17 10:56:42] Epoch 002 | train_loss=0.152 | val_loss=0.2063 | val_acc_pct=95.2
+[2026-12-17 10:57:35] Epoch 003 | train_loss=0.1282 | val_loss=0.1754 | val_acc_pct=97.2
+[2026-12-17 10:58:30] Epoch 004 | train_loss=0.1228 | val_loss=0.1852 | val_acc_pct=96.4
+[2026-12-17 10:59:25] Epoch 005 | train_loss=0.1198 | val_loss=0.1791 | val_acc_pct=96.4
+[2026-12-17 11:00:19] Epoch 006 | train_loss=0.1154 | val_loss=0.1821 | val_acc_pct=96.4
+[2026-12-17 11:01:15] Epoch 007 | train_loss=0.1162 | val_loss=0.1804 | val_acc_pct=96.4
+[2026-12-17 11:02:11] Epoch 008 | train_loss=0.1153 | val_loss=0.1822 | val_acc_pct=96.4

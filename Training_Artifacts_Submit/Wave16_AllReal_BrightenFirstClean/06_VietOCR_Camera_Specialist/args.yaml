@@ -1,0 +1,13 @@
+run_name: 06_VietOCR_Camera_Specialist
+started_at: 2026-12-21 09:32:26
+class_names: []
+dataset: AllReal_Wave16_ZeroSymbolHallucShadowCells(real..real11)
+arch: VietOCR_vgg_seq2seq
+params: 22371113
+epochs: 6
+lr_cnn: 3.8e-05
+lr_enc: 3e-05
+lr_dec: 2.6e-05
+train_samples: 790
+val_samples: 128
+test_samples: 123

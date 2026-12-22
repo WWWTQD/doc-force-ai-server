@@ -1,0 +1,8 @@
+=== DocForge Training Artifact Log: 06_VietOCR_Camera_Specialist (2026-12-17 07:49:35) ===
+[2026-12-17 07:49:50] Epoch 000 | train_loss= | val_cer_pct=11.46 | char_acc_pct=88.54 | diacritic_err_pct=0.89 | exact_line_acc_pct=45.45
+[2026-12-17 07:56:22] Epoch 001 | train_loss=0.3794 | val_cer_pct=9.97 | char_acc_pct=90.03 | diacritic_err_pct=0.85 | exact_line_acc_pct=43.43
+[2026-12-17 08:02:26] Epoch 002 | train_loss=0.279 | val_cer_pct=9.36 | char_acc_pct=90.64 | diacritic_err_pct=0.81 | exact_line_acc_pct=44.44
+[2026-12-17 08:08:20] Epoch 003 | train_loss=0.2303 | val_cer_pct=8.03 | char_acc_pct=91.97 | diacritic_err_pct=0.81 | exact_line_acc_pct=44.44
+[2026-12-17 08:14:10] Epoch 004 | train_loss=0.2019 | val_cer_pct=6.09 | char_acc_pct=93.91 | diacritic_err_pct=0.81 | exact_line_acc_pct=48.48
+[2026-12-17 08:19:58] Epoch 005 | train_loss=0.1782 | val_cer_pct=5.81 | char_acc_pct=94.19 | diacritic_err_pct=0.73 | exact_line_acc_pct=49.49
+[2026-12-17 08:25:46] Epoch 006 | train_loss=0.1664 | val_cer_pct=5.53 | char_acc_pct=94.47 | diacritic_err_pct=0.73 | exact_line_acc_pct=52.53

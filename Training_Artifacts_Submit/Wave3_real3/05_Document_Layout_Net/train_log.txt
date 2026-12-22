@@ -1,0 +1,8 @@
+=== DocForge Training Artifact Log: 05_Document_Layout_Net (2026-12-02 18:21:24) ===
+[2026-12-02 18:21:33] Epoch 000 | train_loss= | val_loss=1.0293 | orient_patch_val_pct=70.54 | orient_page_val_pct=12.5
+[2026-12-02 18:22:51] Epoch 001 | train_loss=0.7517 | val_loss=0.4744 | orient_patch_val_pct=79.91 | orient_page_val_pct=62.5
+[2026-12-02 18:24:12] Epoch 002 | train_loss=0.4807 | val_loss=0.4257 | orient_patch_val_pct=82.59 | orient_page_val_pct=75.0
+[2026-12-02 18:25:33] Epoch 003 | train_loss=0.3986 | val_loss=0.3928 | orient_patch_val_pct=88.39 | orient_page_val_pct=83.33
+[2026-12-02 18:26:48] Epoch 004 | train_loss=0.3391 | val_loss=0.3821 | orient_patch_val_pct=89.29 | orient_page_val_pct=87.5
+[2026-12-02 18:28:04] Epoch 005 | train_loss=0.276 | val_loss=0.3625 | orient_patch_val_pct=89.73 | orient_page_val_pct=83.33
+[2026-12-02 18:29:21] Epoch 006 | train_loss=0.246 | val_loss=0.3623 | orient_patch_val_pct=89.73 | orient_page_val_pct=91.67

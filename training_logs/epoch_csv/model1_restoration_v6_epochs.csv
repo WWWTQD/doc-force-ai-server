@@ -1,0 +1,7 @@
+﻿epoch,stage,train_loss,val_psnr_db,val_ssim,val_l1
+0,baseline_v5.1,,16.17,0.8207,0.073
+1,finetune_v6,0.3452,18.37,0.8821,0.0496
+2,finetune_v6,0.2976,18.94,0.8888,0.0458
+3,finetune_v6,0.2746,19.76,0.8987,0.0425
+4,finetune_v6,0.2585,20.04,0.8999,0.0414
+5,finetune_v6,0.2506,20.33,0.9035,0.0404

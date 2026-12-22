@@ -160,13 +160,27 @@ def random_vietnamese_line(
     words = [random_vietnamese_syllable(rng) for _ in range(n_words)]
 
     mode = rng.random()
-    if allow_numbering and mode < 0.14:
+    if mode < 0.26:
+        # Dòng chứa đầy đủ các ký hiệu đặc biệt (! @ # $ % ^ & * ( ) [ ] { } + = _ / ~) kết hợp chữ Việt & số
+        sym_templates = [
+            f"!@#$%^&&**( {words[0].capitalize()} {words[-1]})",
+            f"Ký tự: !@#$%^&&**( {rng.randint(10, 100)}% )",
+            f"Ký hiệu: !@#$%^&*() - Mã #{rng.randint(10, 999)} ({rng.randint(85, 100)}%)",
+            f"[{words[0].upper()} #{rng.randint(1, 99)}] Giá: ${rng.randint(10, 950)} & {rng.randint(5, 15)}%",
+            f"Email: {words[0].lower()}_{rng.randint(1, 99)}@docforge.vn (+84)",
+            f"({words[0]} + {words[-1]}) * {rng.randint(2, 9)}^{rng.randint(2, 4)} = {rng.randint(50, 500)}%",
+            f"**({words[0].capitalize()} & {words[-1].capitalize()})**: !? @#{rng.randint(1, 50)} $%^",
+            "!@#$%^&&**(",
+            f"{words[0].capitalize()}: !@#$%^&&**( #{rng.randint(1, 99)} )",
+        ]
+        return rng.choice(sym_templates)
+    if allow_numbering and mode < 0.28:
         # Dạng tiêu đề đề mục: 1. ..., 2.1. ..., 3.3.2. ...
         depth = rng.choice([1, 2, 3])
         nums = ".".join(str(rng.randint(1, 9)) for _ in range(depth))
         words[0] = words[0].capitalize()
         line = f"{nums}. " + " ".join(words)
-    elif allow_upper and mode < 0.28:
+    elif allow_upper and mode < 0.40:
         # Tiêu đề IN HOA toàn bộ
         k_up = rng.randint(min(3, len(words)), min(8, len(words)))
         line = " ".join(words[:k_up]).upper()

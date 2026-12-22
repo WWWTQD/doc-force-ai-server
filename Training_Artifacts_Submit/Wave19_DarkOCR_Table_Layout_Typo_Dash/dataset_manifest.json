@@ -1,0 +1,64 @@
+{
+  "wave": "Wave19_DarkOCR_Table_Layout_Typo_Dash",
+  "datasets": [
+    "real",
+    "real1",
+    "real3",
+    "real4",
+    "real5",
+    "real6",
+    "real7",
+    "real8",
+    "real9",
+    "real10",
+    "real11"
+  ],
+  "started_at": "2026-12-22 19:13:58",
+  "06_VietOCR_Camera_Specialist": {
+    "real_ocr": [
+      152,
+      25,
+      20
+    ],
+    "dark_and_dash_synth": [
+      720,
+      120,
+      120
+    ]
+  },
+  "elapsed_minutes": 53.98,
+  "summaries": [
+    {
+      "model": "3_UnifiedTableStructureNet",
+      "params_m": 5.04,
+      "improved": true,
+      "val_before": "F1=64.61%, Grid=68.2%, Dense=81.2%",
+      "val_after": "F1=70.64%, Grid=100.0%, Dense=100.0%, Cell=100.00%",
+      "test": "Grid=100.0%, Dense=100.0%, Split=100.0%, Div=91.7%, FP=0.0%, Cell=99.90%"
+    },
+    {
+      "model": "4_UnifiedTypographyNet",
+      "params_m": 12.51,
+      "improved": true,
+      "val_before": "B=93.8%, I=98.5%, U=99.2%",
+      "val_after": "B=95.3%, I=99.6%, U=99.2%",
+      "test": "B=96.5%, I=99.3%, U=98.8%, S=99.3%, MAE=1.60pt"
+    },
+    {
+      "model": "5_UnifiedDocumentLayoutNet",
+      "params_m": 9.44,
+      "improved": true,
+      "val_before": "OrientPage=100.0%",
+      "val_after": "OrientPage=100.0%, Grp=100.0%, Ind=100.0%",
+      "test": "OrientPage=94.8%, Grp=100.0%, Ind=100.0% (0.51pt)"
+    },
+    {
+      "model": "6_VietOCR_CameraSpecialist",
+      "params_m": 22.37,
+      "improved": true,
+      "val_before": "CharAcc=84.82%, Dark=72.30%, DashF1=92.0%",
+      "val_after": "CharAcc=97.38%, Dark=97.28%, DashF1=98.3%",
+      "test": "CharAcc=95.09%, Dark=93.23%, DashF1=96.6%, PunctF1=93.9%"
+    }
+  ]
+}

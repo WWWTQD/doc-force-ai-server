@@ -1,0 +1,16 @@
+{
+  "loss": 0.3375,
+  "mask_iou_pct": 94.6,
+  "quad_iou_pct": 93.98,
+  "pixel_f1_pct": 97.02,
+  "corner_err_pct": 2.16,
+  "real_iou_pct": 94.75,
+  "tilted_iou_pct": 93.21,
+  "det_at_75_pct": 97.31,
+  "det_at_90_pct": 86.92,
+  "num_samples": 260,
+  "best_epoch": 15,
+  "params": 5248781,
+  "cpu_latency_ms": 30.4,
+  "total_train_minutes": 26.41
+}

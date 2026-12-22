@@ -1,0 +1,147 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  98.4% |   OK  | Để giúp người nghèo được thăng tiến, được phong phú lên  ==>  Để giúp người nghèo được thăng tiến, được phong phú lên
+002 |  98.5% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+003 |  91.0% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+004 |  98.4% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+005 |  87.2% |   OK  | chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh  ==>  chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh
+006 |  90.8% |  DIFF | trong nhà xuất bản đều tự nguyện làm việc mười  ==>  trong nhà xuất bản đều tự nguyện  làm việc mười
+007 |  89.0% |  DIFF | hành, làm việc và cả nơi bạn vui chơi giải trí  ==>  hành, làm việc và cả nơi bạn vui chơi giải trí?
+008 |  98.7% |   OK  | 1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+009 |  81.5% |  DIFF | Lời phán truyền vô ngôn đang vọng  ==>  Lời phán truyền vu ngôn đang vọng
+010 |  97.3% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+011 |  91.5% |   OK  | cơn nhưng nhức của cái vẫy tay buổi chiều  ==>  cơn nhưng nhức của cái vẫy tay buổi chiều
+012 |  94.1% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+013 |  96.0% |  DIFF | Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh  ==>  Thế nhưng con người đã tự hủy hoại phẩm giá mình. Tình cảnh
+014 |  97.7% |   OK  | trình bày nghi thức đó như là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+015 |  89.8% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+016 |  93.2% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+017 |  96.9% |   OK  | 4. Dầu mới được làm phép và hiến Thánh, sẽ được cung kính đưa tới  ==>  4. Dầu mới được làm phép và hiến Thánh, sẽ được cung kính đưa tới
+018 |  98.0% |   OK  | Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ  ==>  Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ
+019 |  98.3% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+020 |  90.8% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+021 |  89.0% |   OK  | Yên), giáo dân, từ đạo 01/06/1862.  ==>  Yên), giáo dân, từ đạo 01/06/1862.
+022 |  90.9% |   OK  | bổn phận của họ trước nạn thất nghiệp và cách riêng  ==>  bổn phận của họ trước nạn thất nghiệp và cách riêng
+023 |  98.2% |   OK  | tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.  ==>  tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.
+024 |  86.4% |   OK  | ca từ gọi người lịm vào thương nhớ  ==>  ca từ gọi người lịm vào thương nhớ
+025 |  95.1% |   OK  | 4. Phân tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+026 |  73.3% |  DIFF | Độc lập - Tự do - Hạnh phúc  ==>  Đức lập - Từ do - Hạnh phúc
+027 |  85.4% |  DIFF | Lời trích dẫn trực tiếp có dấu gạch ngang dài đầu  ==>  đời trích dần thục tiếp có dâu gạch ngang dài đầu
+028 |  92.3% |   OK  | Mã thiết bị quét: RPI4-OV5647-V2 (phiên bản 2026-12).  ==>  Mã thiết bị quét: RPI4-OV5647-V2 (phiên bản 2026-12).
+029 |  74.6% |   OK  | 12 - 2026  Biên - bản bàn  ==>  12 - 2026  Biên - bản bàn
+030 |  80.8% |   OK  | nghiệp tư nhân", "DNTN" hoặc "doanh nghiệp  ==>  nghiệp tư nhân", "DNTN" hoặc "doanh nghiệp
+031 |  91.8% |   OK  | Chú ý! Không được tự ý thay đổi cấu hình hệ thống.  ==>  Chú ý! Không được tự ý thay đổi cấu hình hệ thống.
+032 |  96.0% |   OK  | Quyết định số: 123/QĐ-UBND ngày 13-08-2025 của UBND TP.  ==>  Quyết định số: 123/QĐ-UBND ngày 13-08-2025 của UBND TP.
+033 |  98.8% |   OK  | Chức vụ: Phó - Tổng Giám đốc phụ trách khối Công nghệ.  ==>  Chức vụ: Phó - Tổng Giám đốc phụ trách khối Công nghệ.
+034 |  98.5% |   OK  | Cõi nhân gian lắm nỗi truân chuyên nhưng đầy nghĩa tình  ==>  Cõi nhân gian lắm nỗi truân chuyên nhưng đầy nghĩa tình
+035 |  96.7% |  DIFF | BÊN A (Bên giao) - CÔNG TY TNHH ANH KHOA CAMERA RENTAL.  ==>  BEN A (Bên giao) - CÔNG TY TNHH ANH KHOA CAMERA RENTAL.
+036 |  68.0% |  DIFF | Điều 37. Tên  doanh nghiệp  ==>  Đều 37 Trên - doanh nghiêp
+037 |  98.0% |   OK  | Quyết định số: 123/QĐ-UBND ngày 13-08-2025 của UBND TP.  ==>  Quyết định số: 123/QĐ-UBND ngày 13-08-2025 của UBND TP.
+038 |  93.8% |   OK  | Tìm người năm ấy... mãi hoài mình tôi...  ==>  Tìm người năm ấy... mãi hoài mình tôi...
+039 |  77.3% |   OK  | Gạch đầu dòng kiểu en-dash  ==>  Gạch đầu dòng kiểu en-dash
+040 |  55.0% |  DIFF | Cầu nguyện  ==>  Cầu nguyễn.
+041 |  98.5% |   OK  | BÊN B (Bên nhận) - Phòng Kỹ thuật & Quản lý Tài liệu.  ==>  BÊN B (Bên nhận) - Phòng Kỹ thuật & Quản lý Tài liệu.
+042 |  95.6% |  DIFF | Chú ý: không được bỏ sót dấu '-' ở đầu dòng hay giữa số!  ==>  Chú ý: không được bỏ sót dấu !-! ở đầu dòng hay giữa số!
+043 |  91.9% |  DIFF | a) Chữ in đậm, in nghiêng, gạch chân  phân biệt rõ  ==>  aj Chữ in đậm, in nghiêng, gạch chân  phân biệt rõ
+044 |  90.2% |   OK  | Trời ơi! Sao gió chiều nay thổi mạnh thế?  ==>  Trời ơi! Sao gió chiều nay thổi mạnh thế?
+045 |  95.8% |  DIFF | Hãy bước tiếp! Đừng ngoái đầu nhìn lại phía sau...  ==>  Hãy bước tiếp! Đừng ngoái đầu nhịn lại phía sau,..
+046 |  95.2% |   OK  | Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu  ==>  Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu
+047 |  87.9% |  DIFF | 2. Yêu cầu bảng biểu: tách ô, xuống dòng, thụt đầu dòng.  ==>  4. Yêu câu bảng biểu: tách ôn xuống dòng, thụt dầu dòng,
+048 |  83.6% |   OK  | 10. Lễ Các Thánh nam nữ (01/11).  ==>  10. Lễ Các Thánh nam nữ (01/11).
+049 |  97.7% |   OK  | Quyết định số: 123/QĐ-UBND ngày 13-08-2025 của UBND TP.  ==>  Quyết định số: 123/QĐ-UBND ngày 13-08-2025 của UBND TP.
+050 |  98.5% |   OK  | Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.  ==>  Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.
+051 |  88.8% |   OK  | 09. Lễ Đức Mẹ Lên trời (15/08).  ==>  09. Lễ Đức Mẹ Lên trời (15/08).
+052 |  89.4% |  DIFF | Chức vụ: Phó - Tổng Giám đốc phụ trách khối Công nghệ.  ==>  Chức về: Phó - Tổng Giám đức phữ trách khải Công nghữ.
+053 |  87.8% |  DIFF | Lưu ý quan trọng: đọc rõ chữ trong vùng tối bị đổ bóng  ==>  Lậuý quan trống: độc rõ chữ trong vùng tại bố để bóng
+054 |  97.5% |  DIFF | BÊN A (Bên giao) - CÔNG TY TNHH ANH KHOA CAMERA RENTAL.  ==>  BEN A (Bên giao) - CÔNG TY TNHH ANH KHOA CAMERA RENTAL.
+055 |  97.3% |  DIFF | 2. Yêu cầu bảng biểu: tách ô, xuống dòng, thụt đầu dòng.  ==>  2. Yêu cầu bảng biếu: tách ô, xuống dòng, thụt đầu dòng.
+056 |  87.4% |  DIFF | Tuyến đường sắt Bắc - Nam: Hà Nội - Đà Nẵng - TP.HCM.  ==>  Tuyển dương sốt Bắc - Nam: Hà Nội - Đã Nộng - TP.HCM.
+057 |  72.4% |   OK  | Đại học Bách khoa - Đại học  ==>  Đại học Bách khoa - Đại học
+058 |  97.3% |   OK  | Tuyến đường sắt Bắc - Nam: Hà Nội - Đà Nẵng - TP.HCM.  ==>  Tuyến đường sắt Bắc - Nam: Hà Nội - Đà Nẵng - TP.HCM.
+059 |  98.5% |   OK  | Giai đoạn lịch sử 1945 - 1975 và thời kỳ đổi mới 1986  ==>  Giai đoạn lịch sử 1945 - 1975 và thời kỳ đổi mới 1986
+060 |  52.6% |   OK  | Thứ năm  ==>  Thứ năm
+061 |  98.5% |   OK  | 2. Yêu cầu bảng biểu: tách ô, xuống dòng, thụt đầu dòng.  ==>  2. Yêu cầu bảng biểu: tách ô, xuống dòng, thụt đầu dòng.
+062 |  98.3% |   OK  | - Thứ nhất: kiểm tra hệ thống chiếu sáng và vùng bóng  ==>  - Thứ nhất: kiểm tra hệ thống chiếu sáng và vùng bóng
+063 |  78.4% |   OK  | Độc lập - Tự do - Hạnh phúc  ==>  Độc lập - Tự do - Hạnh phúc
+064 |  79.9% |   OK  | Một mình trĩu bước đường dài  ==>  Một mình trĩu bước đường dài
+065 |  56.4% |   OK  | Huế, 01/7/2020  ==>  Huế, 01/7/2020
+066 |  96.5% |  DIFF | Điện áp định mức: 220V - 50Hz; công suất 15W - 25W.  ==>  Điện áp định mức: 220V - 50Hz; công suất 15W - 25W
+067 |  96.8% |   OK  | Từng dòng chữ nhỏ hiện lên rõ nét sau khi làm sáng!  ==>  Từng dòng chữ nhỏ hiện lên rõ nét sau khi làm sáng!
+068 |  80.8% |  DIFF | Chương II - TỔ CHỨC THỰC HIỆN VÀ TRÁCH NHIỆM CÁC BÊN  ==>  GHƯƠNG TI T  TH CHỐC THỤC HIỆN VÀ TRÁCH NHIỆM CÁC BÊN
+069 |  74.4% |  DIFF | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM  ==>  CỘNG HÒA XÃ HỘI CHẾ NGHĨA VIỆT NAM
+070 |  98.2% |   OK  | Lưu ý quan trọng: đọc rõ chữ trong vùng tối bị đổ bóng  ==>  Lưu ý quan trọng: đọc rõ chữ trong vùng tối bị đổ bóng
+071 |  84.0% |  DIFF | Tôi không thể tin  vào mắt mình!  ==>  Tôi không thể tin vào mắt mình!
+072 |  81.7% |  DIFF | Hoàng hôn buông phủ vẫn chờ đợi ai.  ==>  Hoàng hôn buông phủ vận chờ đợi ai.
+073 |  96.3% |  DIFF | Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu  ==>  Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thú
+074 |  98.7% |   OK  | Phạm vi sai số cho phép: 0.5% - 1.2% theo tiêu chuẩn  ==>  Phạm vi sai số cho phép: 0.5% - 1.2% theo tiêu chuẩn
+075 |  98.1% |   OK  | - Đảm bảo bảng biểu xuống dòng và thụt lề đúng từng ô.  ==>  - Đảm bảo bảng biểu xuống dòng và thụt lề đúng từng ô.
+076 |  85.1% |  DIFF | b) Dấu câu đầy đủ: dấu phẩy, chấm phẩy; hai chấm: dấu  ==>  b) Dấu câu đầy để: dầu phảy, chậm phảy; hai chậm: dấu
+077 |  94.5% |  DIFF | Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu  ==>  Ngày 22 - 12- 2026  Biên bản bàn giao & nghiệm thu
+078 |  93.3% |   OK  | Dẫu biết rằng... chẳng thể quay lại ngày xưa!  ==>  Dẫu biết rằng... chẳng thể quay lại ngày xưa!
+079 |  97.4% |   OK  | Mục 2.1 - Phân tích bố cục, căn lề trái - phải - giữa  ==>  Mục 2.1 - Phân tích bố cục, căn lề trái - phải - giữa
+080 |  92.9% |  DIFF | 1. Mục tiêu chung  Nâng cao độ chính xác nhận dạng OCR.  ==>  La Mục tiêu chung  Nâng cao độ chính xác nhận dạng OCR.
+081 |  96.3% |  DIFF | Nghe chăng em! Tiếng chuông chùa vọng về trong đêm...  ==>  Nghe chăng em! Tiếng chuông chùa vọng về trong đêm.....
+082 |  98.4% |   OK  | Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.  ==>  Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.
+083 |  96.9% |   OK  | Tìm người năm ấy... mãi hoài mình tôi...  ==>  Tìm người năm ấy... mãi hoài mình tôi...
+084 |  58.4% |   OK  | rừng văn hóa và  bảo vệ  ==>  rừng văn hóa và  bảo vệ
+085 |  98.2% |   OK  | Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu  ==>  Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu
+086 |  87.5% |   OK  | Giận mà thương đôi ngã chỉ thêm buồn...  ==>  Giận mà thương đôi ngã chỉ thêm buồn...
+087 |  98.3% |   OK  | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM  ==>  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+088 |  94.4% |  DIFF | Mã thiết bị quét: RPI4-OV5647-V2 (phiên bản 2026-12).  ==>  Mã thiết bố quét: RPI4-0V5647-V2 (phiên bản 2026-12).
+089 |  97.6% |   OK  | Báo cáo thực tập  Chuyên đề thiết bị điều khiển trung  ==>  Báo cáo thực tập  Chuyên đề thiết bị điều khiển trung
+090 |  98.0% |   OK  | Số điện thoại liên hệ: 0905-123-456 hoặc 0236-3842-308.  ==>  Số điện thoại liên hệ: 0905-123-456 hoặc 0236-3842-308.
+091 |  88.9% |  DIFF | - Đảm bảo bảng biểu xuống dòng và thụt lề đúng từng ô.  ==>  Đảm bảo bảng biểu xuống dòng yà thật lự đúng tổng ô.
+092 |  88.6% |   OK  | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM  ==>  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+093 |  83.7% |  DIFF | Độc lập - Tự do - Hạnh phúc  ==>  Đọc lạp - Tự do - Hạnh phúc
+094 |  98.4% |   OK  | Danh mục thiết bị: 01 - Camera OV5647; 02 - Đèn LED  ==>  Danh mục thiết bị: 01 - Camera OV5647; 02 - Đèn LED
+095 |  98.9% |   OK  | Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.  ==>  Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.
+096 |  97.9% |   OK  | Lời trích dẫn trực tiếp có dấu gạch ngang dài đầu  ==>  Lời trích dẫn trực tiếp có dấu gạch ngang dài đầu
+097 |  98.6% |   OK  | - Đảm bảo bảng biểu xuống dòng và thụt lề đúng từng ô.  ==>  - Đảm bảo bảng biểu xuống dòng và thụt lề đúng từng ô.
+098 |  95.0% |  DIFF | 08. Lễ Thánh Phêrô và Thánh Phaolô, Tông đồ (29/06).  ==>  08. Lễ Thánh Phêrô và Thánh Phgolô, Tông đồ (29/06).
+099 |  97.9% |   OK  | Kiểm tra lại toàn bộ dấu sắc, huyền, hỏi, ngã, nặng!  ==>  Kiểm tra lại toàn bộ dấu sắc, huyền, hỏi, ngã, nặng!
+100 |  87.7% |  DIFF | Địa chỉ thư điện tử: support@doc-forge.vn (nhận 24/7).  ==>  Địa chế thứ điện tố: supportQdoc-forge.vn (nhận 24/7).
+101 |  65.8% |   OK  | hạnh phúc đến  từ những  ==>  hạnh phúc đến  từ những
+102 |  98.7% |   OK  | Gạch đầu dòng kiểu en-dash trong báo cáo kỹ thuật  ==>  Gạch đầu dòng kiểu en-dash trong báo cáo kỹ thuật
+103 |  91.6% |  DIFF | được xã hội quan tâm và được các tổ chức từ thiện giúp  ==>  được xã hại quan tâm và được các từ chức từ thiện giúp
+104 |  56.8% |   OK  | 05. Lễ Thăng thiên.  ==>  05. Lễ Thăng thiên.
+105 |  82.8% |   OK  | vượt qua được những thử  thách lớn  ==>  vượt qua được những thử  thách lớn
+106 |  95.3% |   OK  | Gạch đầu dòng kiểu en-dash trong báo cáo kỹ thuật  ==>  Gạch đầu dòng kiểu en-dash trong báo cáo kỹ thuật
+107 |  94.0% |   OK  | (Bộ Phụng tự, Notitiae 1984, trang 603).  ==>  (Bộ Phụng tự, Notitiae 1984, trang 603).
+108 |  79.3% |  DIFF | Giận mà thương đôi ngã chỉ thêm buồn...  ==>  Giản mà thương đôi ngã chữ thêm buồn...
+109 |  95.3% |   OK  | Lời trích dẫn trực tiếp có dấu gạch ngang dài đầu  ==>  Lời trích dẫn trực tiếp có dấu gạch ngang dài đầu
+110 |  98.4% |   OK  | b) Dấu câu đầy đủ: dấu phẩy, chấm phẩy; hai chấm: dấu  ==>  b) Dấu câu đầy đủ: dấu phẩy, chấm phẩy; hai chấm: dấu
+111 |  98.6% |   OK  | Đánh giá hiệu năng: Tập Train - Tập Validation - Tập  ==>  Đánh giá hiệu năng: Tập Train - Tập Validation - Tập
+112 |  90.9% |  DIFF | Nhận ra được điều đó rồi, bạn có thể làm bản theo dõi  ==>  Nhận ra được điều đó rồi, bản có thể làm bản theo đôi
+113 |  78.3% |  DIFF | Thì em nhé! Hãy thứ tha tất cả...  ==>  Thì em nhé! Hãy thế tha tất cả...
+114 |  94.7% |   OK  | nên có dân chúng tham dự tích cực hơn bằng lời ca  ==>  nên có dân chúng tham dự tích cực hơn bằng lời ca
+115 |  98.3% |   OK  | - Đảm bảo bảng biểu xuống dòng và thụt lề đúng từng ô.  ==>  - Đảm bảo bảng biểu xuống dòng và thụt lề đúng từng ô.
+116 |  90.8% |   OK  | để họ hội nhập tích cực vào đời sống xã hội.  ==>  để họ hội nhập tích cực vào đời sống xã hội.
+117 |  97.8% |   OK  | Điện áp định mức: 220V - 50Hz; công suất 15W - 25W.  ==>  Điện áp định mức: 220V - 50Hz; công suất 15W - 25W.
+118 |  90.6% |  DIFF | Chú ý! Không được tự ý thay đổi cấu hình hệ thống.  ==>  Chú ý! Không được từ ý thay đời cầu hình hệ thống.
+119 |  97.7% |  DIFF | Khi hoàng hôn buông xuống... lòng người bỗng thấy bình  ==>  Khỉ hoàng hôn buông xuống... lòng người bỗng thấy bình
+120 |  84.9% |   OK  | I. TỔNG QUAN HỆ THỐNG SỐ HÓA TÀI LIỆU  ==>  I. TỔNG QUAN HỆ THỐNG SỐ HÓA TÀI LIỆU
+121 |  98.8% |   OK  | Cấp điện áp 110kV - 220kV - 500kV trong lưới truyền  ==>  Cấp điện áp 110kV - 220kV - 500kV trong lưới truyền
+122 |  71.1% |  DIFF | Độc lập - Tự do - Hạnh phúc  ==>  Đức lập - Từ do - Hạnh phúc
+123 |  93.9% |   OK  | Xin cảm ơn! Mọi đóng góp đều vô cùng quý giá.  ==>  Xin cảm ơn! Mọi đóng góp đều vô cùng quý giá.
+124 |  98.8% |   OK  | Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.  ==>  Góc chụp nghiêng thực tế từ 1545 dưới ánh sáng yếu.
+125 |  72.3% |   OK  | 07. Lễ Mình Máu Thánh Chúa Kitô.  ==>  07. Lễ Mình Máu Thánh Chúa Kitô.
+126 |  37.3% |  DIFF | như sau.  ==>  nhữ,sau.
+127 |  91.5% |  DIFF | - Thứ nhất: kiểm tra hệ thống chiếu sáng và vùng bóng  ==>  - Thứ nhật: kiểm tra hệ thống chiều sáng và vùng bóng
+128 |  97.6% |   OK  | (Bộ Phụng tự, Notitiae 1984, trang 603).  ==>  (Bộ Phụng tự, Notitiae 1984, trang 603).
+129 |  88.7% |  DIFF | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thế nội buận... cho gió cuốn bay xa...
+130 |  62.2% |  DIFF | Thứ sáu  ==>  Thể sáu
+131 |  82.1% |   OK  | chụp trực tiếp từ camera độ phân giải  ==>  chụp trực tiếp từ camera độ phân giải
+132 |  97.8% |   OK  | Điều 1. Phạm vi điều chỉnh và đối tượng áp dụng (từ  ==>  Điều 1. Phạm vi điều chỉnh và đối tượng áp dụng (từ
+133 |  93.4% |   OK  | học thêm  giúp việc nhà, đọc sách, rèn luyện...  ==>  học thêm  giúp việc nhà, đọc sách, rèn luyện...
+134 |  96.6% |  DIFF | Phòng Đào tạo - Trường Đại học Bách khoa - Đại học Đà  ==>  Phòng Đảo tạo - Trương Đại học Bách khoa - Đại học Đà
+135 |  98.2% |   OK  | BÊN B (Bên nhận) - Phòng Kỹ thuật & Quản lý Tài liệu.  ==>  BÊN B (Bên nhận) - Phòng Kỹ thuật & Quản lý Tài liệu.
+136 |  92.8% |  DIFF | sẽ được sắp xếp với mọi yếu tố phải có: diễn giảng,  ==>  sẽ được sắp vếp với mọi vếu tổ phải có: điển giảng.
+137 |  93.1% |  DIFF | a) Chữ in đậm, in nghiêng, gạch chân  phân biệt rõ  ==>  a) Chữ in đậm, in nghiêng, gạch chân phân biệt rõ
+138 |  85.4% |  DIFF | Hà Nội - Huế - Đà Nẵng - Thành phố Hồ Chí Minh  ==>  Hà Nội - Huế - Đà Nộng - Thành phố Hệ Chí Minh
+139 |  65.3% |   OK  | đã sửa đổi (AC 5)  ==>  đã sửa đổi (AC 5)
+140 |  91.4% |  DIFF | 1. Mục tiêu chung  Nâng cao độ chính xác nhận dạng OCR.  ==>  1. Mục tiêu chung  Nâng cao để chính xác nhận dụng OCR.
+141 |  83.2% |  DIFF | Lặng lẽ bước đi, khẽ khàng gom nhặt từng kỷ niệm  ==>  Lạng lự bước đi, khổ khàng gom nhật từng kế niềm
+142 |  98.6% |   OK  | - Thứ hai: bảo toàn nguyên vẹn dấu thanh tiếng Việt có  ==>  - Thứ hai: bảo toàn nguyên vẹn dấu thanh tiếng Việt có
+143 |  94.1% |   OK  | Lời trích dẫn trực tiếp có dấu gạch ngang dài đầu  ==>  Lời trích dẫn trực tiếp có dấu gạch ngang dài đầu
+144 |  98.6% |   OK  | Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu  ==>  Ngày 22 - 12 - 2026  Biên bản bàn giao & nghiệm thu
+145 |  96.9% |  DIFF | Địa chỉ thư điện tử: support@doc-forge.vn (nhận 24/7).  ==>  Địa chỉ thư điện tử: supportQdoc-forge.vn (nhận 24/7).

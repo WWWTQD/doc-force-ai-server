@@ -1,0 +1,130 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  72.4% |   OK  | ca từ gọi người lịm vào thương nhớ  ==>  ca từ gọi người lịm vào thương nhớ
+002 |  89.8% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+003 |  97.9% |   OK  | trình bày nghi thức đó như là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+004 |  92.8% |   OK  | thù và những hiệu năng của ngôn ngữ biểu tượng. (tt)  ==>  thù và những hiệu năng của ngôn ngữ biểu tượng. (tt)
+005 |  85.2% |   OK  | những hành lang rừng hoa non nạm bạc  ==>  những hành lang rừng hoa non nạm bạc
+006 |  86.1% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+007 |  93.4% |   OK  | loài có tiếng kêu khác nhau. Bây giờ tôi gọi con  ==>  loài có tiếng kêu khác nhau. Bây giờ tôi gọi con
+008 |  98.3% |   OK  | 1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+009 |  97.8% |   OK  | tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.  ==>  tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.
+010 |  98.6% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+011 |  79.4% |   OK  | Lời phán truyền vô ngôn đang vọng  ==>  Lời phán truyền vô ngôn đang vọng
+012 |  98.1% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+013 |  91.1% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+014 |  98.5% |   OK  | Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ  ==>  Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ
+015 |  98.3% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+016 |  98.1% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+017 |  97.3% |   OK  | ngay lúc này, ở đây.. để mời gọi tôi nhập cuộc với Ngài.  ==>  ngay lúc này, ở đây.. để mời gọi tôi nhập cuộc với Ngài.
+018 |  98.4% |   OK  | thể là những môn đệ thụ giáo với một bậc thầy để học làm ngôn sứ  ==>  thể là những môn đệ thụ giáo với một bậc thầy để học làm ngôn sứ
+019 |  98.4% |   OK  | Để giúp người nghèo được thăng tiến, được phong phú lên  ==>  Để giúp người nghèo được thăng tiến, được phong phú lên
+020 |  98.1% |   OK  | Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do  ==>  Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do
+021 |  91.8% |   OK  | phản ánh số biến động giảm, và ngược lại.  ==>  phản ánh số biến động giảm, và ngược lại.
+022 |  98.3% |   OK  | cơn nhưng nhức của cái vẫy tay buổi chiều  ==>  cơn nhưng nhức của cái vẫy tay buổi chiều
+023 |  69.8% |   OK  | qua trời chiêm bao..  ==>  qua trời chiêm bao..
+024 |  82.6% |   OK  | trong nhà xuất bản đều tự nguyện làm việc mười  ==>  trong nhà xuất bản đều tự nguyện làm việc mười
+025 |  92.8% |   OK  | 4. Phân tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+026 |  93.2% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+027 |  89.8% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+028 |  93.3% |   OK  | bổn phận của họ trước nạn thất nghiệp và cách riêng  ==>  bổn phận của họ trước nạn thất nghiệp và cách riêng
+029 |  92.5% |  DIFF | hoa nhỏ | Mập, thấp | Cẩn thận,  ==>  hoa nhỏ I Mập, thấp I Cẩn thận,
+030 |  52.0% |  DIFF | và 121  theo Hy lạp.  ==>  vv 121 theo Hy lạp.
+031 |  92.5% |   OK  | 2. Các điều răn liên quan đến Giao ước như thế nào?  ==>  2. Các điều răn liên quan đến Giao ước như thế nào?
+032 |  60.0% |   OK  | MƯA THU Ở HUẾ (ẢNH: NGỌC  ==>  MƯA THU Ở HUẾ (ẢNH: NGỌC
+033 |  49.2% |   OK  | Xét mình riêng  ==>  Xét mình riêng
+034 |  92.3% |   OK  | (Họa nguyên vận bài thơ NẾU MAI của Văn Chung)  ==>  (Họa nguyên vận bài thơ NẾU MAI của Văn Chung)
+035 |  74.7% |  DIFF | bố nội dung đăng ký doanh  ==>  bị nội dung dăng ký doanh
+036 |  74.4% |  DIFF | HÌNH 2.2: HỆ THỐNG ĐIỀU KHIỂN  ==>  HÌNH 2.2: HỆ THỐNG ĐIỀU KHIÊN
+037 |  97.6% |  DIFF | Chi phí đầu tư lớn, do sử dụng công nghệ GIS, áp  ==>  Chi phí đâu tư lớn, do sử dụng công nghệ GIS, áp
+038 |  76.1% |  DIFF | xe ô tô  dùng cho ban  ==>  xe ô tô dùng cho ban
+039 |  44.0% |  DIFF | Đấng Ba Ngôi  ==>  Đồng Ba Ngôi
+040 |  46.0% |   OK  | Xem lại bài  ==>  Xem lại bài
+041 |  97.9% |   OK  | biết ơn như thể cứ "canh cánh bên lòng"... Trong khi  ==>  biết ơn như thể cứ "canh cánh bên lòng"... Trong khi
+042 |  95.1% |  DIFF | KẾ HOẠCH TRIỂN KHAI CHIẾN DỊCH MÙA HÈ XANH  ==>  KẾ HOẠCH TRIỂN KHAI CHIẾN DỊCH MÙA HỀ XANH
+043 |  70.8% |  DIFF | 2. Kiểu dáng quần áo  ==>  2. Kiệu dáng quốn áo
+044 |  41.5% |   OK  | Thứ hai  ==>  Thứ hai
+045 |  61.5% |   OK  | THUẬT NGÔN TỪ VÀ  ==>  THUẬT NGÔN TỪ VÀ
+046 |  92.8% |  DIFF | Hội thánh trong thế  giới ngày nay, Công  ==>  Hội thánh trong thế giới ngày nay, Công
+047 |  47.1% |  DIFF | 1. Màu sắc  ==>  1. Màu sực
+048 |  94.6% |   OK  | II. PHÂN TÍCH YÊU CẦU VÀ THIẾT KẾ KIẾN TRÚC  ==>  II. PHÂN TÍCH YÊU CẦU VÀ THIẾT KẾ KIẾN TRÚC
+049 |  92.0% |   OK  | Trắng, hồng, xanh, vàng nhẹ, đỏ cam.  ==>  Trắng, hồng, xanh, vàng nhẹ, đỏ cam.
+050 |  84.1% |  DIFF | ĐIỀU 1. PHẠM VI ĐIỀU CHỈNH VÀ ĐỐI TƯỢNG ÁP DỤNG  ==>  ĐIỀU 1. PHẠM VI ĐIỀU CHẠNH VÀ ĐẠI TƯỜNG ÁP DƯNG
+051 |  45.3% |   OK  | Làm bài  ==>  Làm bài
+052 |  40.0% |   OK  | YÊU CẦU  ==>  YÊU CẦU
+053 |  49.3% |   OK  | Xem lại bài  ==>  Xem lại bài
+054 |  68.7% |   OK  | nghĩa vụ tài sán khác  ==>  nghĩa vụ tài sán khác
+055 |  57.4% |  DIFF | RỘNG VÀ KIỂU  ==>  RỐNG VÀ KIẾU
+056 |  40.4% |   OK  | THỨ TƯ  ==>  THỨ TƯ
+057 |  90.2% |  DIFF | HỆ THỐNG DOCFORGE XỬ LÝ VĂN BẢN TIẾNG VIỆT  ==>  HÊ THỐNG DOCFORGE XỬ LÝ VĂN BAN TIẾNG VIỆT
+058 |  98.0% |  DIFF | bằng cách ghi trên một trang sổ 13 đức tính cần tập  ==>  bằng cách ghi trên một trang sổ 13 đức tính cần tặp
+059 |  92.1% |   OK  | 3.3. Các hình ảnh thực tế tại buổi kiến tập  ==>  3.3. Các hình ảnh thực tế tại buổi kiến tập
+060 |  98.6% |   OK  | 2. Các điều răn liên quan đến Giao ước như thế nào?  ==>  2. Các điều răn liên quan đến Giao ước như thế nào?
+061 |  88.4% |  DIFF | (Cảm tác bài thơ NHỚ của Nguyễn Thanh Thảo)  ==>  (Cảm tác bài thể NHữ của Nguyễn Thanh Thảo)
+062 |  55.8% |  DIFF | Cầu nguyện  ==>  Cầu nguyễn
+063 |  81.9% |  DIFF | Cuộc đời "Không" - "Có" đổi thay..!  ==>  Cuộc đời "Không" - "Có" đổi thay...
+064 |  96.3% |   OK  | (Cảm tác bài thơ MỘT CHÚT THÔI của Sĩ Quang Ngô)  ==>  (Cảm tác bài thơ MỘT CHÚT THÔI của Sĩ Quang Ngô)
+065 |  98.2% |   OK  | Bạn lấy một trang trong sổ nội tâm và gạch ô như sau:  ==>  Bạn lấy một trang trong sổ nội tâm và gạch ô như sau:
+066 |  93.8% |  DIFF | NÉT HUẾ TRONG TÔI CHẲNG PHAI MỜ...  ==>  NÉT HUẾ TRONG TÔI CHẮNG PHAI MỜ..
+067 |  43.0% |   OK  | Thứ hai  ==>  Thứ hai
+068 |  73.9% |   OK  | NGHIỆM VÀ ĐÁNH GIÁ ĐỘ CHÍNH  ==>  NGHIỆM VÀ ĐÁNH GIÁ ĐỘ CHÍNH
+069 |  35.8% |   OK  | Thứ tư  ==>  Thứ tư
+070 |  97.2% |   OK  | I. TỔNG QUAN HỆ THỐNG SỐ HÓA TÀI LIỆU  ==>  I. TỔNG QUAN HỆ THỐNG SỐ HÓA TÀI LIỆU
+071 |  55.0% |   OK  | NỘI DUNG CỤ THỂ  ==>  NỘI DUNG CỤ THỂ
+072 |  98.4% |   OK  | ân nhân trên đời này... Thế mà ta lại không để ý tới  ==>  ân nhân trên đời này... Thế mà ta lại không để ý tới
+073 |  98.5% |   OK  | thương ta hằng ngày, hằng giây phút, yêu thương ta  ==>  thương ta hằng ngày, hằng giây phút, yêu thương ta
+074 |  74.3% |  DIFF | a) Loại hình doanh nghiệp;  ==>  a) Loại hình doanh nghiệp
+075 |  35.5% |  DIFF | Dọn bài  ==>  DDn bài
+076 |  57.4% |  DIFF | LẦN TA ĐẾN GẶP GỠ  ==>  LẦN TA ĐẾN GẶP Gỡ
+077 |  91.9% |   OK  | Phòng ác quy  ==>  Phòng ác quy
+078 |  67.7% |  DIFF | MẸ TRONG NHÓM CÔNG TY MẸ  ==>  MỆ TRONG NHÓM CÔNG TY MỆ
+079 |  87.5% |   OK  | Hình 3.3: Thiết bị điều khiển trung tâm  ==>  Hình 3.3: Thiết bị điều khiển trung tâm
+080 |  98.2% |   OK  | Một tổng thống Mỹ nổi tiếng là ông Benjamin Franklin  ==>  Một tổng thống Mỹ nổi tiếng là ông Benjamin Franklin
+081 |  45.6% |   OK  | Cầu nguyện  ==>  Cầu nguyện
+082 |  44.8% |   OK  | Thứ hai  ==>  Thứ hai
+083 |  61.0% |  DIFF | Ly rượu Thánh  ==>  Ly rướu Thánh
+084 |  96.2% |   OK  | Loại hình doanh nghiệp được viết là "công ty trách  ==>  Loại hình doanh nghiệp được viết là "công ty trách
+085 |  82.5% |  DIFF | NÉT HUẾ TRONG TÔI CHẲNG PHAI MỜ...  ==>  NÉT HUẾ TRONG TÔI CHẮNG PHAI MỜ...
+086 |  97.8% |   OK  | bằng cách ghi trên một trang sổ 13 đức tính cần tập  ==>  bằng cách ghi trên một trang sổ 13 đức tính cần tập
+087 |  54.9% |  DIFF | QUỐC TẾ, HƯỚNG  ==>  QUỐC TẾ, HƯƠNG
+088 |  97.8% |   OK  | BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỊ QUÉT  ==>  BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỊ QUÉT
+089 |  53.8% |   OK  | NHỮNG MỐI TỘI  ==>  NHỮNG MỐI TỘI
+090 |  59.4% |  DIFF | Ly rượu Thánh  ==>  Ly rướu Thánh
+091 |  82.8% |  DIFF | ĐIỀU 1. PHẠM VI ĐIỀU CHỈNH VÀ ĐỐI TƯỢNG ÁP DỤNG  ==>  ĐIỀU 1. PHẠM VI ĐIỀU CHẠNH VÀ ĐỘI TƯƠNG ÁP DƯNG
+092 |  42.2% |   OK  | Học thêm  ==>  Học thêm
+093 |  43.9% |   OK  | Thứ năm  ==>  Thứ năm
+094 |  95.6% |  DIFF | (Họa nguyên vận bài thơ NẾU MAI của Văn Chung)  ==>  (Họa nguyên vận bài thơ NẾU MAI của Văn Chứng)
+095 |  55.2% |   OK  | Giấu niềm đau  ==>  Giấu niềm đau
+096 |  78.0% |   OK  | NĂNG HỖ TRỢ CÔNG VIỆC  ==>  NĂNG HỖ TRỢ CÔNG VIỆC
+097 |  98.6% |   OK  | bằng cách ghi trên một trang sổ 13 đức tính cần tập  ==>  bằng cách ghi trên một trang sổ 13 đức tính cần tập
+098 |  51.3% |   OK  | CỐ TÌM QUÊN  ==>  CỐ TÌM QUÊN
+099 |  98.3% |  DIFF | Chi phí đầu tư lớn, do sử dụng công nghệ GIS, áp  ==>  Chi phi đầu tư lớn, do sử dụng công nghệ GIS, áp
+100 |  48.5% |   OK  | CỐ TÌM QUÊN  ==>  CỐ TÌM QUÊN
+101 |  51.5% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+102 |  95.5% |   OK  | Thời gian: 17h30 ngày 09/08/2025.  ==>  Thời gian: 17h30 ngày 09/08/2025.
+103 |  87.5% |  DIFF | nghĩa vụ của  Hội đồng thành viên  ==>  nghĩa vụ của Hội đồng thành viên
+104 |  75.7% |  DIFF | nơi Giáo đường ta uống  ==>  nội Giáo đương ta uống
+105 |  37.7% |   OK  | Thứ hai  ==>  Thứ hai
+106 |  50.2% |   OK  | SẢN GIẢM TRONG  ==>  SẢN GIẢM TRONG
+107 |  98.4% |   OK  | được viết là "công ty cổ phần" hoặc "công ty CP"  ==>  được viết là "công ty cổ phần" hoặc "công ty CP"
+108 |  93.3% |   OK  | Ký hiệu: !@#$%^&*() - MÃ #828  ==>  Ký hiệu: !@#$%^&*() - MÃ #828
+109 |  67.7% |   OK  | TOÁN CÓ THỂ LÀM VIỆC  ==>  TOÁN CÓ THỂ LÀM VIỆC
+110 |  94.3% |   OK  | Huế, 01/7/2020  ==>  Huế, 01/7/2020
+111 |  46.2% |   OK  | Chúa nhật  ==>  Chúa nhật
+112 |  97.9% |   OK  | CHƯƠNG I: TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU  ==>  CHƯƠNG I: TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU
+113 |  42.0% |   OK  | đầu ngày  ==>  đầu ngày
+114 |  47.1% |   OK  | Thứ năm  ==>  Thứ năm
+115 |  88.1% |  DIFF | III. MỘT VÀI QUY TẮC THẨM MỸ  ==>  III. MỘT VÀI QUY TẮC THẦM MỸ
+116 |  47.4% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+117 |  96.4% |   OK  | Ảnh thiết bị điều khiển trung tâm: minh họa hoạt  ==>  Ảnh thiết bị điều khiển trung tâm: minh họa hoạt
+118 |  88.3% |  DIFF | Hình 3.3: Thiết bị điều khiển trung tâm  ==>  Hình 3.3: Thiết bố điều khiến trung tâm
+119 |  79.9% |   OK  | III. MỘT VÀI QUY TẮC THẨM MỸ  ==>  III. MỘT VÀI QUY TẮC THẨM MỸ
+120 |  72.9% |   OK  | Điều 37. Tên doanh nghiệp  ==>  Điều 37. Tên doanh nghiệp
+121 |  72.6% |  DIFF | viết là "công ty cổ phần" hoặc  ==>  viết là "công ty cổ phần" hoạc
+122 |  84.1% |  DIFF | tuyển tập thơ "BÊN BỜ YÊU THƯƠNG" của CLB Thơ  ==>  tuyển tập thể "BÊN BỐ YÊU THƯƠNG" của CLB Thứ
+123 |  57.8% |  DIFF | GIÁM VỐN ĐIỀU LỆ  ==>  GIÁM VÓN ĐIỀU LỆ
+124 |  97.8% |   OK  | Theo QUY CHẾ ĐÀO TẠO tín chỉ của BỘ GIÁO DỤC  ==>  Theo QUY CHẾ ĐÀO TẠO tín chỉ của BỘ GIÁO DỤC
+125 |  82.2% |   OK  | dường như không có cái gì níu lại  ==>  dường như không có cái gì níu lại
+126 |  39.2% |   OK  | Thứ ba  ==>  Thứ ba
+127 |  97.3% |  DIFF | Một tổng thống Mỹ nổi tiếng là ông Benjamin Franklin  ==>  Một tông thống Mỹ nổi tiếng là ông Benjamin Franklin
+128 |  40.0% |  DIFF | 3. Mỗi tối  ==>  3. Mội tại

@@ -10,15 +10,13 @@ OCR_STAGE_ORDER: tuple[str, ...] = (
     "RESTORING",
     "OCR",
     "LAYOUT",
-    "LLM_POSTPROCESS",
 )
 
 STAGE_FRACTIONS: dict[str, float] = {
     "PREPROCESSING": 0.0,
-    "RESTORING": 0.25,
-    "OCR": 0.50,
-    "LAYOUT": 0.75,
-    "LLM_POSTPROCESS": 0.90,
+    "RESTORING": 0.30,
+    "OCR": 0.60,
+    "LAYOUT": 0.85,
 }
 
 VALID_HEARTBEAT_STAGES: frozenset[str] = frozenset(
@@ -39,10 +37,7 @@ def _as_bool(value: Any, default: bool = False) -> bool:
 
 
 def parse_job_options(job_or_options: dict[str, Any] | None) -> dict[str, bool]:
-    """Extract only supported Commit-7 boolean flags from a claimed job or options dict.
-
-    Intentionally ignores unsupported/legacy option keys (e.g. deskew, restoreMode).
-    """
+    """Extract supported boolean flags from a claimed job or options dict."""
     if not isinstance(job_or_options, dict):
         opts: Any = {}
     elif "options" in job_or_options and (
@@ -55,9 +50,7 @@ def parse_job_options(job_or_options: dict[str, Any] | None) -> dict[str, bool]:
     if not isinstance(opts, dict):
         opts = {}
 
-    llm_raw = opts.get("llmPostprocess") if "llmPostprocess" in opts else opts.get("useLlm")
     return {
-        "llmPostprocess": _as_bool(llm_raw, False),
         "localOnly": _as_bool(opts.get("localOnly"), False),
         "redactPii": _as_bool(opts.get("redactPii"), False),
     }
@@ -66,20 +59,10 @@ def parse_job_options(job_or_options: dict[str, Any] | None) -> dict[str, bool]:
 def parse_scan_options(
     job_or_options: dict[str, Any] | None,
     *,
-    default_llm: bool | None = None,
     default_unet: bool | None = None,
 ) -> dict[str, bool]:
-    """Parse per-job scan & postprocess flags (`useUnet`, `useLlm`/`llmPostprocess`, `localOnly`, `redactPii`)."""
+    """Parse per-job scan flags (`useUnet`, `localOnly`, `redactPii`)."""
     import os
-
-    if default_llm is None:
-        raw_env = (
-            os.getenv("ENABLE_LLM_POSTPROCESS")
-            or os.getenv("LLM_POSTPROCESS_DEFAULT")
-            or os.getenv("LLM_POSTPROCESS_ENABLED")
-            or "true"
-        )
-        default_llm = _as_bool(raw_env, True)
 
     if default_unet is None:
         raw_unet_env = os.getenv("ENABLE_IMAGE_RESTORATION", "true")
@@ -97,13 +80,6 @@ def parse_scan_options(
     if not isinstance(opts, dict):
         opts = {}
 
-    if "llmPostprocess" in opts:
-        use_llm = _as_bool(opts.get("llmPostprocess"), default_llm)
-    elif "useLlm" in opts:
-        use_llm = _as_bool(opts.get("useLlm"), default_llm)
-    else:
-        use_llm = bool(default_llm)
-
     if "useUnet" in opts:
         use_unet = _as_bool(opts.get("useUnet"), default_unet)
     elif str(opts.get("restoreMode") or "").strip().lower() in ("unet", "unet_v5_1", "unet_hybrid"):
@@ -112,24 +88,16 @@ def parse_scan_options(
         use_unet = bool(default_unet)
 
     return {
-        "llmPostprocess": use_llm,
-        "useLlm": use_llm,
         "useUnet": use_unet,
         "localOnly": _as_bool(opts.get("localOnly"), False),
         "redactPii": _as_bool(opts.get("redactPii"), False),
     }
 
 
-def compute_progress(page_idx: int, n_pages: int, stage: str) -> int:
-    """Compute monotonically non-decreasing OCR progress in [5, 95].
-
-    Args:
-        page_idx: Zero-based page index (clamped into ``[0, max(1, n_pages) - 1]``).
-        n_pages: Total number of pages in the job (values <= 0 are treated as 1).
-        stage: Current pipeline stage name.
-    """
-    total = max(1, int(n_pages))
-    idx = max(0, min(int(page_idx), total - 1))
-    frac = STAGE_FRACTIONS.get(str(stage or "").upper(), 0.0)
-    raw = 5 + int(round(90.0 * ((idx + frac) / float(total))))
-    return max(5, min(95, raw))
+def compute_progress(page_index: int, total_pages: int, stage: str) -> int:
+    """Compute monotonic progress in [5, 95] across pages and OCR stages."""
+    eff_pages = max(1, int(total_pages))
+    idx = max(0, min(int(page_index), eff_pages - 1))
+    frac = STAGE_FRACTIONS.get(stage, 0.0)
+    raw = 5.0 + 90.0 * (idx + frac) / eff_pages
+    return max(5, min(95, int(round(raw))))

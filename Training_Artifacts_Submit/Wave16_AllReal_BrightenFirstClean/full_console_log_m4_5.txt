@@ -1,0 +1,32 @@
+=== WAVE 16 BRIGHTEN-FIRST CLEAN, FIGURE-TITLE, DENSE TABLE & CLEAN OCR | 11 datasets | device=cpu ===
+
+=== [Wave16 BrightenFirstClean] Model #4: UnifiedTypographyNet (12.51M) ===
+  [Model4 Base] Bold=97.35% | Italic=98.53% | Underline=99.12% | Serif=98.68% | SizeMAE=1.60pt
+  [Model4 Ep01] loss=0.5442 | Bold=97.35% | Italic=98.24% | Underline=98.97% | Serif=98.53% | SizeMAE=1.55pt
+  [Model4 Ep02] loss=0.4489 | Bold=98.09% | Italic=98.09% | Underline=98.68% | Serif=99.41% | SizeMAE=1.59pt
+  [Model4 Ep03] loss=0.4096 | Bold=98.24% | Italic=98.38% | Underline=98.82% | Serif=98.82% | SizeMAE=1.59pt
+  [Model4 Ep04] loss=0.3821 | Bold=98.53% | Italic=98.53% | Underline=98.68% | Serif=98.68% | SizeMAE=1.59pt
+  [Model4 Ep05] loss=0.3322 | Bold=98.82% | Italic=98.53% | Underline=99.41% | Serif=98.97% | SizeMAE=1.58pt
+  [Model4 Ep06] loss=0.2997 | Bold=98.53% | Italic=98.53% | Underline=99.12% | Serif=98.97% | SizeMAE=1.57pt
+  [Model4 Ep07] loss=0.2987 | Bold=98.53% | Italic=98.68% | Underline=99.12% | Serif=98.97% | SizeMAE=1.58pt
+  [Model4 TEST] Bold=97.94% | Italic=99.26% | Underline=99.12% | Serif=98.53% | SizeMAE=1.59pt | improved=True
+
+=== [Wave16 BrightenFirstClean] Model #5: UnifiedDocumentLayoutNet (9.44M) ===
+Traceback (most recent call last):
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\training\train_wave16_brighten_clean_ocr.py", line 1639, in <module>
+    main()
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\training\train_wave16_brighten_clean_ocr.py", line 1610, in main
+    res = fn(datasets, args.out_root, device, manifest)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\training\train_wave16_brighten_clean_ocr.py", line 1118, in train_w16_model5_layout
+    if g is not None and _is_upright_text_page(g):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\training\train_wave13_deep_clean_all_real.py", line 916, in _is_upright_text_page
+    g = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+cv2.error: OpenCV(5.0.0) :-1: error: (-5:Bad argument) in function 'imread'
+> Overload resolution failed:
+>  - Expected 'filename' to be a str or path-like object
+>  - Expected 'filename' to be a str or path-like object
+>  - Expected 'filename' to be a str or path-like object
+

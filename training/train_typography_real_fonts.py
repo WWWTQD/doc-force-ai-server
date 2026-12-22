@@ -278,10 +278,15 @@ def synthesize_typo_sample(
             else:
                 draw.line([(ul_x0, ul_y), (ul_x1, ul_y)], fill=ul_ink, width=ul_w)
     else:
-        # 18% hard negative cho gạch chân: mép chữ dòng dưới dính nhẹ ở rìa đáy
-        if rng.random() < 0.18:
+        # 24% hard negative cho gạch chân: mép chữ dòng dưới HOẶC đường viền bảng ngang sát rìa đáy ảnh (KHÔNG phải underline!)
+        r_hn = rng.random()
+        if r_hn < 0.14:
             bleed_txt = random_vietnamese_line(rng, min_words=2, max_words=5, allow_upper=False, allow_numbering=False)
             draw.text((pad_x, h - rng.randint(2, 5)), bleed_txt, fill=min(200, ink + 25), font=font)
+        elif r_hn < 0.24:
+            # Đường viền bảng ngang kéo tràn suốt toàn chiều rộng ảnh ở mép cực đáy (h - 1..2) hoặc mép đỉnh (0..1)
+            y_tbl_edge = h - 1 if rng.random() < 0.7 else 1
+            draw.line([(0, y_tbl_edge), (w - 1, y_tbl_edge)], fill=min(155, ink + rng.randint(10, 45)), width=rng.choice([1, 2]))
 
     raw_arr = np.array(img, dtype=np.uint8)
 

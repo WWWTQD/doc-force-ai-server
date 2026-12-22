@@ -1,0 +1,6 @@
+{
+  "test_psnr_db": 23.8,
+  "test_ssim_pct": 93.34,
+  "test_l1": 0.0288,
+  "test_bg_whiteness_pct": 98.99
+}

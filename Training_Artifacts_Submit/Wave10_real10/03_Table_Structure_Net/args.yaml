@@ -1,0 +1,12 @@
+run_name: 03_Table_Structure_Net
+started_at: 2026-12-15 20:17:57
+class_names: ['same_line', 'new_line']
+dataset: real10
+arch: UnifiedTableStructureNet
+params: 5039348
+epochs: 6
+lr: 0.0004
+train_pages: 112
+val_pages: 39
+test_pages: 39
+device: cpu

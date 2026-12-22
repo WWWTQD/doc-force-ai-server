@@ -1,0 +1,134 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  98.5% |   OK  | Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ  ==>  Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ
+002 |  85.5% |   OK  | Xuất kho hàng hóa giao cho đơn vị vận chuyển  ==>  Xuất kho hàng hóa giao cho đơn vị vận chuyển
+003 |  98.0% |   OK  | tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.  ==>  tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.
+004 |  92.3% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+005 |  94.4% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+006 |  98.4% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+007 |  97.6% |  DIFF | thù và những hiệu năng của ngôn ngữ biểu tượng. (tt)  ==>  thù và những hiệu năng của ngôn ngữ biểu tượng, (tt)
+008 |  84.0% |   OK  | cơn nhưng nhức của cái vẫy tay buổi chiều  ==>  cơn nhưng nhức của cái vẫy tay buổi chiều
+009 |  92.1% |   OK  | trong nhà xuất bản đều tự nguyện làm việc mười  ==>  trong nhà xuất bản đều tự nguyện làm việc mười
+010 |  97.2% |   OK  | trình bày nghi thức đó như là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+011 |  78.2% |   OK  | Long), Linh mục, tử đạo 03/07/1838.  ==>  Long), Linh mục, tử đạo 03/07/1838.
+012 |  93.0% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+013 |  97.5% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+014 |  87.0% |   OK  | chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh  ==>  chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh
+015 |  98.5% |   OK  | Để giúp người nghèo được thăng tiến, được phong phú lên  ==>  Để giúp người nghèo được thăng tiến, được phong phú lên
+016 |  88.6% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+017 |  96.2% |   OK  | 4. Phân tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+018 |  98.5% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+019 |  95.2% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+020 |  97.6% |  DIFF | Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do  ==>  Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là áo
+021 |  93.0% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+022 |  98.5% |   OK  | 1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+023 |  72.6% |   OK  | Một mình một bóng bơ vơ  ==>  Một mình một bóng bơ vơ
+024 |  75.9% |  DIFF | để họ hội nhập tích cực vào đời sống xã hội.  ==>  để họ hội nhập tích cức vào đời sống xã họi
+025 |  77.3% |   OK  | chúng bị nhờn như thế này, Ban quản  ==>  chúng bị nhờn như thế này, Ban quản
+026 |  90.0% |  DIFF | Dẫu biết rằng... thời gian chẳng bao giờ quay lại...  ==>  Dầu biết rằng... thời gian chẳng bao giờ quay lại...
+027 |  90.8% |  DIFF | Dẫu biết rằng... thời gian chẳng bao giờ quay lại...  ==>  Dầu biết rằng... thời gian chống bao giề quay lại...
+028 |  88.8% |  DIFF | TUYỂN TẬP THƠ HƯƠNG SẮC XỨ HUẾ XUẤT BẢN NĂM 2023  ==>  TUYÊN TẬP THƠ HƯƠNG SÁC XỨ HUẾ XUẤT BẢN NĂM 2023
+029 |  90.3% |   OK  | 01. Lễ Đức Maria Mẹ Thiên Chúa (01/01).  ==>  01. Lễ Đức Maria Mẹ Thiên Chúa (01/01).
+030 |  79.9% |   OK  | để họ hội nhập tích cực vào đời sống xã hội.  ==>  để họ hội nhập tích cực vào đời sống xã hội.
+031 |  92.1% |   OK  | khác nhau. Thậm chí nhiều người không có chuyên  ==>  khác nhau. Thậm chí nhiều người không có chuyên
+032 |  74.5% |  DIFF | định trình bày văn bản hành  ==>  định trình bày văn bạn hành
+033 |  98.8% |   OK  | sự đa năng của người phụ nữ được nhận biết trong tất  ==>  sự đa năng của người phụ nữ được nhận biết trong tất
+034 |  97.9% |  DIFF | Phụ thuộc vào hệ thống điều khiển tự động  nếu ngừng  ==>  Phụ thuộc vào hệ thống điều khiển tự động nếu ngừng
+035 |  79.3% |  DIFF | Ôi! Cuộc đời đẹp biết bao nhiêu...  ==>  Ô:  Cuộc đời đẹp biết bao nhiêu
+036 |  88.0% |  DIFF | Anh ấy gọi đó là "bước ngoặt lịch sử". Bạn có đồng ý  ==>  Anh ấy gọi đó là "bước ngoạt lạch số". Bạn có động ý
+037 |  60.2% |  DIFF | theo | Kẻ sọc, hoa  ==>  theo ! Kế sọc, hoa
+038 |  94.8% |   OK  | Ánh nắng sớm mai xua tan màn sương lạnh giá...  ==>  Ánh nắng sớm mai xua tan màn sương lạnh giá...
+039 |  72.4% |   OK  | MỘT MÌNH  ==>  MỘT MÌNH
+040 |  62.1% |   OK  | 05. Lễ Thăng thiên.  ==>  05. Lễ Thăng thiên.
+041 |  91.4% |   OK  | Ngọn gió chiều khẽ lay động hàng cây ven đường  ==>  Ngọn gió chiều khẽ lay động hàng cây ven đường
+042 |  84.0% |   OK  | niên, một thiếu nữ?  ==>  niên, một thiếu nữ?
+043 |  78.5% |  DIFF | Thơ anh vương vấn theo cùng lối xưa.  ==>  Thể anh vương vận theo cùng lời xưa.
+044 |  70.5% |   OK  | Ý cầu nguyện:  ==>  Ý cầu nguyện:
+045 |  84.9% |   OK  | Buông bỏ hết bao điều không mong muốn  ==>  Buông bỏ hết bao điều không mong muốn
+046 |  91.2% |   OK  | 2.4. Các nội: dung học được trong quá  ==>  2.4. Các nội: dung học được trong quá
+047 |  91.8% |  DIFF | Nhận ra được điều đó rồi, bạn có thể làm bản theo dõi  ==>  Nhận ra được điều đó rại, bạn có thể làm bạn theo dõi
+048 |  98.7% |   OK  | mà không phải quan tâm gì đến bậc Phụng vụ của hai lễ  ==>  mà không phải quan tâm gì đến bậc Phụng vụ của hai lễ
+049 |  95.2% |  DIFF | Hệ thống DocForge  Số hóa tài liệu chính xác, nhanh  ==>  Hệ thống Dock orge Số hóa tài liệu chính xác, nhanh
+050 |  98.5% |   OK  | Từ ngày 01/07/2020 - đến ngày 31/12/2026 (gia hạn tự  ==>  Từ ngày 01/07/2020 - đến ngày 31/12/2026 (gia hạn tự
+051 |  65.0% |  DIFF | nơi Giáo đường ta uống  ==>  nội Giáo đường ta uộng
+052 |  94.0% |  DIFF | Trong văn bản hành chính, dấu phẩy (,) ngăn cách ý  ==>  Trong văn bản hành chính, dấu phấy (, ngăn cách ý
+053 |  91.2% |   OK  | Buông bỏ hết bao điều không mong muốn  ==>  Buông bỏ hết bao điều không mong muốn
+054 |  90.8% |  DIFF | Mục tiêu gồm ba phần: phát hiện tài liệu; khôi phục  ==>  Mộc tiêu gắm ba phần: phát hiện tài liệu; khôi phục
+055 |  62.2% |   OK  | MỘT MÌNH  ==>  MỘT MÌNH
+056 |  95.5% |   OK  | với bạn bè cũng như với mọi người xung quanh?  ==>  với bạn bè cũng như với mọi người xung quanh?
+057 |  92.1% |  DIFF | ân nhân trên đời này... Thế mà ta lại không để ý tới  ==>  ân nhân trên đời này... Thứ mà ta lại không để ý tại
+058 |  93.1% |  DIFF | Em ơi! Chờ anh thêm một chút nữa thôi...  ==>  Em ơil Chở anh thêm một chút nữa thôi...
+059 |  96.4% |  DIFF | Cầu cho những người khuyết tật: Xin cho những người  ==>  Cảu cho những người khuyết tạt: Xin cho những người
+060 |  88.0% |  DIFF | từ trong tư tưởng, lời nói đến hành động. Ví dụ: sự  ==>  từ trong từ tương, lại nói đến hành động. Ví dự: số
+061 |  88.1% |   OK  | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thả nỗi buồn... cho gió cuốn bay xa...
+062 |  83.1% |  DIFF | 2. Tại sao tự do và trách nhiệm  ==>  2. Tại sao từ do và trách nhiệm
+063 |  98.3% |   OK  | Cô giáo nhấn mạnh hai từ "trung thực". Hãy ghi nhớ  ==>  Cô giáo nhấn mạnh hai từ "trung thực". Hãy ghi nhớ
+064 |  91.3% |  DIFF | THÔNG BÁO KẾT QUẢ ĐÁNH GIÁ CHẤT LƯỢNG ĐÀO TẠO  ==>  THÔNG BẢO KẾT QUẢ ĐÁNH GIẢ CHẤT LƯỢNG ĐÀO TẠO
+065 |  82.8% |  DIFF | Thôi..! Gác lại phía sau những phiền muộn  ==>  Thôi..! Gác lại phía sau những phiến muốn
+066 |  82.2% |  DIFF | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thả nỗi buồn... cho gió cuốn bay xa..
+067 |  85.3% |  DIFF | Đức Khổng tử mỗi ngày xét mình ba lần.  ==>  Đức Khống từ mới ngày xét mình ba lạn.
+068 |  70.9% |   OK  | a) Loại hình doanh nghiệp;  ==>  a) Loại hình doanh nghiệp;
+069 |  89.7% |   OK  | trong danh sách cổ đông sáng... lập công  ==>  trong danh sách cổ đông sáng... lập công
+070 |  94.6% |   OK  | (Bộ Phụng tự, Notitiae 1984, trang 603).  ==>  (Bộ Phụng tự, Notitiae 1984, trang 603).
+071 |  91.1% |   OK  | Điều 60. Biên bản họp Hội đồng thành viên  ==>  Điều 60. Biên bản họp Hội đồng thành viên
+072 |  87.0% |   OK  | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thả nỗi buồn... cho gió cuốn bay xa...
+073 |  74.4% |   OK  | các quốc gia trên thế giới.  ==>  các quốc gia trên thế giới.
+074 |  93.2% |   OK  | 10. Lễ Các Thánh nam nữ (01/11).  ==>  10. Lễ Các Thánh nam nữ (01/11).
+075 |  87.9% |   OK  | Thứ sáu  ==>  Thứ sáu
+076 |  73.7% |   OK  | Đen, tím, xanh - đen, nâu.  ==>  Đen, tím, xanh - đen, nâu.
+077 |  92.7% |  DIFF | Hãy bước tiếp! Đừng ngoái đầu nhìn lại phía sau...  ==>  Hãy bước tiếp! Động ngoái đầu nhìn lại phía sau...
+078 |  97.9% |   OK  | Sách viết: "Học đi đôi với hành". Điều này luôn đúng ở  ==>  Sách viết: "Học đi đôi với hành". Điều này luôn đúng ở
+079 |  94.2% |   OK  | (Bộ Phụng tự, Notitiae 1984, trang 603).  ==>  (Bộ Phụng tự, Notitiae 1984, trang 603).
+080 |  83.5% |  DIFF | 09. Lễ Đức Mẹ Lên trời (15/08).  ==>  09. Lễ Đức Mộ Lên trời (15/08).
+081 |  71.2% |  DIFF | hệ thực vật trên có 65  ==>  hệ thục vật trên có 65
+082 |  80.9% |   OK  | Hoàng hôn buông phủ vẫn chờ đợi ai.  ==>  Hoàng hôn buông phủ vẫn chờ đợi ai.
+083 |  72.8% |   OK  | chỉ muốn cố tìm quên...  ==>  chỉ muốn cố tìm quên...
+084 |  86.1% |  DIFF | Bạn thấy bức ảnh này mang lại cảm xúc gì?  ==>  Bạn thấy bục ảnh này mang lại cảm xúc gì?
+085 |  91.6% |   OK  | Thì em nhé! Hãy thứ tha tất cả...  ==>  Thì em nhé! Hãy thứ tha tất cả...
+086 |  84.9% |  DIFF | trong kinh "Cái tội bảy mối có bảy đức" chứ?  ==>  trong kinh "Cái tại bấy mội có bấy đức" chế?
+087 |  87.1% |   OK  | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thả nỗi buồn... cho gió cuốn bay xa...
+088 |  92.1% |  DIFF | GIAI ĐOẠN 1: KHAI MẠC CHIẾN DỊCH S16X2: BẢN NĂNG THÉP  ==>  GIAI ĐOẠN 1: KHAI MỘC CHIẾN DỊCH S16X2: BẢN NĂNG THÉP
+089 |  85.4% |   OK  | Thì em nhé! Hãy thứ tha tất cả...  ==>  Thì em nhé! Hãy thứ tha tất cả...
+090 |  92.2% |   OK  | 3.3. Các hình ảnh thực tế tại buổi kiến tập  ==>  3.3. Các hình ảnh thực tế tại buổi kiến tập
+091 |  92.9% |   OK  | Em ơi! Chờ anh thêm một chút nữa thôi...  ==>  Em ơi! Chờ anh thêm một chút nữa thôi...
+092 |  76.9% |  DIFF | 10. Lễ Các Thánh nam nữ (01/11).  ==>  .10. Lễ Các Thánh nam nữ (01/11).
+093 |  96.2% |   OK  | Bỏ hết ưu phiền để tâm hồn thanh thản nhẹ nhàng  ==>  Bỏ hết ưu phiền để tâm hồn thanh thản nhẹ nhàng
+094 |  90.2% |   OK  | Thôi..! Gác lại phía sau những phiền muộn  ==>  Thôi..! Gác lại phía sau những phiền muộn
+095 |  90.4% |  DIFF | HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015  ==>  HO VÀ TÊN: NGUYỄN VĂN AN - MÃ SV. 10222015
+096 |  95.8% |  DIFF | Hệ thống DocForge  Số hóa tài liệu chính xác, nhanh  ==>  Hệ thống DocForge  ốố hóa tài liệu chính xác, nhanh
+097 |  64.1% |  DIFF | chỉ muốn cố tìm quên...  ==>  chỉ muận cổ tìm quên...
+098 |  98.0% |   OK  | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM  ==>  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+099 |  92.2% |   OK  | 07. Lễ Mình Máu Thánh Chúa Kitô.  ==>  07. Lễ Mình Máu Thánh Chúa Kitô.
+100 |  81.9% |   OK  | ĐỘC LẬP - TỰ DO - HẠNH PHÚC  ==>  ĐỘC LẬP - TỰ DO - HẠNH PHÚC
+101 |  90.6% |  DIFF | Dẫu biết rằng... thời gian chẳng bao giờ quay lại...  ==>  Dầu biết rằng... thời gian chống bao giữ quay lại...
+102 |  94.4% |  DIFF | Đừng buồn nữa nhé! Ngày mai trời lại sáng...  ==>  Đừng buồn nữa nhé! Ngày mai trời lại sáng..."
+103 |  83.2% |  DIFF | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thơ nội buận... cho gió cuồn bay Xa...
+104 |  98.6% |   OK  | Phòng Đào tạo - Trường Đại học Bách khoa - Đại học Đà  ==>  Phòng Đào tạo - Trường Đại học Bách khoa - Đại học Đà
+105 |  97.7% |  DIFF | Trong văn bản hành chính, dấu phẩy (,) ngăn cách ý  ==>  Trong văn bán hành chính, dấu phẩy (,) ngăn cách ý
+106 |  98.8% |   OK  | Tìm người năm ấy... mãi hoài mình tôi...  ==>  Tìm người năm ấy... mãi hoài mình tôi...
+107 |  95.7% |  DIFF | TUYỂN TẬP THƠ HƯƠNG SẮC XỨ HUẾ XUẤT BẢN NĂM 2023  ==>  TUYÊN TẬP THƠ HƯƠNG SẮC XỨ HUẾ XUẤT BẢN NĂM 2023
+108 |  79.6% |  DIFF | Một mình bước, em cúi xuống nhặt vội  ==>  Một mình bước, em cúi xuống nhật với
+109 |  97.7% |  DIFF | Phòng Đào tạo - Trường Đại học Bách khoa - Đại học Đà  ==>  Phòng Đào tạo - Trường Đại học Bách khoa - Đại học Đả
+110 |  76.7% |   OK  | Học thêm  ==>  Học thêm
+111 |  95.7% |  DIFF | Khi hoàng hôn buông xuống... lòng người bỗng thấy bình  ==>  Khi hoàng hôn buông xuống... lòng người bằng thấy bình
+112 |  88.0% |   OK  | 02. Lễ Chúa Hiển linh.  ==>  02. Lễ Chúa Hiển linh.
+113 |  96.0% |   OK  | Chú ý! Không được tự ý thay đổi cấu hình hệ thống.  ==>  Chú ý! Không được tự ý thay đổi cấu hình hệ thống.
+114 |  61.1% |   OK  | 06. Lễ Hiện xuống.  ==>  06. Lễ Hiện xuống.
+115 |  92.1% |  DIFF | Kiêu ngạo, hà tiện, mê tà dâm, nóng giận, mê ăn uống,  ==>  Kiêu ngưo, hà tiền, mê là dâm, nóng giản, mê ăn uống,
+116 |  45.3% |   OK  | Thứ bảy  ==>  Thứ bảy
+117 |  45.2% |   OK  | Thứ hai  ==>  Thứ hai
+118 |  77.0% |   OK  | có thể theo cách của Franklin  ==>  có thể theo cách của Franklin
+119 |  98.1% |   OK  | Khoan đã! Hãy kiểm tra lại từng con số trong bảng...  ==>  Khoan đã! Hãy kiểm tra lại từng con số trong bảng...
+120 |  85.8% |  DIFF | để họ hội nhập tích cực vào đời sống xã hội.  ==>  để họ hội nhập tích cức vào đời sống xã hồi.
+121 |  93.8% |  DIFF | Cấp điện áp 110kV - 220kV - 500kV trong lưới truyền  ==>  Cấp điện áp 110kV - 220kV - 500kV trong lười truyền
+122 |  67.2% |  DIFF | các quốc gia trên thế giới.  ==>  các quốc gia trên thứ giời.
+123 |  68.3% |  DIFF | các quốc gia trên thế giới.  ==>  các quốc gia trên thể giời.
+124 |  93.0% |  DIFF | Kiêu ngạo, hà tiện, mê tà dâm, nóng giận, mê ăn uống,  ==>  Kiêu ngạo, hà tiến, mê tà dâm, nóng giản, mê ăn uộng,
+125 |  95.0% |   OK  | Những phiền muộn dần tan biến hết theo làn mây  ==>  Những phiền muộn dần tan biến hết theo làn mây
+126 |  62.6% |  DIFF | - Huế - Đà Nẵng - Thành  ==>  - Huế - Đà Nằng - Thành
+127 |  85.4% |  DIFF | Thôi..! Gác lại phía sau những phiền muộn  ==>  Thôi..! Gác lại phía sau những phiến muốn
+128 |  85.8% |   OK  | Huế, tháng 3/2023  ==>  Huế, tháng 3/2023
+129 |  98.6% |   OK  | văn hoá, và xin cho việc phân biệt đối xử với họ chấm  ==>  văn hoá, và xin cho việc phân biệt đối xử với họ chấm
+130 |  98.0% |  DIFF | Giáo luật, điều 1248, 1 quy định: Người nào tham dự  ==>  Giáo luật, điều 1248,11 quy định: Người nào tham dự
+131 |  80.2% |   OK  | để những... hiểu lầm nhỏ  ==>  để những... hiểu lầm nhỏ
+132 |  89.5% |   OK  | Đức Khổng tử mỗi ngày xét mình ba lần.  ==>  Đức Khổng tử mỗi ngày xét mình ba lần.

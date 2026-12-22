@@ -1,0 +1,24 @@
+=== WAVE 16 BRIGHTEN-FIRST CLEAN, FIGURE-TITLE, DENSE TABLE & CLEAN OCR | 11 datasets | device=cpu ===
+
+=== [Wave16 BrightenFirstClean] Model #5: UnifiedDocumentLayoutNet (9.44M) ===
+  [Model5 Base] patch_val=96.49% | real_page_val=100.00%
+  [Model5 Ep01] loss=0.1208 | patch_val=95.83% | real_page_val=100.00%
+  [Model5 Ep02] loss=0.1102 | patch_val=93.86% | real_page_val=97.92%
+  [Model5 Ep03] loss=0.1078 | patch_val=96.27% | real_page_val=100.00%
+  [Model5 Ep04] loss=0.1041 | patch_val=95.83% | real_page_val=100.00%
+  [Model5 Ep05] loss=0.1023 | patch_val=96.49% | real_page_val=100.00%
+  [Model5 TEST] OrientPatch=96.71% | OrientPage=95.83% | Grouping=100.00%/100.00% | Indent=100.00%/100.00% (MAE=0.86pt) | improved=True
+Model weight C:\Users\imdrx\AppData\Local\Temp\vgg_seq2seq.pth exsits. Ignore download!
+
+=== [Wave16 BrightenFirstClean] Model #6: VietOCR Camera Specialist (22.37M) ===
+  [Model6 CleanShadowCell] RealOCR(tr/va/te)=142/28/20 + Synth=620/100/100 | ViCorpus=253
+  [Model6 Base] val_CER=13.84% (CharAcc=86.16%) | DER=3.26% | UpperAcc=62.76% | SymHalluc=1.60% | Exact=31.2%
+  [Model6 Ep01] loss=0.5570 | val_CER=14.65% (CharAcc=85.35%) | DER=2.73% | UpperAcc=65.82% | SymHalluc=0.00% | Exact=33.6%
+  [Model6 Ep02] loss=0.4922 | val_CER=12.10% (CharAcc=87.90%) | DER=2.40% | UpperAcc=67.86% | SymHalluc=0.00% | Exact=32.8%
+  [Model6 Ep03] loss=0.4574 | val_CER=11.80% (CharAcc=88.20%) | DER=2.40% | UpperAcc=67.86% | SymHalluc=0.00% | Exact=34.4%
+  [Model6 Ep04] loss=0.4314 | val_CER=11.49% (CharAcc=88.51%) | DER=2.50% | UpperAcc=69.39% | SymHalluc=0.00% | Exact=35.9%
+  [Model6 Ep05] loss=0.4146 | val_CER=11.77% (CharAcc=88.23%) | DER=2.47% | UpperAcc=68.37% | SymHalluc=0.00% | Exact=35.9%
+  [Model6 Ep06] loss=0.4213 | val_CER=11.70% (CharAcc=88.30%) | DER=2.35% | UpperAcc=68.37% | SymHalluc=0.00% | Exact=36.7%
+  [Model6 TEST] test_CER=11.68% (CharAcc=88.32%) | DER=2.77% | UpperAcc=75.31% | SymHalluc=0.00% | Exact=33.3% | improved=True
+
+=== HOAN TAT WAVE 16 BRIGHTEN-FIRST CLEAN (49.0 phut) ===

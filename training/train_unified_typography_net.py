@@ -40,6 +40,7 @@ for p in (PROJECT_ROOT, WORKER_DIR):
 
 from worker.unified_models import UnifiedTypographyNet, count_parameters
 from training.camera_text_generator import discover_font_catalog
+from training.epoch_logger import TrainingArtifactExporter
 from training.train_typography_real_fonts import synthesize_typo_sample
 
 
@@ -79,6 +80,8 @@ def main():
     parser.add_argument("--val", type=int, default=900)
     parser.add_argument("--epochs", type=int, default=14)
     parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--run-name", type=str, default="04_Typography_Net")
+    parser.add_argument("--save-every-epoch", action="store_true")
     parser.add_argument("--out", type=str, default=os.path.join(PROJECT_ROOT, "models", "unified_typography_net.pth"))
     args = parser.parse_args()
 
@@ -94,6 +97,14 @@ def main():
     va_tensors = build_typo_tensors(args.val, seed=99881122)
     print(f"Typography dataset ready: train={args.train}, val={args.val} (128x32 native-height camera crops).", flush=True)
 
+    exporter = TrainingArtifactExporter(
+        PROJECT_ROOT,
+        args.run_name,
+        args_dict={"arch": "UnifiedTypographyNet", "params": n_params, "epochs": args.epochs, "batch_size": args.batch_size, "lr": 1.2e-3, "train": args.train, "val": args.val, "device": str(device)},
+        class_names=["Regular", "Bold"],
+        save_every_epoch=args.save_every_epoch,
+    )
+
     tr_loader = DataLoader(TensorDataset(*tr_tensors), batch_size=args.batch_size, shuffle=True)
     va_loader = DataLoader(TensorDataset(*va_tensors), batch_size=args.batch_size, shuffle=False)
 
@@ -104,6 +115,8 @@ def main():
     best_score = -1e9
     best_metrics = {}
     best_state = None
+    best_bold_probs = None
+    best_bold_tgts = None
     for ep in range(1, args.epochs + 1):
         model.train()
         tot_loss, n_seen = 0.0, 0
@@ -128,6 +141,7 @@ def main():
         model.eval()
         cb = ci = cs = cu = total = 0
         sz_err = 0.0
+        b_probs_l, b_tgts_l = [], []
         with torch.inference_mode():
             for bx, bb, bi, bs, bsz, bu in va_loader:
                 bx, bb, bi, bs, bsz, bu = bx.to(device), bb.to(device), bi.to(device), bs.to(device), bsz.to(device), bu.to(device)
@@ -137,14 +151,22 @@ def main():
                 cs += int((os_.argmax(1) == bs).sum().item())
                 cu += int((ou.argmax(1) == bu).sum().item())
                 sz_err += float((osz - bsz).abs().sum().item())
+                b_probs_l.append(torch.softmax(ob, dim=1).cpu().numpy())
+                b_tgts_l.append(bb.cpu().numpy())
                 total += bx.size(0)
         ab, ai, as_, au = cb / total, ci / total, cs / total, cu / total
         mae = sz_err / total
         score = (ab + ai + as_ + au) * 25.0 - 0.5 * mae
+        tr_loss = round(tot_loss / max(1, n_seen), 4)
         print(
-            f"  [Typography]  Ep {ep:02d}/{args.epochs} | loss={tot_loss/max(1,n_seen):.4f} | "
+            f"  [Typography]  Ep {ep:02d}/{args.epochs} | loss={tr_loss:.4f} | "
             f"Bold={ab*100:.2f}% | Italic={ai*100:.2f}% | Underline={au*100:.2f}% | Serif={as_*100:.2f}% | SizeMAE={mae:.2f}pt",
             flush=True,
+        )
+        exporter.log_epoch(
+            ep,
+            {"train_loss": tr_loss, "bold_acc_pct": round(ab * 100.0, 2), "italic_acc_pct": round(ai * 100.0, 2), "underline_acc_pct": round(au * 100.0, 2), "serif_acc_pct": round(as_ * 100.0, 2), "size_mae_pt": round(mae, 3)},
+            model=model,
         )
         if score >= best_score:
             best_score = score
@@ -155,6 +177,8 @@ def main():
                 "serif_acc": round(as_ * 100.0, 2),
                 "size_mae_pt": round(mae, 3),
             }
+            best_bold_probs = np.concatenate(b_probs_l, axis=0)
+            best_bold_tgts = np.concatenate(b_tgts_l, axis=0)
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
     if best_state is not None:
@@ -169,10 +193,14 @@ def main():
         "model_state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
     }
     torch.save(ckpt, args.out)
+    if best_bold_probs is not None and best_bold_tgts is not None:
+        sample_imgs = [(va_tensors[0][i, 0].numpy() * 255.0).clip(0, 255).astype(np.uint8) for i in range(min(16, len(va_tensors[0])))]
+        exporter.finalize_classification(best_bold_tgts, best_bold_probs, ["Regular", "Bold"], sample_images=sample_imgs)
+    exporter.record_best_weight(args.out)
     log_path = os.path.join(PROJECT_ROOT, "models", "unified_typography_net_log.json")
     with open(log_path, "w", encoding="utf-8") as f:
-        json.dump(best_metrics | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1)}, f, indent=2)
-    print(f"✓ Saved {args.out} ({n_params/1e6:.2f}M params) in {time.time() - t0:.1f}s | {best_metrics}", flush=True)
+        json.dump(best_metrics | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1), "epoch_history": exporter.history}, f, indent=2)
+    print(f"✓ Saved {args.out} ({n_params/1e6:.2f}M params) in {time.time() - t0:.1f}s | {best_metrics} | Artifacts -> {exporter.run_dir}", flush=True)
 
 
 if __name__ == "__main__":

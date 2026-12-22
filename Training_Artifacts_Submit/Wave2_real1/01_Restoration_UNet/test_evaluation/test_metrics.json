@@ -1,0 +1,5 @@
+{
+  "test_psnr_db": 22.6,
+  "test_ssim_pct": 87.47,
+  "test_l1": 0.0245
+}

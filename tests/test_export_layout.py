@@ -466,3 +466,55 @@ def test_generate_docx_and_pdf_table_multiline_cells_and_col_widths():
     assert len(pdf_bytes) > 5000
 
 
+def test_table_cell_indentation_preserved_in_docx_and_pdf():
+    blocks = [
+        {
+            "id": "b-tbl-ind",
+            "type": "table",
+            "order": 1,
+            "bbox": [120, 400, 1780, 1400],
+            "text": "Hạng mục | Chi tiết",
+            "confidence": 0.99,
+            "style": {"fontFamily": "Times New Roman", "fontSizePt": 12.0, "textAlign": "left", "bold": False},
+            "tableData": {
+                "headers": ["Hạng mục", "Chi tiết"],
+                "colWidths": [0.28, 0.72],
+                "rows": [
+                    [
+                        "1. Khôi phục ảnh",
+                        "Mục chính:\n    - Đọc chữ vùng tối\n        + Bảo toàn dấu tiếng Việt",
+                    ],
+                    [
+                        "2. Đoạn văn ô",
+                        "    Đoạn văn có thụt đầu dòng bên trong ô bảng.\nDòng tiếp theo quay về lề trái của ô.",
+                    ],
+                ],
+            },
+        }
+    ]
+    snapshot = {
+        "documentId": "test-tbl-ind",
+        "title": "Bang_thut_dong_trong_o",
+        "pages": [{"pageNumber": 1, "layout": {"schemaVersion": 1, "pageNumber": 1, "width": 1944, "height": 2592, "blocks": blocks}}],
+    }
+    docx_bytes = generate_docx_from_snapshot(snapshot)
+    parsed = docx.Document(io.BytesIO(docx_bytes))
+    tbl = parsed.tables[0]
+    c_sub = tbl.rows[1].cells[1]
+    assert len(c_sub.paragraphs) == 3
+    assert c_sub.paragraphs[0].text == "Mục chính:"
+    assert c_sub.paragraphs[1].text == "- Đọc chữ vùng tối"
+    assert c_sub.paragraphs[1].paragraph_format.left_indent is not None
+    assert c_sub.paragraphs[2].paragraph_format.left_indent > c_sub.paragraphs[1].paragraph_format.left_indent
+
+    c_first = tbl.rows[2].cells[1]
+    assert len(c_first.paragraphs) == 2
+    assert c_first.paragraphs[0].paragraph_format.first_line_indent is not None
+    assert c_first.paragraphs[1].paragraph_format.left_indent is None
+
+    pdf_bytes = generate_pdf_from_snapshot(snapshot)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 5000
+
+
+

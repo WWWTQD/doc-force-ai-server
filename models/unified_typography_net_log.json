@@ -1,9 +1,0 @@
-{
-  "bold_acc": 97.36,
-  "italic_acc": 100.0,
-  "underline_acc": 99.17,
-  "serif_acc": 99.72,
-  "size_mae_pt": 1.528,
-  "params": 12510633,
-  "elapsed_sec": 2142.9
-}

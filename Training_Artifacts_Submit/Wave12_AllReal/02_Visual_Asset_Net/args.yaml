@@ -1,0 +1,12 @@
+run_name: 02_Visual_Asset_Net
+started_at: 2026-12-17 10:54:48
+class_names: ['background_text', 'logo_stamp', 'photo_image', 'chart_diagram', 'signature']
+dataset: AllReal(real..real11)
+arch: UnifiedVisualAssetNet
+params: 11790373
+epochs: 8
+lr: 0.00022
+train_samples: 900
+val_samples: 250
+test_samples: 250
+device: cpu

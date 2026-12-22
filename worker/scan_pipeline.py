@@ -3,10 +3,10 @@ Scan Pipeline cho Doc Forge AI Worker.
 
 Ghép toàn bộ chuỗi xử lý một trang ảnh chụp từ camera:
   ảnh gốc
-    -> DocumentScanner (YOLO document_detector.pt: bắt tờ giấy, nắn phẳng, xoay đúng chiều)
+    -> DocumentScanner (DocumentCornerSegNet tự train: bắt 4 góc tờ giấy, nắn phẳng, xoay đúng chiều)
     -> ImagePreprocessor (deskew, denoise, Magic Color khử bóng / làm trắng nền)
     -> DocumentRestorationUNet (RestorationService: khôi phục chất lượng ảnh, làm trắng nền & rõ nét chữ)
-    -> OCREngine (YOLO layout_best_backup.pt + PaddleOCR + VietOCR tiếng Việt)
+    -> OCREngine (PaddleOCR + VietOCR + 5 mô hình PyTorch thống nhất tự train)
     -> rawLayoutJson
 
 Dùng chung cho real_worker.py và scripts/evaluate_scanner.py.
@@ -37,7 +37,6 @@ if WORKER_DIR not in sys.path:
 
 from document_scanner import DocumentScanner, ScanGeometry, map_layout_to_original, rotate_image, rotation_matrix
 from job_progress import parse_job_options, parse_scan_options
-from llm_postprocessor import crop_line, process_page
 from ocr_engine import OCREngine
 from preprocessor import ImagePreprocessor
 
@@ -115,11 +114,11 @@ class ScanPipeline:
 
         u_f = u_gray.astype(np.float32)
         bg_only = (
-            np.clip((0.04 - stroke_conf) / 0.04, 0.0, 1.0)
-            * np.clip((8.0 - local_drop) / 8.0, 0.0, 1.0)
-            * np.clip((soft_norm - 175.0) / 25.0, 0.0, 1.0)
-            * np.clip((228.0 - soft_norm) / 18.0, 0.0, 1.0)
-            * np.clip((u_f - 242.0) / 12.0, 0.0, 1.0)
+            np.clip((0.025 - stroke_conf) / 0.025, 0.0, 1.0)
+            * np.clip((6.0 - local_drop) / 6.0, 0.0, 1.0)
+            * np.clip((soft_norm - 182.0) / 25.0, 0.0, 1.0)
+            * np.clip((232.0 - soft_norm) / 18.0, 0.0, 1.0)
+            * np.clip((u_f - 244.0) / 10.0, 0.0, 1.0)
         )
         soft_target = np.clip(soft_norm + 0.45 * np.maximum(0.0, u_f - soft_norm), 0.0, 252.0)
         ocr_gray = np.clip((1.0 - bg_only) * soft_norm + bg_only * soft_target, 0.0, 255.0).astype(np.uint8)
@@ -142,13 +141,54 @@ class ScanPipeline:
         _notify("PREPROCESSING")
         h, w = img.shape[:2]
         if self.enable_document_scan:
-            # Giữ nguyên 100% khung ảnh gốc (không cắt lẹm lề/đầu/cuối trang và bỏ qua YOLO detect_corners chậm trên CPU)
-            # Chỉ thực hiện xoay tự động 0°/90°/180°/270° về đúng chiều đọc tiếng Việt (< 0.4s)
+            # Cắt & nắn phẳng tờ giấy thông minh:
+            # - Tự động phát hiện 4 góc tờ giấy khi ảnh chụp có nền bàn tối / khung chụp rộng / giấy nghiêng
+            #   (area_ratio ∈ [0.18..0.92] và vùng ngoài tứ giác thực sự tối hơn nền giấy), nới nhẹ +1.2% tránh cắt lẹm chữ.
+            # - Giữ nguyên toàn khung nếu tờ giấy đã lấp kín khung camera (>92%) để không bao giờ cắt lẹm lề văn bản.
+            import cv2 as _cv2
+
             warped_img = img
             warp_transform = np.eye(3, dtype=np.float64)
             method = "original"
             conf = 1.0
             corners_list = None
+
+            try:
+                corners, det_method, det_conf = self.scanner.detect_corners(img)
+                if corners is not None:
+                    quad_area = float(_cv2.contourArea(corners.astype(np.float32)))
+                    area_ratio = quad_area / float(max(1, w * h))
+                    # Chỉ cắt & nắn phối cảnh khi tờ giấy thực sự nằm gọn bên trong nền bàn rộng (0.16 <= area_ratio <= 0.84)
+                    # Nếu trang giấy đã lấp gần đầy khung camera (> 84%, có >= 2 góc sát mép ảnh), giữ nguyên 100% khung
+                    # để tuyệt đối KHÔNG cắt mất tiêu đề đầu trang hay số trang cuối trang đang nằm trong bóng tối!
+                    near_border_corners = sum(
+                        1
+                        for cx_p, cy_p in corners
+                        if cx_p <= w * 0.035 or cx_p >= w * 0.965 or cy_p <= h * 0.035 or cy_p >= h * 0.965
+                    )
+                    x_span = float(corners[:, 0].max() - corners[:, 0].min()) / float(max(1, w))
+                    y_span = float(corners[:, 1].max() - corners[:, 1].min()) / float(max(1, h))
+                    if 0.16 <= area_ratio <= 0.84 and near_border_corners <= 1 and x_span <= 0.92 and y_span <= 0.92:
+                        gray_chk = _cv2.cvtColor(img, _cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+                        q_mask = np.zeros((h, w), dtype=np.uint8)
+                        _cv2.fillConvexPoly(q_mask, np.round(corners).astype(np.int32), 255)
+                        in_vals = gray_chk[q_mask > 0]
+                        out_vals = gray_chk[q_mask == 0]
+                        if in_vals.size > 100 and out_vals.size > 100:
+                            in_med = float(np.median(in_vals))
+                            out_med = float(np.median(out_vals))
+                            if (in_med - out_med) >= 20.0 or (out_med < 118.0 and in_med >= 125.0):
+                                # Nới nhẹ 1.8% ra ngoài tâm để tuyệt đối không cắt lẹm ký tự sát mép giấy
+                                center_q = corners.mean(axis=0, keepdims=True)
+                                expanded = center_q + (corners - center_q) * 1.018
+                                expanded[:, 0] = np.clip(expanded[:, 0], 0.0, float(w - 1))
+                                expanded[:, 1] = np.clip(expanded[:, 1], 0.0, float(h - 1))
+                                warped_img, warp_transform = self.scanner.warp(img, expanded)
+                                method = det_method
+                                conf = det_conf if det_conf > 0 else 0.90
+                                corners_list = expanded.tolist()
+            except Exception as exc:
+                LOG.warning("Lỗi khi phát hiện & cắt khung giấy: %s — giữ nguyên khung ảnh.", exc)
 
             rotation = self.scanner.orient(warped_img)
             if rotation:
@@ -162,7 +202,18 @@ class ScanPipeline:
                 LOG.warning("Lỗi khi nắn phẳng trang cong 2D: %s", exc)
 
             try:
-                warped_img = self.preprocessor.clean_handwriting_and_book_gutter(warped_img)
+                # Wave 17: Khi bật U-Net v5.1, tuyệt đối truyền clean_dark_borders=False để KHÔNG đục mảng trắng
+                # lên biên tối trước bước làm sáng (vốn làm hỏng fig_mask bảo vệ ảnh minh họa và tách rời viền sách đáy!).
+                _pre_opts = options if isinstance(options, dict) else {}
+                if "useUnet" in _pre_opts:
+                    _pre_want_unet = bool(_pre_opts.get("useUnet"))
+                elif str(_pre_opts.get("restoreMode") or "").strip().lower() in ("unet", "unet_v5_1", "unet_hybrid"):
+                    _pre_want_unet = True
+                else:
+                    _pre_want_unet = bool(self.enable_restoration)
+                warped_img = self.preprocessor.clean_handwriting_and_book_gutter(
+                    warped_img, clean_dark_borders=(not _pre_want_unet)
+                )
             except Exception as exc:
                 LOG.warning("Lỗi khi lọc chữ viết tay / gáy sách: %s", exc)
 
@@ -278,53 +329,6 @@ class ScanPipeline:
         scan_meta = geometry.to_metadata()
         scan_meta["restorationMode"] = actual_restoration_mode
         layout["scan"] = scan_meta
-
-        post_opts = parse_scan_options(options, default_llm=True, default_unet=self.enable_restoration)
-        if post_opts.get("llmPostprocess"):
-            _notify("LLM_POSTPROCESS")
-            LOG.info("  -> Hậu xử lý sửa lỗi chính tả tiếng Việt bằng Gemini (LLM Post-OCR)...")
-
-            def _crop_provider(blk: dict) -> bytes | None:
-                import cv2
-
-                crop = crop_line(ocr_input_img, blk.get("bbox"))
-                if crop is None:
-                    return None
-                ok, enc = cv2.imencode(".jpg", crop, [int(cv2.IMWRITE_JPEG_QUALITY), 98])
-                return enc.tobytes() if ok else None
-
-            def _reocr_provider(reocr_blocks: list[dict]) -> list[str]:
-                if not hasattr(self.ocr_engine, "recognize_crop"):
-                    return ["" for _ in reocr_blocks]
-                outputs: list[str] = []
-                for blk in reocr_blocks:
-                    crop = crop_line(restored, blk.get("bbox"))
-                    if crop is None:
-                        outputs.append("")
-                        continue
-                    try:
-                        txt, _ = self.ocr_engine.recognize_crop(crop)
-                        outputs.append(txt or "")
-                    except Exception as exc:
-                        LOG.debug("Re-OCR crop lỗi: %s", exc)
-                        outputs.append("")
-                return outputs
-
-            # Bảo toàn 100% style / tableData / bbox của từng block, chỉ cập nhật trường text đã sửa lỗi chính tả
-            layout = process_page(
-                layout,
-                options={**post_opts, "autoApply": True},
-                crop_provider=_crop_provider,
-                reocr_provider=_reocr_provider,
-            )
-            pp_meta = layout.get("postprocessMeta") or {}
-            LOG.info(
-                "  ✓ Gemini Post-OCR: status=%s model=%s corrected_blocks=%s latency=%sms",
-                pp_meta.get("status"),
-                pp_meta.get("llmModel"),
-                pp_meta.get("suggestionsCreated"),
-                pp_meta.get("latencyMs"),
-            )
 
         return PageScanResult(layout=layout, restored_image=restored, geometry=geometry, transform=transform)
 

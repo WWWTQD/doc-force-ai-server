@@ -1,0 +1,86 @@
+=== WAVE 16 BRIGHTEN-FIRST CLEAN, FIGURE-TITLE, DENSE TABLE & CLEAN OCR | 11 datasets | device=cpu ===
+
+=== [Wave16 BrightenFirstClean] Model #1: DocumentRestorationUNet (18.22M) ===
+  [Model1 DeepUnfreeze] Trainable=16.90M / 18.22M (92.7%)
+2026-12-20 19:34:29,633 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..303)
+2026-12-20 19:34:29,641 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=2461..2592)
+2026-12-20 19:34:40,780 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..241)
+2026-12-20 19:34:40,797 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=2372..2592)
+2026-12-20 19:34:51,148 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..302)
+2026-12-20 19:34:51,158 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=2177..2592)
+2026-12-20 19:35:00,772 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..437)
+2026-12-20 19:35:00,792 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=2324..2592)
+2026-12-20 19:35:44,691 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (4635 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:35:46,541 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..85)
+2026-12-20 19:35:46,545 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=823..972)
+2026-12-20 19:35:46,601 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (50715 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:35:53,114 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (4336 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:35:55,102 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=880..972)
+2026-12-20 19:35:59,780 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=820..972)
+2026-12-20 19:36:05,470 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=918..972)
+2026-12-20 19:36:09,889 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=896..972)
+2026-12-20 19:36:11,804 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:36:15,621 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=906..972)
+2026-12-20 19:36:17,175 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:36:21,637 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=897..972)
+2026-12-20 19:36:25,292 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:36:46,189 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=894..972)
+2026-12-20 19:36:57,451 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:37:16,952 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=839..972)
+2026-12-20 19:37:21,826 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=913..972)
+2026-12-20 19:37:21,872 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (3943 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:37:24,004 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..110)
+2026-12-20 19:37:24,007 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=884..972)
+2026-12-20 19:37:24,053 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (2468 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:37:26,395 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..115)
+2026-12-20 19:37:26,398 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=897..972)
+2026-12-20 19:37:26,446 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (2231 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:37:31,430 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..84)
+2026-12-20 19:37:31,433 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=890..972)
+2026-12-20 19:37:31,488 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (2625 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:37:33,671 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..81)
+2026-12-20 19:37:33,673 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=892..972)
+2026-12-20 19:37:35,718 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=816..972)
+2026-12-20 19:37:37,954 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..102)
+2026-12-20 19:37:37,957 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=876..972)
+2026-12-20 19:37:53,944 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:37:53,983 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (3030 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:37:55,970 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (2898 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:38:10,047 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:38:12,959 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:38:15,109 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=919..972)
+2026-12-20 19:38:19,659 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=892..972)
+2026-12-20 19:38:19,714 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (3527 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:38:22,130 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=901..972)
+2026-12-20 19:38:24,381 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=876..972)
+2026-12-20 19:38:26,340 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..123)
+2026-12-20 19:38:26,342 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=880..972)
+2026-12-20 19:38:26,389 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (3713 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:39:17,040 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=917..972)
+2026-12-20 19:39:19,292 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:39:28,715 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:39:40,938 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=824..972)
+2026-12-20 19:39:43,235 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=816..972)
+2026-12-20 19:39:45,463 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=889..972)
+2026-12-20 19:40:07,534 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..223)
+2026-12-20 19:40:17,657 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..207)
+2026-12-20 19:40:39,990 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=895..972)
+2026-12-20 19:40:41,825 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=920..972)
+2026-12-20 19:40:50,585 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=921..972)
+2026-12-20 19:40:57,704 [INFO]   ✓ Đã tẩy sạch đường kẻ ô ly / dòng kẻ vở mờ (4080 px) — giữ nguyên 100% nét chữ
+2026-12-20 19:40:59,641 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:41:07,882 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=914..972)
+2026-12-20 19:41:14,311 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=915..972)
+2026-12-20 19:41:16,378 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..77)
+2026-12-20 19:41:20,879 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách trái (x=0..77)
+2026-12-20 19:41:29,665 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=880..972)
+2026-12-20 19:41:31,893 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=922..972)
+2026-12-20 19:41:34,213 [INFO]   ✓ Đã lọc sạch lề trang kế bên tại gáy sách phải (x=919..972)
+  [Model1 Base] val_PSNR=22.74 dB | val_SSIM=95.46% | val_L1=0.0337 | BgWhite=99.37%
+  [Model1 Ep01] loss=0.4532 | val_PSNR=22.29 dB | val_SSIM=94.90% | val_L1=0.0361 | BgWhite=99.45%
+  [Model1 Ep02] loss=0.4409 | val_PSNR=23.11 dB | val_SSIM=95.80% | val_L1=0.0339 | BgWhite=99.17%
+  [Model1 Ep03] loss=0.4322 | val_PSNR=22.96 dB | val_SSIM=95.53% | val_L1=0.0340 | BgWhite=99.38%
+  [Model1 Ep04] loss=0.4247 | val_PSNR=22.91 dB | val_SSIM=95.48% | val_L1=0.0341 | BgWhite=99.40%
+  [Model1 TEST] test_PSNR=23.68 dB | test_SSIM=95.63% | BgWhite=98.86% | improved=True
+
+=== HOAN TAT WAVE 16 BRIGHTEN-FIRST CLEAN (79.8 phut) ===

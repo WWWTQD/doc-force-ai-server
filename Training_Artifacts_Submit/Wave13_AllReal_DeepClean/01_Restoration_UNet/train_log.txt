@@ -1,0 +1,8 @@
+=== DocForge Training Artifact Log: 01_Restoration_UNet (2026-12-17 13:59:39) ===
+[2026-12-17 14:01:32] Epoch 000 | train_loss= | val_psnr_db=23.03 | val_ssim_pct=92.86 | val_l1=0.0323 | bg_whiteness_pct=98.58
+[2026-12-17 14:35:16] Epoch 001 | train_loss=0.4096 | val_psnr_db=24.41 | val_ssim_pct=93.96 | val_l1=0.0284 | bg_whiteness_pct=99.11
+[2026-12-17 15:06:32] Epoch 002 | train_loss=0.3693 | val_psnr_db=24.39 | val_ssim_pct=94.0 | val_l1=0.0279 | bg_whiteness_pct=98.95
+[2026-12-17 15:36:26] Epoch 003 | train_loss=0.3552 | val_psnr_db=23.94 | val_ssim_pct=94.19 | val_l1=0.0294 | bg_whiteness_pct=99.4
+[2026-12-17 16:05:43] Epoch 004 | train_loss=0.3344 | val_psnr_db=24.73 | val_ssim_pct=94.42 | val_l1=0.0271 | bg_whiteness_pct=99.26
+[2026-12-17 16:35:14] Epoch 005 | train_loss=0.3232 | val_psnr_db=24.9 | val_ssim_pct=94.57 | val_l1=0.0261 | bg_whiteness_pct=99.08
+[2026-12-17 17:04:38] Epoch 006 | train_loss=0.3176 | val_psnr_db=25.19 | val_ssim_pct=94.79 | val_l1=0.0256 | bg_whiteness_pct=99.29

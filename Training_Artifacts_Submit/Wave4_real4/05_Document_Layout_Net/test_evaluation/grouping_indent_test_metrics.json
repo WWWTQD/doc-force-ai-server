@@ -1,0 +1,8 @@
+{
+  "grouping_val_pct": 100.0,
+  "grouping_test_pct": 100.0,
+  "indent_val_pct": 100.0,
+  "indent_test_pct": 100.0,
+  "indent_mae_val_pt": 0.515,
+  "indent_mae_test_pt": 0.512
+}

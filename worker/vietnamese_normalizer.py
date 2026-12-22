@@ -196,8 +196,10 @@ def normalize_vietnamese_text(text: str) -> str:
     res = re.sub(r"(?<!\.)\s+\.(?!\.)", ".", res)
     res = re.sub(r"\(\s+", "(", res)
     res = re.sub(r"\s+\)", ")", res)
-    # Chỉ chuẩn hóa gạch đầu dòng "^-\s*" -> "- ", không đụng "-" bên trong token/số hiệu/ngày/email
-    res = re.sub(r"^-\s*", "- ", res)
+    # Chuẩn hóa mọi kiểu gạch đầu dòng (-, –, —) thành "<dash> " nhưng giữ nguyên đường kẻ ngang (---) và dấu '-' nội bộ trong mã/ngày/email
+    res = re.sub(r"^([-–—])(?!\1)\s*(\S)", r"\1 \2", res)
+    # Chuẩn hóa khoảng trắng quanh dấu gạch ngang ngăn cách độc lập (" – " / " — " / " - ") khi bị dính 1 bên ở cụm số/năm
+    res = re.sub(r"(\d{4})\s*([–—])\s*(\d{4})", r"\1 \2 \3", res)
 
     res = re.sub(r"\s+", " ", res)
     return res.strip()

@@ -40,6 +40,7 @@ for p in (PROJECT_ROOT, WORKER_DIR):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from training.epoch_logger import TrainingArtifactExporter
 from training.finetune_unet_stroke_preserve import build_stroke_preserving_target
 from training.train_restoration import (
     AsymmetricStrokeDarkeningLoss,
@@ -104,7 +105,84 @@ def _inject_real_scan_degradations(clean_gray: np.ndarray, rng: random.Random) -
         else:
             out[:bw, :] = np.minimum(out[:bw, :], dark_v + rng.uniform(0, 30))
 
-    # 4. 35% nhiễu cảm biến nhẹ
+    # 4. 40% thêm vết bẩn bút bi vẽ bậy / nét gạch tay / vệt mực loang (ballpoint scribbles & doodles)
+    if rng.random() < 0.40:
+        n_scribbles = rng.randint(1, 3)
+        pen_v = rng.uniform(55.0, 145.0)
+        for _ in range(n_scribbles):
+            kind = rng.choice(["wavy", "loop", "slash", "smudge"])
+            if kind == "wavy":
+                t = np.linspace(0.0, 1.0, rng.randint(18, 36))
+                x0_s, x1_s = rng.uniform(0.05, 0.45) * w, rng.uniform(0.50, 0.95) * w
+                y_base = rng.uniform(0.10, 0.90) * h
+                amp = rng.uniform(4.0, 22.0)
+                freq = rng.uniform(6.0, 18.0)
+                pts = np.stack([x0_s + (x1_s - x0_s) * t, y_base + amp * np.sin(t * freq)], axis=1).astype(np.int32)
+                pts[:, 0] = np.clip(pts[:, 0], 1, w - 2)
+                pts[:, 1] = np.clip(pts[:, 1], 1, h - 2)
+                cv2.polylines(out, [pts], False, pen_v, rng.choice([1, 2]), lineType=cv2.LINE_AA)
+            elif kind == "loop":
+                cx, cy = rng.randint(20, max(21, w - 20)), rng.randint(20, max(21, h - 20))
+                ax1, ax2 = rng.randint(10, 38), rng.randint(6, 26)
+                cv2.ellipse(out, (cx, cy), (ax1, ax2), rng.uniform(0, 180), 0, rng.randint(180, 360), pen_v, rng.choice([1, 2]), lineType=cv2.LINE_AA)
+            elif kind == "slash":
+                p1 = (rng.randint(4, w - 5), rng.randint(4, h - 5))
+                p2 = (rng.randint(4, w - 5), rng.randint(4, h - 5))
+                cv2.line(out, p1, p2, pen_v, rng.choice([1, 2]), lineType=cv2.LINE_AA)
+            else:
+                cx, cy = rng.randint(12, max(13, w - 12)), rng.randint(12, max(13, h - 12))
+                rad = rng.randint(5, 16)
+                mask_sm = np.zeros((h, w), dtype=np.float32)
+                cv2.circle(mask_sm, (cx, cy), rad, rng.uniform(25.0, 65.0), -1)
+                mask_sm = cv2.GaussianBlur(mask_sm, (11, 11), 3.0)
+                out -= mask_sm
+
+    # 5. 45% thêm vùng bóng tối sâu có biên rõ phủ đè lên chữ (bóng bàn tay, bóng gáy sách sâu, bóng góc)
+    if rng.random() < 0.45:
+        sh_mask = np.zeros((h, w), dtype=np.float32)
+        sh_type = rng.choice(["half_band", "corner_tri", "hand_blob"])
+        if sh_type == "half_band":
+            if rng.random() < 0.5:
+                cut = rng.randint(int(w * 0.25), int(w * 0.75))
+                if rng.random() < 0.5:
+                    sh_mask[:, :cut] = 1.0
+                else:
+                    sh_mask[:, cut:] = 1.0
+            else:
+                cut = rng.randint(int(h * 0.25), int(h * 0.75))
+                if rng.random() < 0.5:
+                    sh_mask[:cut, :] = 1.0
+                else:
+                    sh_mask[cut:, :] = 1.0
+        elif sh_type == "corner_tri":
+            tri = np.array(
+                rng.choice([
+                    [[0, 0], [rng.randint(w // 2, w), 0], [0, rng.randint(h // 2, h)]],
+                    [[w, 0], [rng.randint(0, w // 2), 0], [w, rng.randint(h // 2, h)]],
+                    [[0, h], [rng.randint(w // 2, w), h], [0, rng.randint(0, h // 2)]],
+                    [[w, h], [rng.randint(0, w // 2), h], [w, rng.randint(0, h // 2)]],
+                ]),
+                dtype=np.int32,
+            )
+            cv2.fillConvexPoly(sh_mask, tri, 1.0)
+        else:
+            cx, cy = rng.randint(w // 4, 3 * w // 4), rng.randint(h // 4, 3 * h // 4)
+            cv2.ellipse(
+                sh_mask,
+                (cx, cy),
+                (rng.randint(w // 4, w // 2), rng.randint(h // 4, h // 2)),
+                rng.uniform(0, 180),
+                0,
+                360,
+                1.0,
+                -1,
+            )
+        k_blur = rng.choice([11, 17, 25, 35])
+        sh_mask = cv2.GaussianBlur(sh_mask, (k_blur, k_blur), 0)
+        dark_factor = rng.uniform(0.32, 0.62)
+        out = out * (1.0 - (1.0 - dark_factor) * sh_mask)
+
+    # 6. 35% nhiễu cảm biến nhẹ
     if rng.random() < 0.35:
         noise = np.random.normal(0.0, rng.uniform(2.0, 6.5), size=out.shape).astype(np.float32)
         out += noise
@@ -169,6 +247,8 @@ def main():
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--lr", type=float, default=1.5e-4)
     parser.add_argument("--patches-per-img", type=int, default=3)
+    parser.add_argument("--run-name", type=str, default="01_Restoration_UNet_v6")
+    parser.add_argument("--save-every-epoch", action="store_true")
     parser.add_argument("--ckpt", type=str, default=os.path.join(PROJECT_ROOT, "models", "restoration_best.pth"))
     args = parser.parse_args()
 
@@ -232,6 +312,14 @@ def main():
     base_psnr, base_ssim, base_l1 = _eval()
     print(f"  [Baseline v5.1] val_PSNR={base_psnr:.2f} dB | val_SSIM={base_ssim:.4f} | val_L1={base_l1:.4f}", flush=True)
 
+    exporter = TrainingArtifactExporter(
+        PROJECT_ROOT,
+        args.run_name,
+        args_dict={"arch": "DocumentRestorationUNet", "params": n_params, "epochs": args.epochs, "batch_size": args.batch_size, "lr": args.lr, "train_patches": len(X_tr), "val_patches": len(X_va), "device": str(device)},
+        save_every_epoch=args.save_every_epoch,
+    )
+    exporter.log_epoch(0, {"train_loss": "", "val_psnr_db": round(base_psnr, 2), "val_ssim": round(base_ssim, 4), "val_l1": round(base_l1, 4)})
+
     opt = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs, eta_min=1e-5)
 
@@ -262,15 +350,34 @@ def main():
         sched.step()
 
         va_psnr, va_ssim, va_l1 = _eval()
+        tr_loss = round(tot_loss / max(1, n_seen), 4)
         print(
-            f"  [UNet v6]     Ep {ep:02d}/{args.epochs} | loss={tot_loss / max(1, n_seen):.4f} | "
+            f"  [UNet v6]     Ep {ep:02d}/{args.epochs} | loss={tr_loss:.4f} | "
             f"val_PSNR={va_psnr:.2f} dB | val_SSIM={va_ssim:.4f} | val_L1={va_l1:.4f}",
             flush=True,
+        )
+        exporter.log_epoch(
+            ep,
+            {"train_loss": tr_loss, "val_psnr_db": round(va_psnr, 2), "val_ssim": round(va_ssim, 4), "val_l1": round(va_l1, 4)},
+            model=model,
         )
         if va_psnr > best_psnr or (va_psnr >= best_psnr - 0.05 and va_ssim > best_ssim):
             best_psnr = va_psnr
             best_ssim = va_ssim
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+
+    model.load_state_dict(best_state)
+    model.eval()
+    with torch.inference_mode():
+        n_vis = min(8, len(X_va))
+        preds_v = model(X_va[:n_vis].to(device)).clamp(0.0, 1.0).cpu().numpy()
+        gt_vis = [(Y_va[i, 0].numpy() * 255.0).astype(np.uint8) for i in range(n_vis)]
+        pr_vis = [(preds_v[i, 0] * 255.0).astype(np.uint8) for i in range(n_vis)]
+        exporter.save_visual_batch_comparison(gt_vis, [f"GT Clean #{i+1}" for i in range(n_vis)], [f"GT Clean #{i+1}" for i in range(n_vis)])
+        # Overwrite val_batch0_pred.jpg with AI restored outputs
+        exporter.save_visual_batch_comparison(pr_vis, [f"Restored #{i+1}" for i in range(n_vis)], [f"Restored #{i+1}" for i in range(n_vis)])
+    exporter.plot_results_png(loss_keys=["train_loss", "val_l1"], metric_keys=["val_psnr_db", "val_ssim"])
+    exporter.record_best_weight(args.ckpt)
 
     torch.save(
         {

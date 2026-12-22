@@ -1,0 +1,9 @@
+{
+  "test_orient_patch_pct": 95.61,
+  "test_orient_page_pct": 94.79,
+  "val_grouping_pct": 100.0,
+  "test_grouping_pct": 100.0,
+  "val_indent_pct": 100.0,
+  "test_indent_pct": 100.0,
+  "test_indent_mae_pt": 0.51
+}

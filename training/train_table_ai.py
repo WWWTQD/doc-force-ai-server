@@ -106,7 +106,7 @@ def render_sample(seed: int):
     has_table = rng.random() < 0.82
     if has_table:
         mode_r = rng.random()
-        if mode_r < 0.35:
+        if mode_r < 0.26:
             # Kiểu 1: Bảng biểu mẫu hành chính (vd Mẫu CT01, Biên bản) có hàng tiêu đề 2 dòng + 4-8 hàng trống/bán trống mỏng, cột đầu TT/STT rất hẹp, đường kẻ mảnh nhạt!
             tbl_mode = "admin_form"
             n_cols = rng.randint(3, 8)
@@ -114,14 +114,26 @@ def render_sample(seed: int):
             hdr_h = rng.randint(42, 74)
             data_h = rng.randint(24, 42)
             row_h = [hdr_h] + [max(22, data_h + rng.randint(-2, 3)) for _ in range(n_rows - 1)]
-        elif mode_r < 0.70:
+        elif mode_r < 0.50:
             # Kiểu 2: Bảng kế hoạch / nhiệm vụ có ô rất cao chứa nhiều dòng gạch đầu dòng (- / +) và cột rộng không đều
             tbl_mode = "tall_multiline"
             n_cols = rng.randint(3, 6)
             n_rows = rng.randint(2, 5)
             row_h = [rng.randint(42, 70)] + [rng.randint(130, 310) for _ in range(n_rows - 1)]
+        elif mode_r < 0.68:
+            # Kiểu 3: Bảng sổ theo dõi / lịch tuần không kẻ ngang bên trong (như scan2_f642b1c2: 1 hàng tiêu đề + 1 thân cao nhiều dòng ở cột 0!)
+            tbl_mode = "sparse_diary"
+            n_cols = rng.randint(3, 5)
+            n_rows = 2
+            row_h = [rng.randint(44, 68), rng.randint(220, 380)]
+        elif mode_r < 0.80:
+            # Kiểu 4: Bảng cụt đáy sát mép dưới trang (như scan3_fda7e943: STT | YÊU CẦU | NỘI DUNG | DEADLINE)
+            tbl_mode = "open_bottom"
+            n_cols = rng.randint(3, 5)
+            n_rows = 2
+            row_h = [rng.randint(48, 72), rng.randint(40, 76)]
         else:
-            # Kiểu 3: Bảng dữ liệu chuẩn / bảng điểm / hóa đơn
+            # Kiểu 5: Bảng dữ liệu chuẩn / bảng điểm / hóa đơn
             tbl_mode = "dense_data"
             n_cols = rng.randint(2, 7)
             n_rows = rng.randint(3, 10)
@@ -133,7 +145,7 @@ def render_sample(seed: int):
         if th > max_th:
             row_h = [max(22, int(h * max_th / th)) for h in row_h]
             th = sum(row_h)
-        if tbl_mode == "admin_form":
+        if tbl_mode in ("admin_form", "open_bottom"):
             # Cột 0 (TT/STT) cực hẹp (26..48px), các cột còn lại đa dạng
             weights = [rng.uniform(0.22, 0.38)] + [rng.uniform(0.70, 2.2) for _ in range(n_cols - 1)]
             min_cw = 26
@@ -187,62 +199,90 @@ def render_sample(seed: int):
             d.rectangle(box, fill=line_ink)
             vm[max(0, box[1]):box[3] + 1, max(0, box[0]):box[2] + 1] = 1
 
-        empty_data_rows = (tbl_mode == "admin_form") and (rng.random() < 0.72)
-        for r in range(n_rows):
-            if r > 0 and empty_data_rows:
-                # 72% biểu mẫu hành chính có hàng dữ liệu để trống hoàn toàn (giống Mẫu CT01!)
-                if rng.random() < 0.85:
-                    continue
-            ch = ys[r + 1] - ys[r]
-            px = int(np.clip(ch * 0.42, 13, 26)) if ch < 120 else rng.randint(16, 24)
-            for c in range(n_cols):
+        if tbl_mode == "sparse_diary":
+            # Vẽ danh sách 5-7 dòng mục trong cột 0 (cột 1..n để trống giống bảng lịch/sổ theo dõi)
+            hdr_font = _font(_pick_font(rng, bold=True, italic=False), rng.randint(18, 24))
+            for c in range(1, n_cols):
                 cw = xs[c + 1] - xs[c]
-                header = r == 0
-                bold = header and rng.random() < 0.80
-                italic = (not header) and rng.random() < 0.08
-                font = _font(_pick_font(rng, bold, italic), px)
-                if header and ch >= 46 and cw >= 64 and rng.random() < 0.55:
-                    # Tiêu đề cột 2 dòng căn giữa (vd "Họ, chữ đệm\nvà tên")
-                    l1 = _fit_text(random_vietnamese_line(rng, min_words=2, max_words=3, allow_upper=False, allow_numbering=False), font, cw - 10)
-                    l2 = _fit_text(random_vietnamese_line(rng, min_words=1, max_words=2, allow_upper=False, allow_numbering=False), font, cw - 10)
-                    if l1:
-                        d.text((xs[c] + max(4, (cw - int(font.getlength(l1))) // 2), ys[r] + 6), l1, fill=ink, font=font)
-                    if l2:
-                        d.text((xs[c] + max(4, (cw - int(font.getlength(l2))) // 2), ys[r] + 8 + px), l2, fill=ink, font=font)
-                elif not header and ch >= 120 and cw >= 160:
-                    line_step = int(px * rng.uniform(1.25, 1.48))
-                    max_lines = max(2, min(10, (ch - 14) // max(14, line_step)))
-                    n_lines_cell = rng.randint(max(2, max_lines - 2), max_lines)
-                    yy_c = ys[r] + 7
-                    for li in range(n_lines_cell):
-                        if yy_c + px >= ys[r + 1] - 4:
-                            break
-                        prefix = rng.choice(["- ", "+ ", ""]) if li in (0, 2, 4) else ""
-                        nw = rng.randint(3, 8)
-                        raw_ln = prefix + random_vietnamese_line(rng, min_words=nw, max_words=nw, allow_upper=False, allow_numbering=False)
-                        line_txt = _fit_text(raw_ln, font, cw - 14)
-                        if line_txt:
-                            d.text((xs[c] + 7, yy_c), line_txt, fill=ink, font=font)
-                        yy_c += line_step
-                else:
-                    if rng.random() < 0.25 or cw < 42:
-                        text = "TT" if (header and cw < 46) else str(rng.randint(1, 99))
-                    else:
-                        nw = rng.randint(1, 2 if cw < 150 else 4)
-                        text = random_vietnamese_line(rng, min_words=nw, max_words=nw, allow_upper=header and rng.random() < 0.4,
-                                                      allow_numbering=False)
-                    text = _fit_text(text, font, max(12, cw - 10))
-                    if not text:
+                lbl = _fit_text(random_vietnamese_line(rng, min_words=1, max_words=2, allow_upper=False, allow_numbering=False), hdr_font, max(12, cw - 10))
+                if lbl:
+                    d.text((xs[c] + max(4, (cw - int(hdr_font.getlength(lbl))) // 2), ys[0] + max(4, (ys[1] - ys[0] - 22) // 2)), lbl, fill=ink, font=hdr_font)
+            body_font = _font(_pick_font(rng, bold=False, italic=False), rng.randint(16, 22))
+            c0w = xs[1] - xs[0]
+            yy_d = ys[1] + 10
+            for _ in range(rng.randint(5, 8)):
+                if yy_d + 24 >= ys[2] - 6:
+                    break
+                item_t = _fit_text(random_vietnamese_line(rng, min_words=1, max_words=2, allow_upper=False, allow_numbering=False), body_font, max(12, c0w - 10))
+                if item_t:
+                    d.text((xs[0] + 6, yy_d), item_t, fill=ink, font=body_font)
+                yy_d += rng.randint(28, 38)
+        else:
+            empty_data_rows = (tbl_mode == "admin_form") and (rng.random() < 0.72)
+            for r in range(n_rows):
+                if r > 0 and empty_data_rows:
+                    if rng.random() < 0.85:
                         continue
-                    tw_txt = int(font.getlength(text))
-                    tx = xs[c] + max(3, (cw - tw_txt) // 2) if rng.random() < 0.45 else xs[c] + 5
-                    d.text((tx, ys[r] + max(2, (ch - px) // 2 - 2)), text, fill=ink, font=font)
+                ch = ys[r + 1] - ys[r]
+                px = int(np.clip(ch * 0.42, 13, 26)) if ch < 120 else rng.randint(16, 24)
+                for c in range(n_cols):
+                    cw = xs[c + 1] - xs[c]
+                    header = r == 0
+                    bold = header and rng.random() < 0.80
+                    italic = (not header) and rng.random() < 0.08
+                    font = _font(_pick_font(rng, bold, italic), px)
+                    if header and ch >= 46 and cw >= 64 and rng.random() < 0.55:
+                        l1 = _fit_text(random_vietnamese_line(rng, min_words=2, max_words=3, allow_upper=False, allow_numbering=False), font, cw - 10)
+                        l2 = _fit_text(random_vietnamese_line(rng, min_words=1, max_words=2, allow_upper=False, allow_numbering=False), font, cw - 10)
+                        if l1:
+                            d.text((xs[c] + max(4, (cw - int(font.getlength(l1))) // 2), ys[r] + 6), l1, fill=ink, font=font)
+                        if l2:
+                            d.text((xs[c] + max(4, (cw - int(font.getlength(l2))) // 2), ys[r] + 8 + px), l2, fill=ink, font=font)
+                    elif not header and ch >= 120 and cw >= 160:
+                        line_step = int(px * rng.uniform(1.25, 1.48))
+                        max_lines = max(2, min(10, (ch - 14) // max(14, line_step)))
+                        n_lines_cell = rng.randint(max(2, max_lines - 2), max_lines)
+                        yy_c = ys[r] + 7
+                        for li in range(n_lines_cell):
+                            if yy_c + px >= ys[r + 1] - 4:
+                                break
+                            prefix = rng.choice(["- ", "+ ", ""]) if li in (0, 2, 4) else ""
+                            nw = rng.randint(3, 8)
+                            raw_ln = prefix + random_vietnamese_line(rng, min_words=nw, max_words=nw, allow_upper=False, allow_numbering=False)
+                            line_txt = _fit_text(raw_ln, font, cw - 14)
+                            if line_txt:
+                                d.text((xs[c] + 7, yy_c), line_txt, fill=ink, font=font)
+                            yy_c += line_step
+                    else:
+                        if rng.random() < 0.25 or cw < 42:
+                            text = "TT" if (header and cw < 46) else str(rng.randint(1, 99))
+                        else:
+                            nw = rng.randint(1, 2 if cw < 150 else 4)
+                            text = random_vietnamese_line(rng, min_words=nw, max_words=nw, allow_upper=header and rng.random() < 0.4,
+                                                          allow_numbering=False)
+                        text = _fit_text(text, font, max(12, cw - 10))
+                        if not text:
+                            continue
+                        tw_txt = int(font.getlength(text))
+                        tx = xs[c] + max(3, (cw - tw_txt) // 2) if rng.random() < 0.45 else xs[c] + 5
+                        d.text((tx, ys[r] + max(2, (ch - px) // 2 - 2)), text, fill=ink, font=font)
         gt = (n_rows, n_cols)
     else:
         _draw_paragraph(d, rng, 10, RH - 10, ink)
-        for _ in range(rng.randint(0, 2)):  # đường kẻ phân cách đơn (không phải bảng)
-            yy = rng.randint(40, RH - 40)
-            d.line([(rng.randint(10, 80), yy), (RW - rng.randint(10, 80), yy)], fill=ink, width=rng.randint(2, 4))
+        # Vẽ 1-2 đường kẻ ngang phân cách (header/footer/centered divider) VÀ gắn nhãn kênh `hm = 1, vm = 0`
+        # để UnifiedTableStructureNet nhận diện 100% đường kẻ ngang độc lập mà vẫn giữ 0% FP bảng!
+        for _ in range(rng.randint(1, 2)):
+            yy = rng.randint(60, RH - 60)
+            if rng.random() < 0.50:
+                x_l = rng.randint(24, 90)
+                x_r = RW - rng.randint(24, 90)
+            else:
+                half_w = rng.randint(int(RW * 0.16), int(RW * 0.32))
+                x_l = RW // 2 - half_w
+                x_r = RW // 2 + half_w
+            lw_d = rng.randint(2, 4)
+            d.line([(x_l, yy), (x_r, yy)], fill=min(175, ink + rng.randint(0, 65)), width=lw_d)
+            hm[max(0, yy - lw_d // 2) : min(RH, yy + lw_d // 2 + 1), max(0, x_l) : min(RW, x_r + 1)] = 1
 
     img = np.array(page, dtype=np.uint8)
 

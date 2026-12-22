@@ -55,12 +55,12 @@ def _decode_block_image_bytes(block: dict[str, Any]) -> bytes | None:
 
 
 def strip_markdown_tokens(text: str) -> str:
-    """Loại bỏ các cặp ký hiệu markdown (***bi***, **bold**, *italic*, <u>underline</u>, __underline__) để lấy chuỗi thuần."""
+    """Loại bỏ các cặp ký hiệu markdown bọc chữ (***bi***, **bold**, *italic*, <u>underline</u>) nhưng GIỮ NGUYÊN chuỗi ký tự đặc biệt như !@#$%^&&**(."""
     s = re.sub(r"<u>(.*?)</u>", r"\1", text)
-    s = re.sub(r"\*\*\*([^*]+)\*\*\*", r"\1", s)
-    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
-    s = re.sub(r"\*([^*]+)\*", r"\1", s)
-    s = re.sub(r"__([^_]+)__", r"\1", s)
+    s = re.sub(r"\*\*\*(?=[A-Za-zÀ-ỹ0-9\"“‘(])([^*]*?[A-Za-zÀ-ỹ0-9.,;:!?\"”’)])\*\*\*", r"\1", s)
+    s = re.sub(r"\*\*(?=[A-Za-zÀ-ỹ0-9\"“‘(])([^*]*?[A-Za-zÀ-ỹ0-9.,;:!?\"”’)])\*\*", r"\1", s)
+    s = re.sub(r"\*(?=[A-Za-zÀ-ỹ0-9\"“‘(])([^*]*?[A-Za-zÀ-ỹ0-9.,;:!?\"”’)])\*", r"\1", s)
+    s = re.sub(r"__(?=[A-Za-zÀ-ỹ0-9])([^_]*?[A-Za-zÀ-ỹ0-9.,;:!?])__", r"\1", s)
     return s.strip()
 
 
@@ -90,7 +90,10 @@ def parse_inline_styled_spans(
             outer_u = True
             inner_str = outer[2:-2]
 
-        sub_tokens = re.split(r"(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*)", inner_str)
+        sub_tokens = re.split(
+            r"(\*\*\*(?=[A-Za-zÀ-ỹ0-9\"“‘(])[^*]*?[A-Za-zÀ-ỹ0-9.,;:!?\"”’)]\*\*\*|\*\*(?=[A-Za-zÀ-ỹ0-9\"“‘(])[^*]*?[A-Za-zÀ-ỹ0-9.,;:!?\"”’)]\*\*|\*(?=[A-Za-zÀ-ỹ0-9\"“‘(])[^*]*?[A-Za-zÀ-ỹ0-9.,;:!?\"”’)]\*)",
+            inner_str,
+        )
         for tok in sub_tokens:
             if not tok:
                 continue
@@ -613,8 +616,11 @@ def generate_docx_from_snapshot(snapshot: dict) -> bytes:
                 p.paragraph_format.space_after = Pt(4)
                 bb = block.get("bbox") or [0, 0, 160, 160]
                 page_w_ref = max(400.0, float(layout.get("width") or 1654))
-                w_ratio = max(0.08, min(0.28, float(bb[2] - bb[0]) / page_w_ref))
-                logo_w_in = max(0.65, min(1.75, content_w_in * w_ratio))
+                is_body_fig = str(style_meta.get("layoutZone") or "") == "body_figure"
+                max_w_cap = 0.80 if is_body_fig else 0.28
+                max_in_cap = 4.95 if is_body_fig else 1.75
+                w_ratio = max(0.08, min(max_w_cap, float(bb[2] - bb[0]) / page_w_ref))
+                logo_w_in = max(0.65, min(max_in_cap, content_w_in * w_ratio))
                 try:
                     p.add_run().add_picture(io.BytesIO(logo_bytes), width=Inches(logo_w_in))
                 except Exception:
@@ -680,9 +686,17 @@ def generate_docx_from_snapshot(snapshot: dict) -> bytes:
                                 cell_p.paragraph_format.space_before = Pt(1)
                                 cell_p.paragraph_format.space_after = Pt(2)
                                 cell_p.paragraph_format.line_spacing = 1.15
+                                # Wave 19: Bảo toàn thụt dòng (first-line / hanging / sub-item indent) bên trong từng ô bảng
+                                lead_sp = len(c_ln) - len(c_ln.lstrip(" "))
+                                if not is_center_col and lead_sp >= 2:
+                                    indent_pt_cell = min(42.0, float(lead_sp) * 3.5)
+                                    if l_idx == 0 and len(c_lines) >= 2 and (len(c_lines[1]) - len(c_lines[1].lstrip(" "))) < 2:
+                                        cell_p.paragraph_format.first_line_indent = Pt(indent_pt_cell)
+                                    else:
+                                        cell_p.paragraph_format.left_indent = Pt(indent_pt_cell)
                                 append_formatted_runs(
                                     cell_p,
-                                    c_ln,
+                                    c_ln.lstrip(" ") if lead_sp >= 2 else c_ln,
                                     {"fontFamily": tbl_font_name, "fontSizePt": tbl_font_pt, "bold": False},
                                 )
                 else:
@@ -705,9 +719,13 @@ def generate_docx_from_snapshot(snapshot: dict) -> bytes:
                 doc.add_paragraph(strip_markdown_tokens(text), style="List Bullet")
             else:
                 p = doc.add_paragraph()
-                p.paragraph_format.line_spacing = 1.20
+                ls_ratio = float(style_meta.get("lineSpacingRatio") or 1.20)
+                p.paragraph_format.line_spacing = max(1.05, min(2.15, ls_ratio))
                 align_str = str(style_meta.get("textAlign", "left")).lower()
                 is_sig_right = is_right_half_signature_block(block, metrics)
+
+                extra_space_pt = float(style_meta.get("spaceBeforePt") or 0.0)
+                base_before_pt = Pt(max(1.0, min(78.0, extra_space_pt))) if extra_space_pt > 0 else None
 
                 if is_sig_right:
                     # Đẩy sang nửa phải trang và căn giữa cột ký tên đúng Nghị định 30/2020/NĐ-CP
@@ -721,22 +739,25 @@ def generate_docx_from_snapshot(snapshot: dict) -> bytes:
                     ):
                         p.paragraph_format.space_before = Pt(36)
                     else:
-                        p.paragraph_format.space_before = Pt(2)
+                        p.paragraph_format.space_before = base_before_pt or Pt(2)
                     p.paragraph_format.space_after = Pt(2)
                 elif align_str == "center":
                     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    p.paragraph_format.space_before = Pt(2)
+                    p.paragraph_format.space_before = base_before_pt or Pt(2)
                     p.paragraph_format.space_after = Pt(3)
-                elif align_str == "right" or "NHÀ XUẤT BẢN" in text.upper():
+                elif align_str == "right" or ("NHÀ XUẤT BẢN" in text.upper() and len(text.strip()) <= 45 and align_str != "left"):
                     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-                    p.paragraph_format.space_before = Pt(1)
+                    p.paragraph_format.space_before = base_before_pt or Pt(1)
                     p.paragraph_format.space_after = Pt(3)
                 else:
-                    p.paragraph_format.space_before = Pt(1)
+                    p.paragraph_format.space_before = base_before_pt or Pt(1)
                     p.paragraph_format.space_after = Pt(3)
                     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY if align_str == "justify" else WD_ALIGN_PARAGRAPH.LEFT
                     is_bullet = bool(re.match(r"^(?:\*+)?[-–—+*•]", text))
-                    if bool(style_meta.get("isIndented", False)) and not is_bullet:
+                    left_ind_pt = float(style_meta.get("leftIndentPt") or 0.0)
+                    if left_ind_pt >= 10.0 and not is_bullet:
+                        p.paragraph_format.left_indent = Pt(min(260.0, left_ind_pt))
+                    elif bool(style_meta.get("isIndented", False)) and not is_bullet:
                         ind_pt_val = float(style_meta.get("indentPt") or 28.0)
                         p.paragraph_format.first_line_indent = Pt(max(16.0, min(48.0, ind_pt_val)))
 
@@ -1044,11 +1065,13 @@ def generate_pdf_from_snapshot(snapshot: dict) -> bytes:
                         sub_paras = val_clean.split("\n") if val_clean else [""]
                         wr_all = []
                         for sp_line in sub_paras:
+                            lead_sp_pdf = len(sp_line) - len(sp_line.lstrip(" "))
                             sp_s = sp_line.strip()
                             if not sp_s:
                                 wr_all.append(([], 0, True))
                             else:
-                                wr_all.extend(_wrap_block(draw, sp_s, r_fnt, max(24, col_ws_px[c_i] - 16), 0))
+                                cell_ind_px = min(max(0, col_ws_px[c_i] // 3), int(lead_sp_pdf * 7)) if lead_sp_pdf >= 2 else 0
+                                wr_all.extend(_wrap_block(draw, sp_s, r_fnt, max(24, col_ws_px[c_i] - 16), cell_ind_px))
                         cell_wraps.append(wr_all)
                         max_lines = max(max_lines, len(wr_all))
                         if is_hdr_r:
@@ -1079,11 +1102,12 @@ def generate_pdf_from_snapshot(snapshot: dict) -> bytes:
                 continue
 
             align = str(style_meta.get("textAlign", "center" if is_heading else "left")).lower()
-            if "nhà xuất bản" in clean_text.lower():
+            if "nhà xuất bản" in clean_text.lower() and len(clean_text.strip()) <= 45 and align != "left":
                 align = "right"
             is_sig_right = is_right_half_signature_block(block, metrics)
             is_bullet = bool(re.match(r"^(?:\*+)?[-–—+*•]", raw_text))
-            is_indented = bool(style_meta.get("isIndented", False)) and not is_bullet and align not in ("center", "right")
+            left_ind_pt_pdf = float(style_meta.get("leftIndentPt") or 0.0) if (not is_bullet and align not in ("center", "right")) else 0.0
+            is_indented = bool(style_meta.get("isIndented", False)) and left_ind_pt_pdf < 10.0 and not is_bullet and align not in ("center", "right")
 
             if is_heading:
                 curr_y += 10
@@ -1104,6 +1128,9 @@ def generate_pdf_from_snapshot(snapshot: dict) -> bytes:
                 curr_y = _draw_wrapped_in_slot(draw, wrapped, fnt, size_px, sig_slot_x0, sig_slot_w, curr_y, "center", is_underline)
                 curr_y += 4
             else:
+                left_ind_px = int(round(min(260.0, left_ind_pt_pdf) * (200.0 / 72.0))) if left_ind_pt_pdf >= 10.0 else 0
+                eff_margin_left = margin_left + left_ind_px
+                eff_content_w = max(240, content_w - left_ind_px)
                 ind_pt_pdf = float(style_meta.get("indentPt") or 28.0) if is_indented else 0.0
                 indent_px = int(round(max(16.0, min(48.0, ind_pt_pdf)) * (200.0 / 72.0))) if is_indented else 0
                 if has_inline_markup:
@@ -1121,7 +1148,7 @@ def generate_pdf_from_snapshot(snapshot: dict) -> bytes:
                         wt_s, wb_s, wi_s, wu_s = sw_item
                         f_w = _get_font(fam_str, wb_s, wi_s, size_px)
                         w_len = int(draw.textlength(wt_s, font=f_w))
-                        max_line_w = content_w - cur_ind_r
+                        max_line_w = eff_content_w - cur_ind_r
                         if cur_line_sw and (cur_w_r + sp_w_px + w_len) > max_line_w:
                             rich_lines.append((cur_line_sw, cur_ind_r, False))
                             cur_line_sw = [sw_item]
@@ -1143,19 +1170,19 @@ def generate_pdf_from_snapshot(snapshot: dict) -> bytes:
                         w_widths = [int(draw.textlength(wt, font=_get_font(fam_str, wb, wi, size_px))) for wt, wb, wi, _ in r_words]
                         n_rw = len(r_words)
                         tot_w_words = sum(w_widths) + sp_w_px * max(0, n_rw - 1)
-                        avail_w = content_w - r_ind
+                        avail_w = eff_content_w - r_ind
                         if align == "center":
-                            rx = margin_left + max(0, (content_w - tot_w_words) // 2)
+                            rx = eff_margin_left + max(0, (eff_content_w - tot_w_words) // 2)
                             gap_px = float(sp_w_px)
                         elif align == "right":
-                            rx = margin_left + max(0, content_w - tot_w_words)
+                            rx = eff_margin_left + max(0, eff_content_w - tot_w_words)
                             gap_px = float(sp_w_px)
                         elif align == "justify" and not r_is_last and n_rw > 1 and tot_w_words < avail_w:
-                            rx = margin_left + r_ind
+                            rx = eff_margin_left + r_ind
                             gap_px = float(sp_w_px) + float(avail_w - tot_w_words) / float(n_rw - 1)
                             gap_px = min(gap_px, float(sp_w_px) * 3.0)
                         else:
-                            rx = margin_left + r_ind
+                            rx = eff_margin_left + r_ind
                             gap_px = float(sp_w_px)
                         cur_x_f = float(rx)
                         for idx_rw, ((wt, wb, wi, wu), wl_px) in enumerate(zip(r_words, w_widths)):
@@ -1170,7 +1197,7 @@ def generate_pdf_from_snapshot(snapshot: dict) -> bytes:
                         curr_y += th_line
                     curr_y += 6
                 else:
-                    wrapped = _wrap_block(draw, clean_text, fnt, content_w, indent_px)
+                    wrapped = _wrap_block(draw, clean_text, fnt, eff_content_w, indent_px)
                     for l_words, l_ind, is_last in wrapped:
                         th_line = int(round(size_px * 1.38))
                         if curr_y + th_line > a4_h - margin_bottom:
@@ -1178,7 +1205,7 @@ def generate_pdf_from_snapshot(snapshot: dict) -> bytes:
                             canvas = Image.new("RGB", (a4_w, a4_h), (255, 255, 255))
                             draw = ImageDraw.Draw(canvas)
                             curr_y = margin_top
-                        _draw_wrapped_in_slot(draw, [(l_words, l_ind, is_last)], fnt, size_px, margin_left, content_w, curr_y, align, is_underline)
+                        _draw_wrapped_in_slot(draw, [(l_words, l_ind, is_last)], fnt, size_px, eff_margin_left, eff_content_w, curr_y, align, is_underline)
                         curr_y += th_line
                     curr_y += 6
 

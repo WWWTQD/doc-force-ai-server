@@ -24,6 +24,10 @@ def test_bullet_hyphen_normalized_only_at_line_start(monkeypatch):
     assert normalize_vietnamese_text("-abc") == "- abc"
     assert normalize_vietnamese_text("-   abc") == "- abc"
     assert normalize_vietnamese_text("-13-08-1945") == "- 13-08-1945"
+    assert normalize_vietnamese_text("–Nội dung en-dash") == "– Nội dung en-dash"
+    assert normalize_vietnamese_text("—Trích dẫn em-dash") == "— Trích dẫn em-dash"
+    assert normalize_vietnamese_text("Giai đoạn 1945–1975") == "Giai đoạn 1945 – 1975"
+    assert normalize_vietnamese_text("--------") == "--------"
 
 
 def test_legacy_domain_rules_gated_at_call_time(monkeypatch):

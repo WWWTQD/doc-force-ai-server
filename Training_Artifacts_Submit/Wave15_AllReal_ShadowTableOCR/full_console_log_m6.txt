@@ -1,0 +1,15 @@
+=== WAVE 15 SHADOW-FIRST CLEANING, MULTI-TABLE & HIGH-ACC OCR | 11 datasets | device=cpu ===
+Model weight C:\Users\imdrx\AppData\Local\Temp\vgg_seq2seq.pth exsits. Ignore download!
+
+=== [Wave15 ShadowTableOCR] Model #6: VietOCR Camera Specialist (22.37M) ===
+  [Model6 QuotesUpperTable] RealOCR(tr/va/te)=147/27/21 + Synth=600/95/95 | ViCorpus=245
+  [Model6 Base] val_CER=4.35% (CharAcc=95.65%) | DER=0.80% | UpperAcc=86.14% | Exact=59.0%
+  [Model6 Ep01] loss=0.2442 | val_CER=3.55% (CharAcc=96.45%) | DER=0.76% | UpperAcc=87.13% | Exact=60.7%
+  [Model6 Ep02] loss=0.2305 | val_CER=3.19% (CharAcc=96.81%) | DER=0.76% | UpperAcc=88.12% | Exact=61.5%
+  [Model6 Ep03] loss=0.2226 | val_CER=3.05% (CharAcc=96.95%) | DER=0.66% | UpperAcc=89.60% | Exact=63.1%
+  [Model6 Ep04] loss=0.2172 | val_CER=2.95% (CharAcc=97.05%) | DER=0.71% | UpperAcc=89.60% | Exact=63.9%
+  [Model6 Ep05] loss=0.2142 | val_CER=2.88% (CharAcc=97.12%) | DER=0.61% | UpperAcc=89.60% | Exact=65.6%
+  [Model6 Ep06] loss=0.2131 | val_CER=2.86% (CharAcc=97.14%) | DER=0.66% | UpperAcc=90.59% | Exact=65.6%
+  [Model6 TEST] test_CER=3.13% (CharAcc=96.87%) | DER=0.80% | UpperAcc=86.40% | Exact=64.7% | improved=True
+
+=== HOAN TAT WAVE 15 SHADOW-TABLE-OCR (42.5 phut) ===

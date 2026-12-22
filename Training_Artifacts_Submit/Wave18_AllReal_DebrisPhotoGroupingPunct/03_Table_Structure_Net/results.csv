@@ -1,0 +1,4 @@
+﻿epoch,train_loss,pixel_f1_pct,grid_exact_pct,dense_tbl_pct,two_tbl_split_pct,fp_pct
+0,,69.92,100.0,100.0,100.0,0.0
+1,0.352,69.06,100.0,100.0,100.0,0.0
+2,0.3248,70.04,100.0,100.0,100.0,0.0

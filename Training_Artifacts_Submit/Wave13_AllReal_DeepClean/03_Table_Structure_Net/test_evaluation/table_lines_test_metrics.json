@@ -1,0 +1,13 @@
+{
+  "pixel_f1": 90.78,
+  "grid_exact_acc": 100.0,
+  "detect_acc": 100.0,
+  "false_positive_rate": 2.94,
+  "pos_exact": 24,
+  "pos_total": 24,
+  "neg_fp": 1,
+  "neg_total": 34,
+  "divider_recall_pct": 91.67,
+  "cell_linebreak_test_acc": 100.0,
+  "real_tsr_pixel_f1": 51.69
+}

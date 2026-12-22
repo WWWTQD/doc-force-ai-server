@@ -23,25 +23,21 @@ venv/
 .idea/
 *.iml
 
-# AI models
+# AI models (chỉ cho phép push 7 trọng số cốt lõi < 100MB + config + README)
 models/*
 *.pth
 *.pt
 *.onnx
 *.safetensors
+!models/document_detector_net.pth
 !models/restoration_best.pth
 !models/unified_visual_asset_net.pth
 !models/unified_table_net.pth
 !models/unified_typography_net.pth
 !models/unified_layout_net.pth
+!models/vietocr_camera_ft.pth
 !models/vietocr_vgg_seq2seq_cfg.yml
-!models/unified_*_log.json
-!models/unet_v6_real1_log.json
-!models/vietocr_v4_real1_log.json
-!models/unified_6models_verification_report.json
 !models/README.md
-!models/training_log.json
-!worker/Model/best.pt
 
 # Datasets raw images (only keep metadata & README)
 datasets/images/
@@ -59,6 +55,16 @@ data/input/
 data/output/
 real/
 real1/
+real2/
+real3/
+real4/
+real5/
+real6/
+real7/
+real8/
+real9/
+real10/
+real11/
 latest_doc/
 
 # Firmware (may contain WiFi credentials/device keys)

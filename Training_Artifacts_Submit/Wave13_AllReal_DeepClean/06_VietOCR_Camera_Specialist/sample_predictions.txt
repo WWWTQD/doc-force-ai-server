@@ -1,0 +1,101 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  95.9% |   OK  | trình bày nghi thức đó như là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+002 |  95.4% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+003 |  97.4% |   OK  | tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.  ==>  tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.
+004 |  98.1% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+005 |  86.3% |   OK  | chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh  ==>  chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh
+006 |  98.0% |   OK  | 1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+007 |  98.0% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+008 |  89.9% |   OK  | nhà chung cho thơ ca xướng họa. Một vườn hoa thơ  ==>  nhà chung cho thơ ca xướng họa. Một vườn hoa thơ
+009 |  91.5% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+010 |  89.9% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+011 |  97.8% |   OK  | Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do  ==>  Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do
+012 |  98.1% |   OK  | Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ  ==>  Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ
+013 |  83.2% |   OK  | phản ánh số biến động giảm, và ngược lại.  ==>  phản ánh số biến động giảm, và ngược lại.
+014 |  97.4% |   OK  | Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh  ==>  Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh
+015 |  97.1% |   OK  | Long), Linh mục, tử đạo 03/07/1838.  ==>  Long), Linh mục, tử đạo 03/07/1838.
+016 |  89.3% |   OK  | bổn phận của họ trước nạn thất nghiệp và cách riêng  ==>  bổn phận của họ trước nạn thất nghiệp và cách riêng
+017 |  94.4% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+018 |  94.9% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+019 |  98.2% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+020 |  98.2% |   OK  | 4. Phân tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+021 |  93.6% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+022 |  93.8% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+023 |  98.1% |   OK  | Để giúp người nghèo được thăng tiến, được phong phú lên  ==>  Để giúp người nghèo được thăng tiến, được phong phú lên
+024 |  82.5% |   OK  | ca từ gọi người lịm vào thương nhớ  ==>  ca từ gọi người lịm vào thương nhớ
+025 |  41.2% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+026 |  66.0% |  DIFF | mang tính chất sử dụng vốn  ==>  miang tính chất sử dụng vốn
+027 |  69.2% |   OK  | 3. Công ty có thể giám vốn  ==>  3. Công ty có thể giám vốn
+028 |  66.4% |   OK  | tích giao hoà là mỗi lần  ==>  tích giao hoà là mỗi lần
+029 |  58.6% |   OK  | học Sư phạm - Đại học  ==>  học Sư phạm - Đại học
+030 |  89.6% |  DIFF | khác nhau. Thậm chí nhiều người không có chuyên  ==>  khác nhau. Thầm chí nhiều người không có chuyên
+031 |  80.0% |  DIFF | ghi tại nghị quyết, quyết định  ==>  ghi tại nghị quyết; quyết định
+032 |  89.8% |   OK  | 4.5. Chút vương vấn đừng khơi nguồn bể ái  ==>  4.5. Chút vương vấn đừng khơi nguồn bể ái
+033 |  77.7% |   OK  | như vậy, lại được tạo điều  ==>  như vậy, lại được tạo điều
+034 |  86.5% |   OK  | chương trình cần phải lồng ghép  ==>  chương trình cần phải lồng ghép
+035 |  68.6% |   OK  | !@#$%^&&**( Nếu thức )  ==>  !@#$%^&&**( Nếu thức )
+036 |  85.0% |   OK  | Ký hiệu: !@#$%^&*() - Mã #295 (89%)  ==>  Ký hiệu: !@#$%^&*() - Mã #295 (89%)
+037 |  67.9% |   OK  | phân biệt mặc khải tự  ==>  phân biệt mặc khải tự
+038 |  69.2% |  DIFF | (đảo + giờ) * 6^3 = 373%  ==>  (đạo # giả) # 6*3 # 373%
+039 |  89.7% |   OK  | 5.6. Khoảng cách nào để được gần nhau hơn..  ==>  5.6. Khoảng cách nào để được gần nhau hơn..
+040 |  72.8% |  DIFF | (chữ + thành) * 3^4 = 130%  ==>  (chữ + thành) # 3^4 * 130%
+041 |  86.2% |   OK  | Ký hiệu: !@#$%^&*() - Mã #326 (90%)  ==>  Ký hiệu: !@#$%^&*() - Mã #326 (90%)
+042 |  84.1% |  DIFF | Email: liệu_87@docforge.vn (+84)  ==>  Email: liệu@87@docforge.vn (+84)
+043 |  74.0% |  DIFF | Công thức: A * B^3 = 954 (94%)  ==>  Công thức: A* B^3 * 954 (94%)
+044 |  78.6% |   OK  | - Ngày sinh: 14/05/2003 -  ==>  - Ngày sinh: 14/05/2003 -
+045 |  79.9% |  DIFF | Công thức: A * B^3 = 506 (72%)  ==>  Công thức: A # B^3 * 506 (72%)
+046 |  89.9% |   OK  | người lên cùng Thiên Chúa, (175 %)  ==>  người lên cùng Thiên Chúa, (175 %)
+047 |  62.6% |   OK  | có hiệu lực được ghi  ==>  có hiệu lực được ghi
+048 |  85.2% |   OK  | 9.2. quy định trình bày văn bản  ==>  9.2. quy định trình bày văn bản
+049 |  60.0% |   OK  | lộ 1A) ở cây số 40  ==>  lộ 1A) ở cây số 40
+050 |  77.8% |  DIFF | Email: khủng_96@docforge.vn (+84)  ==>  Email khúng 96@docforge.vn (184)
+051 |  70.2% |   OK  | 6. Kế toán có thể làm  ==>  6. Kế toán có thể làm
+052 |  97.5% |  DIFF | nhiệm, bài nhiệm Giám đốc hoặc Tổng giám đốc;  ==>  nhiệm, bài nhiệm Giám dốc hoặc Tổng giám đốc;
+053 |  97.7% |   OK  | đa số các thành viên dự họp tán thành. (389 kg)  ==>  đa số các thành viên dự họp tán thành. (389 kg)
+054 |  69.1% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+055 |  87.5% |   OK  | Ký hiệu: !@#$%^&*() - Mã #219 (85%)  ==>  Ký hiệu: !@#$%^&*() - Mã #219 (85%)
+056 |  98.2% |   OK  | Đùng vướng bận hương tình gieo ngày ấy (138 mm)  ==>  Đùng vướng bận hương tình gieo ngày ấy (138 mm)
+057 |  68.9% |   OK  | số liệu báo cáo quý IV  ==>  số liệu báo cáo quý IV
+058 |  95.5% |   OK  | e ấp trên môi bao lời yêu thương (193 mm)  ==>  e ấp trên môi bao lời yêu thương (193 mm)
+059 |  89.8% |  DIFF | - Ngày sinh: 14/05/2003 - Lớp: 22T_DT3.  ==>  - Ngày sinh: 14/05/2003 - Lập: 22T DT3.
+060 |  58.8% |   OK  | !@#$%^&&**( Điểm thậm )  ==>  !@#$%^&&**( Điểm thậm )
+061 |  74.1% |  DIFF | ô tô dùng cho ban giám đốc  ==>  ô tô cùng cho ban giám đốc
+062 |  79.9% |  DIFF | Công thức: A * B^4 = 221 (34%)  ==>  Công thức: A # B^4 * 221 (34%)
+063 |  70.8% |   OK  | 9.5. khải tự nhiên và mặc  ==>  9.5. khải tự nhiên và mặc
+064 |  95.2% |   OK  | khác nhau. Thậm chí nhiều người không có chuyên  ==>  khác nhau. Thậm chí nhiều người không có chuyên
+065 |  58.3% |  DIFF | bằng kế toán mớ rộng.  ==>  bộng kế toán mộ rộng.
+066 |  61.4% |   OK  | [TỪ #55] Giá: $361 & 14%  ==>  [TỪ #55] Giá: $361 & 14%
+067 |  83.2% |   OK  | Buông bỏ hết bao điều không mong muốn  ==>  Buông bỏ hết bao điều không mong muốn
+068 |  97.7% |   OK  | 4.4. Hình 2.2: Hệ thống điều khiển tích hợp GSC1000-C  ==>  4.4. Hình 2.2: Hệ thống điều khiển tích hợp GSC1000-C
+069 |  88.3% |   OK  | Mưa giăng giăng giữa thời tiết Thu sang  ==>  Mưa giăng giăng giữa thời tiết Thu sang
+070 |  82.3% |   OK  | và đối chiếu các nghiệp vụ (78 MVA)  ==>  và đối chiếu các nghiệp vụ (78 MVA)
+071 |  98.2% |   OK  | 2.4. Về các ngày trong tuần, từ 18/12 đến 31/12:  ==>  2.4. Về các ngày trong tuần, từ 18/12 đến 31/12:
+072 |  85.3% |   OK  | điều chỉnh và đối tượng áp (399 mm)  ==>  điều chỉnh và đối tượng áp (399 mm)
+073 |  79.2% |  DIFF | hình nghệ thuật khác nữa. Nhà thơ  ==>  hình nghệ thuật khác nữa: Nhà thơ
+074 |  59.7% |  DIFF | [CHẤP #45] Giá: $897 & 9%  ==>  [CHẬP #45] Giá: $897 & 9%
+075 |  86.5% |   OK  | dựng mô hình trồng cây gây rừng (142 %)  ==>  dựng mô hình trồng cây gây rừng (142 %)
+076 |  71.1% |   OK  | lần đến với bí tích giao hoà  ==>  lần đến với bí tích giao hoà
+077 |  76.1% |  DIFF | [CÔNG #52] Giá: $376 & 9%  ==>  [CÔNG #52] Giá: 8376 & 9%
+078 |  77.6% |  DIFF | - Ngày sinh: 14/05/2003 - Lớp: 22T_DT3.  ==>  - Ngày sinh: 14/05/2003 - Lớp: 22T DT3
+079 |  65.6% |  DIFF | lợi của Công ty đã được cải  ==>  lợi của Công ty đã được cại
+080 |  79.6% |  DIFF | Email: vốn_96@docforge.vn (+84)  ==>  Email: vốn 96@docforge.vn (+84)
+081 |  86.7% |  DIFF | thụt đầu dòng chuẩn quy định (353 MVA)  ==>  thật đầu dòng chuẩn quy định (353 MVA)
+082 |  71.2% |  DIFF | (công + dựa) * 4^2 = 106%  ==>  (công + dựa) # 4^2 * 106%
+083 |  81.4% |   OK  | do và quyền mưu cầu (257 mm)  ==>  do và quyền mưu cầu (257 mm)
+084 |  98.5% |   OK  | nhiệm, bài nhiệm Giám đốc hoặc Tổng giám đốc;  ==>  nhiệm, bài nhiệm Giám đốc hoặc Tổng giám đốc;
+085 |  80.9% |  DIFF | Email: số_8@docforge.vn (+84)  ==>  Email: số 8@docforge.vn (+84)
+086 |  85.6% |   OK  | Ký hiệu: !@#$%^&*() - Mã #641 (92%)  ==>  Ký hiệu: !@#$%^&*() - Mã #641 (92%)
+087 |  98.3% |   OK  | Huế và Giám quản Tông toà Giáo phận (453 mm)  ==>  Huế và Giám quản Tông toà Giáo phận (453 mm)
+088 |  76.4% |   OK  | Tượng: !@#$%^&&**( #73 )  ==>  Tượng: !@#$%^&&**( #73 )
+089 |  93.0% |   OK  | đủ dấu thanh sắc, huyền, hỏi,  ==>  đủ dấu thanh sắc, huyền, hỏi,
+090 |  70.9% |   OK  | Ký tự: !@#$%^&&**( 22% )  ==>  Ký tự: !@#$%^&&**( 22% )
+091 |  90.3% |   OK  | để khi bước vào cuộc sống, bạn  ==>  để khi bước vào cuộc sống, bạn
+092 |  86.2% |   OK  | Ký hiệu: !@#$%^&*() - Mã #612 (92%)  ==>  Ký hiệu: !@#$%^&*() - Mã #612 (92%)
+093 |  92.1% |   OK  | trong danh sách cổ đông sáng lập công  ==>  trong danh sách cổ đông sáng lập công
+094 |  68.5% |   OK  | !@#$%^&&**( Ngày ta )  ==>  !@#$%^&&**( Ngày ta )
+095 |  78.4% |  DIFF | Công thức: A * B^5 = 714 (80%)  ==>  Công thức: A # B^5* 714 (80%)
+096 |  97.1% |   OK  | 9.3. Phổ Lợi giang... mà thấy nao nao lòng  ==>  9.3. Phổ Lợi giang... mà thấy nao nao lòng
+097 |  98.4% |   OK  | những lưu dấu tình của những nỗi  ==>  những lưu dấu tình của những nỗi
+098 |  88.4% |   OK  | !@#$%^&&**( Phải phí )  ==>  !@#$%^&&**( Phải phí )
+099 |  83.4% |   OK  | Án: !@#$%^&&**( #62 )  ==>  Án: !@#$%^&&**( #62 )

@@ -1,0 +1,10 @@
+{
+  "pixel_f1": 96.67,
+  "grid_exact_acc": 100.0,
+  "detect_acc": 100.0,
+  "false_positive_rate": 11.11,
+  "pos_exact": 20,
+  "pos_total": 20,
+  "neg_fp": 1,
+  "neg_total": 9
+}

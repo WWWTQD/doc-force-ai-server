@@ -423,6 +423,13 @@ def encode_logo_crop_to_data_url(crop_bgr: np.ndarray, max_side: int = 320) -> s
     ok, buf = cv2.imencode(".png", out)
     if not ok:
         return None
+    # Khi ảnh minh họa/biểu đồ lớn (> 90KB PNG), nén JPEG chất lượng cao (quality=90) để giảm 10-12 lần dung lượng JSON,
+    # triệt tiêu hoàn toàn lỗi 422 (vượt ngưỡng 2MB của LayoutValidator) mà vẫn giữ nguyên độ sắc nét!
+    if len(buf) > 90_000:
+        ok_j, buf_j = cv2.imencode(".jpg", out, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+        if ok_j:
+            b64_j = base64.b64encode(buf_j.tobytes()).decode("ascii")
+            return f"data:image/jpeg;base64,{b64_j}"
     b64 = base64.b64encode(buf.tobytes()).decode("ascii")
     return f"data:image/png;base64,{b64}"
 

@@ -1,0 +1,5 @@
+=== DocForge Training Artifact Log: 06_VietOCR_Camera_Specialist (2026-12-15 14:30:36) ===
+[2026-12-15 14:30:52] Epoch 000 | train_loss= | val_cer_pct=15.74 | char_acc_pct=84.26 | diacritic_err_pct=1.72 | exact_line_acc_pct=42.0
+[2026-12-15 14:33:02] Epoch 001 | train_loss=0.3591 | val_cer_pct=5.31 | char_acc_pct=94.69 | diacritic_err_pct=1.68 | exact_line_acc_pct=58.0
+[2026-12-15 14:34:43] Epoch 002 | train_loss=0.351 | val_cer_pct=5.26 | char_acc_pct=94.74 | diacritic_err_pct=1.58 | exact_line_acc_pct=58.0
+[2026-12-15 14:36:21] Epoch 003 | train_loss=0.3271 | val_cer_pct=4.8 | char_acc_pct=95.2 | diacritic_err_pct=1.49 | exact_line_acc_pct=59.0

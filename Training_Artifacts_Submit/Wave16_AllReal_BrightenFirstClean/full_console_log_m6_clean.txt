@@ -1,0 +1,15 @@
+=== WAVE 16 BRIGHTEN-FIRST CLEAN, FIGURE-TITLE, DENSE TABLE & CLEAN OCR | 11 datasets | device=cpu ===
+Model weight C:\Users\imdrx\AppData\Local\Temp\vgg_seq2seq.pth exsits. Ignore download!
+
+=== [Wave16 BrightenFirstClean] Model #6: VietOCR Camera Specialist (22.37M) ===
+  [Model6 CleanShadowCell] RealOCR(tr/va/te)=170/28/23 + Synth=620/100/100 | ViCorpus=281
+  [Model6 Base] val_CER=2.52% (CharAcc=97.48%) | DER=0.82% | UpperAcc=87.76% | SymHalluc=0.00% | Exact=62.5%
+  [Model6 Ep01] loss=0.1972 | val_CER=2.54% (CharAcc=97.46%) | DER=0.85% | UpperAcc=86.73% | SymHalluc=0.00% | Exact=62.5%
+  [Model6 Ep02] loss=0.1905 | val_CER=2.69% (CharAcc=97.31%) | DER=0.85% | UpperAcc=87.24% | SymHalluc=0.00% | Exact=60.9%
+  [Model6 Ep03] loss=0.1842 | val_CER=2.67% (CharAcc=97.33%) | DER=0.85% | UpperAcc=86.22% | SymHalluc=0.00% | Exact=62.5%
+  [Model6 Ep04] loss=0.1795 | val_CER=2.71% (CharAcc=97.29%) | DER=0.82% | UpperAcc=86.22% | SymHalluc=0.00% | Exact=62.5%
+  [Model6 Ep05] loss=0.1794 | val_CER=2.67% (CharAcc=97.33%) | DER=0.85% | UpperAcc=87.24% | SymHalluc=0.00% | Exact=60.9%
+  [Model6 Ep06] loss=0.1764 | val_CER=2.69% (CharAcc=97.31%) | DER=0.90% | UpperAcc=86.22% | SymHalluc=0.00% | Exact=62.5%
+  [Model6 TEST] test_CER=3.00% (CharAcc=97.00%) | DER=0.62% | UpperAcc=91.76% | SymHalluc=0.00% | Exact=66.7% | improved=False
+
+=== HOAN TAT WAVE 16 BRIGHTEN-FIRST CLEAN (43.1 phut) ===

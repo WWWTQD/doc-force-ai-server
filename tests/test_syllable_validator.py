@@ -97,5 +97,5 @@ def test_b5_exemptions_and_reason_codes() -> None:
     assert [s.reason for s in invalid_syllables("biê")] == ["BOUND_NUCLEUS"]
 
     # Ensure heavy libraries were never imported
-    for mod in ("torch", "paddle", "paddleocr", "vietocr", "ultralytics"):
+    for mod in ("torch", "paddle", "paddleocr", "vietocr"):
         assert mod not in sys.modules

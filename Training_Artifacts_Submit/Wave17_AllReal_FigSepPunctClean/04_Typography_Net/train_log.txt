@@ -1,0 +1,7 @@
+=== DocForge Training Artifact Log: 04_Typography_Net (2026-12-21 16:22:40) ===
+[2026-12-21 16:22:47] Epoch 000 | train_loss= | bold_acc_pct=98.82 | italic_acc_pct=98.53 | underline_acc_pct=99.41 | serif_acc_pct=98.97 | size_mae_pt=1.58
+[2026-12-21 16:24:33] Epoch 001 | train_loss=0.3495 | bold_acc_pct=97.5 | italic_acc_pct=97.94 | underline_acc_pct=99.12 | serif_acc_pct=98.82 | size_mae_pt=1.61
+[2026-12-21 16:26:18] Epoch 002 | train_loss=0.3076 | bold_acc_pct=98.53 | italic_acc_pct=98.09 | underline_acc_pct=98.97 | serif_acc_pct=98.82 | size_mae_pt=1.59
+[2026-12-21 16:28:04] Epoch 003 | train_loss=0.2831 | bold_acc_pct=98.09 | italic_acc_pct=98.68 | underline_acc_pct=98.68 | serif_acc_pct=98.82 | size_mae_pt=1.62
+[2026-12-21 16:29:49] Epoch 004 | train_loss=0.2464 | bold_acc_pct=98.09 | italic_acc_pct=98.53 | underline_acc_pct=98.97 | serif_acc_pct=98.82 | size_mae_pt=1.63
+[2026-12-21 16:31:34] Epoch 005 | train_loss=0.2294 | bold_acc_pct=97.94 | italic_acc_pct=98.38 | underline_acc_pct=98.97 | serif_acc_pct=99.12 | size_mae_pt=1.61

@@ -1,0 +1,10 @@
+=== DocForge Training Artifact Log: 03_Table_Structure_Net (2026-12-17 17:20:38) ===
+[2026-12-17 17:21:05] Epoch 000 | train_loss= | pixel_f1_pct=91.97 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=83.33
+[2026-12-17 17:23:05] Epoch 001 | train_loss=0.7039 | pixel_f1_pct=91.36 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=83.33
+[2026-12-17 17:25:01] Epoch 002 | train_loss=0.678 | pixel_f1_pct=91.69 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=91.67
+[2026-12-17 17:26:57] Epoch 003 | train_loss=0.6394 | pixel_f1_pct=91.22 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=91.67
+[2026-12-17 17:28:51] Epoch 004 | train_loss=0.599 | pixel_f1_pct=91.1 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=91.67
+[2026-12-17 17:30:47] Epoch 005 | train_loss=0.5865 | pixel_f1_pct=91.62 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=91.67
+[2026-12-17 17:32:40] Epoch 006 | train_loss=0.5691 | pixel_f1_pct=88.21 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=100.0
+[2026-12-17 17:34:34] Epoch 007 | train_loss=0.5484 | pixel_f1_pct=92.26 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=83.33
+[2026-12-17 17:36:33] Epoch 008 | train_loss=0.6195 | pixel_f1_pct=90.53 | grid_exact_pct=100.0 | fp_pct=0.0 | divider_recall_pct=91.67

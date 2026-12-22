@@ -1,0 +1,115 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  92.8% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+002 |  92.2% |   OK  | bổn phận của họ trước nạn thất nghiệp và cách riêng  ==>  bổn phận của họ trước nạn thất nghiệp và cách riêng
+003 |  98.4% |   OK  | 1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+004 |  98.2% |   OK  | Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do  ==>  Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do
+005 |  98.5% |   OK  | 4. Phân tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+006 |  98.1% |   OK  | tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.  ==>  tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.
+007 |  97.4% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+008 |  89.8% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+009 |  96.8% |   OK  | Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh  ==>  Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh
+010 |  92.3% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+011 |  93.1% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+012 |  98.3% |   OK  | trình bày nghi thức đó như là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+013 |  90.2% |   OK  | nhà chung cho thơ ca xướng họa. Một vườn hoa thơ  ==>  nhà chung cho thơ ca xướng họa. Một vườn hoa thơ
+014 |  91.3% |   OK  | chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh  ==>  chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh
+015 |  98.5% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+016 |  97.5% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+017 |  98.5% |   OK  | Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ  ==>  Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ
+018 |  97.3% |   OK  | Long), Linh mục, tử đạo 03/07/1838.  ==>  Long), Linh mục, tử đạo 03/07/1838.
+019 |  92.8% |  DIFF | thù và những hiệu năng của ngôn ngữ biểu tượng, (tt)  ==>  thù và những hiệu năng của ngôn ngữ biểu tượng. (tt)
+020 |  94.8% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+021 |  91.1% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+022 |  98.5% |   OK  | Để giúp người nghèo được thăng tiến, được phong phú lên  ==>  Để giúp người nghèo được thăng tiến, được phong phú lên
+023 |  91.7% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+024 |  40.1% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+025 |  59.3% |   OK  | THU BÀN GIAO THIẾT BỊ QUÉT  ==>  THU BÀN GIAO THIẾT BỊ QUÉT
+026 |  94.1% |  DIFF | KẾ HOẠCH TRIỂN KHAI CHIẾN DỊCH MÙA HÈ XANH  ==>  KẾ HOẠCH TRIỂN KHAI CHIẾN DỊCH MÙA HỀ XANH
+027 |  56.4% |  DIFF | BIẾT: !@#$%^&&**( #10 )  ==>  BIẾT !@#$%^&&**( #10 )
+028 |  62.1% |   OK  | ảnh chụp trực tiếp từ  ==>  ảnh chụp trực tiếp từ
+029 |  79.9% |   OK  | 2.6. nội dung thực hiện và  ==>  2.6. nội dung thực hiện và
+030 |  67.1% |   OK  | MỤC THIẾT BỊ LÀ 125.500.000  ==>  MỤC THIẾT BỊ LÀ 125.500.000
+031 |  80.3% |   OK  | Ký hiệu: !@#$%^&*() - MÃ #224 (90%)  ==>  Ký hiệu: !@#$%^&*() - MÃ #224 (90%)
+032 |  76.4% |   OK  | thứ tự, yêu cầu, nội dung thực  ==>  thứ tự, yêu cầu, nội dung thực
+033 |  83.3% |  DIFF | GIAI ĐOẠN 1: KHAI MẠC CHIẾN DỊCH S16X2: BẢN NĂNG THÉP  ==>  GIAI ĐOINN:: KHAI MỘC CHIẾN DỆCH S16X2: BẢN NĂNG THEP
+034 |  63.4% |   OK  | như vậy, lại được tạo  ==>  như vậy, lại được tạo
+035 |  65.1% |   OK  | Ký tự: !@#$%^&&**( 95% )  ==>  Ký tự: !@#$%^&&**( 95% )
+036 |  94.0% |  DIFF | Đề tài: XÂY DỰNG HỆ THỐNG SỐ HÓA TÀI LIỆU THÔNG MINH  ==>  Đề tài XÂY DỰNG HỆ THỐNG SỐ HÓA TÀI LIỆU THÔNG MINH
+037 |  85.5% |   OK  | HỌC ĐƯỢC TRONG QUÁ TRINH KIẾN  ==>  HỌC ĐƯỢC TRONG QUÁ TRINH KIẾN
+038 |  65.9% |  DIFF | Hồng GAI SẦU lặng góc sân nhà  ==>  Hồng GAI SẢU lặng góc sân nhà
+039 |  68.0% |   OK  | phối 22/0.4 kV đạt 560  ==>  phối 22/0.4 kV đạt 560
+040 |  93.7% |   OK  | Đừng buông lơi, chấp nhặt chuyện đời thường  ==>  Đừng buông lơi, chấp nhặt chuyện đời thường
+041 |  70.0% |   OK  | Ký tự: !@#$%^&&**( 59% )  ==>  Ký tự: !@#$%^&&**( 59% )
+042 |  57.8% |   OK  | là Cha ở một vài  ==>  là Cha ở một vài
+043 |  83.6% |   OK  | 4.4. rộng và kiểu giày gót vuông to.  ==>  4.4. rộng và kiểu giày gót vuông to.
+044 |  86.1% |   OK  | Phổ Lợi giang... mà thấy nao nao lòng  ==>  Phổ Lợi giang... mà thấy nao nao lòng
+045 |  98.3% |   OK  | để chúng không ngừng phát triển và (400 %)  ==>  để chúng không ngừng phát triển và (400 %)
+046 |  64.5% |   OK  | !@#$%^&&**( THUỘC nghị )  ==>  !@#$%^&&**( THUỘC nghị )
+047 |  42.8% |   OK  | YÊU EM  ==>  YÊU EM
+048 |  48.5% |   OK  | NHIỆM VỤ  ==>  NHIỆM VỤ
+049 |  70.3% |  DIFF | (quét + nợ) * 2^4 = 116%  ==>  (quét + nợ) # 2^4 * 116%
+050 |  89.7% |   OK  | 9.3. Dưng là chữ tình không thể  ==>  9.3. Dưng là chữ tình không thể
+051 |  72.5% |   OK  | PHÊ DUYỆT KẾ hoạch triển  ==>  PHÊ DUYỆT KẾ hoạch triển
+052 |  69.1% |   OK  | PHÊ DUYỆT KẾ  ==>  PHÊ DUYỆT KẾ
+053 |  94.9% |   OK  | BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN  ==>  BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN
+054 |  97.8% |   OK  | tung. Trục được nó ra không phải là dễ.  ==>  tung. Trục được nó ra không phải là dễ.
+055 |  98.5% |   OK  | Bên người chăn gối được phần thanh cao  ==>  Bên người chăn gối được phần thanh cao
+056 |  81.4% |   OK  | ĐỘC LẬP - TỰ DO - HẠNH PHÚC  ==>  ĐỘC LẬP - TỰ DO - HẠNH PHÚC
+057 |  86.2% |   OK  | Hằng ngày nên dành ít phút để đọc  ==>  Hằng ngày nên dành ít phút để đọc
+058 |  60.0% |  DIFF | HỒN YÊU ĐỜI,  ==>  HÒN YÊU ĐỜI,
+059 |  49.3% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+060 |  88.3% |   OK  | Bài thơ đăng trên Tạp chí ÁNH SÁNG  ==>  Bài thơ đăng trên Tạp chí ÁNH SÁNG
+061 |  93.5% |  DIFF | HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015  ==>  HẠ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015
+062 |  66.5% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+063 |  75.0% |   OK  | !@#$%^&&**( TÔNG hay )  ==>  !@#$%^&&**( TÔNG hay )
+064 |  72.1% |   OK  | HAI: !@#$%^&&**( #68 )  ==>  HAI: !@#$%^&&**( #68 )
+065 |  68.0% |   OK  | [VÀO #52] Giá: $850 & 5%  ==>  [VÀO #52] Giá: $850 & 5%
+066 |  45.9% |  DIFF | TRONG PHỤ LỤC  ==>  TRONG PHỐ LẠC
+067 |  88.8% |  DIFF | BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN  ==>  BÁO CÁO TÔNG KÉT ĐÔ ÁN CÔNG NGHỆ THÔNG TIN
+068 |  92.8% |  DIFF | STT | YÊU CẦU | NỘI DUNG | DEADLINE  ==>  STT [ YÊU CẦU [ NỘI DUNG [ DEADLINE
+069 |  65.0% |  DIFF | (là + cùng) * 2^2 = 420%  ==>  (là + cùng) * 2*2 - 420%
+070 |  68.3% |   OK  | - TỰ DO - HẠNH  ==>  - TỰ DO - HẠNH
+071 |  76.6% |   OK  | 9.5. NGUYỄN VĂN AN - MÃ SV:  ==>  9.5. NGUYỄN VĂN AN - MÃ SV:
+072 |  80.4% |  DIFF | ban Đấng Cứu Thế đã được nêu lên  ==>  ban Đâng Cứu Thế đã được nêu lên
+073 |  94.7% |  DIFF | * BÀI THƠ ĐĂNG TRÊN TẠP CHÍ ÁNH SÁNG NGHỆ THUẬT  ==>  ! BÀI THƠ ĐĂNG TRÊN TẠP CHÍ ÁNH SÁNG NGHỆ THUẬT
+074 |  82.3% |   OK  | THÔNG BÁO KẾT QUẢ ĐÁNH GIÁ CHẤT  ==>  THÔNG BÁO KẾT QUẢ ĐÁNH GIÁ CHẤT
+075 |  91.1% |   OK  | cho người, cho đời một tiếng (67 mm)  ==>  cho người, cho đời một tiếng (67 mm)
+076 |  54.0% |  DIFF | SƯ PHẠM - ĐẠI HỌC ĐÀ  ==>  SỐ PHẠM - ĐẠI HỌC ĐÀ
+077 |  65.0% |   OK  | [HẾT #98] Giá: $184 & 15%  ==>  [HẾT #98] Giá: $184 & 15%
+078 |  93.1% |  DIFF | HIỆU và KHOA CÔNG NGHỆ THÔNG (236 MVA)  ==>  HIỂU và KHOA CÔNG NGHẠ THÔNG (236 MVA)
+079 |  93.2% |   OK  | HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015  ==>  HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015
+080 |  95.5% |   OK  | ĐIỀU 1. PHẠM VI ĐIỀU CHỈNH VÀ ĐỐI TƯỢNG ÁP DỤNG  ==>  ĐIỀU 1. PHẠM VI ĐIỀU CHỈNH VÀ ĐỐI TƯỢNG ÁP DỤNG
+081 |  67.3% |  DIFF | xem hành ĐỘNG CỦA MÌNH là  ==>  xem hành Đông Của Minh là
+082 |  87.0% |  DIFF | thủ nguyên tắc ghi nhận doanh thu và  ==>  thể nguyên tực ghi nhần doanh thu và
+083 |  60.1% |   OK  | CHỈ SỐ ĐỘ CHÍNH  ==>  CHỈ SỐ ĐỘ CHÍNH
+084 |  70.9% |  DIFF | (ngày + lợi) * 8^3 = 305%  ==>  (ngày + lợi) # 8^3 * 305%
+085 |  94.5% |  DIFF | KẾ HOẠCH TRIỂN KHAI CHIẾN DỊCH MÙA HÈ XANH  ==>  KẾ HOẠCH TRIỂN KHAI CHIẾN DỊCH MÙA HÊ XANH
+086 |  96.3% |   OK  | HỆ THỐNG DOCFORGE XỬ LÝ VĂN BẢN TIẾNG VIỆT  ==>  HỆ THỐNG DOCFORGE XỬ LÝ VĂN BẢN TIẾNG VIỆT
+087 |  76.7% |   OK  | BÀI THƠ NHỚ CỦA NGUYỄN  ==>  BÀI THƠ NHỚ CỦA NGUYỄN
+088 |  72.9% |   OK  | tạo Phụng vụ cách nghiêm  ==>  tạo Phụng vụ cách nghiêm
+089 |  65.0% |   OK  | SỐ: !@#$%^&&**( #59 )  ==>  SỐ: !@#$%^&&**( #59 )
+090 |  98.6% |   OK  | 7.6. và mỗi ngày trong đời, tôi đều thuộc  ==>  7.6. và mỗi ngày trong đời, tôi đều thuộc
+091 |  96.9% |   OK  | sách cổ đông sáng lập công (409 %)  ==>  sách cổ đông sáng lập công (409 %)
+092 |  96.9% |   OK  | HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015  ==>  HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015
+093 |  88.3% |  DIFF | KẾ HOẠCH TRIỂN KHAI CHIẾN DỊCH MÙA HÈ XANH  ==>  KẾ HOACH TRIỂN KHAI CHIẾN DỊCH MUA HẾ XẠNH
+094 |  76.1% |  DIFF | LỆ TRONG TRƯỜNG HỢP SAU ĐÂY:  ==>  LÊ TRONG TRƯỜNG HỢP SAU ĐÂY:
+095 |  86.8% |   OK  | rà soát số liệu báo cáo quý IV  ==>  rà soát số liệu báo cáo quý IV
+096 |  57.2% |  DIFF | BA: !@#$%^&&**( #4 )  ==>  BA: !@#$%^&&**( #4)
+097 |  94.6% |  DIFF | Kính gửi BAN GIÁM HIỆU và KHOA CÔNG NGHỆ THÔNG TIN  ==>  Kính gửi BAN GIÁM HIỆU và KHOA CỒNG NGHỆ THÔNG TIN
+098 |  80.4% |   OK  | và Giám quản Tông toà Giáo phận  ==>  và Giám quản Tông toà Giáo phận
+099 |  74.4% |   OK  | giúp báo cáo tài chính minh  ==>  giúp báo cáo tài chính minh
+100 |  77.3% |   OK  | 2. Để xét xem hành động của mình  ==>  2. Để xét xem hành động của mình
+101 |  81.0% |  DIFF | mến Thiên Chúa và yêu thương anh  ==>  mạn Thiên Chúa và yêu thương anh
+102 |  71.0% |  DIFF | mình, từ chính mỗi NGƯỜI chúng  ==>  mình, tự chính mội NGười chúng
+103 |  72.1% |   OK  | Mua một xe ô tô dùng cho  ==>  Mua một xe ô tô dùng cho
+104 |  63.0% |  DIFF | và được giải THÍCH Ở BẢNG  ==>  và được giải THÍCH M BẠNG
+105 |  87.2% |   OK  | BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN  ==>  BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN
+106 |  41.4% |   OK  | YÊU EM  ==>  YÊU EM
+107 |  39.9% |   OK  | YÊU EM  ==>  YÊU EM
+108 |  66.7% |   OK  | cuối cùng trước khi chấm  ==>  cuối cùng trước khi chấm
+109 |  34.9% |  DIFF | YÊU EM  ==>  YỆU EM
+110 |  73.9% |  DIFF | BÁO KẾT QUẢ ĐÁNH GIÁ CHẤT LƯỢNG  ==>  BÁO KỘT QUẾ ĐÁNH GIÁ CHẤT LƯỢNG
+111 |  69.4% |  DIFF | THƠ NHỚ CỦA NGUYỄN THANH  ==>  THƠ NHỜ CỦA NGUYỄN THANH
+112 |  65.8% |   OK  | 1.3. xét xem hành động của  ==>  1.3. xét xem hành động của
+113 |  93.3% |   OK  | Chúa và yêu thương anh EM MỘT  ==>  Chúa và yêu thương anh EM MỘT

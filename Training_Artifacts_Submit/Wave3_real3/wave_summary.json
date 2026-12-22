@@ -1,0 +1,55 @@
+{
+  "wave": "Wave3_real3",
+  "dataset": "real3",
+  "elapsed_sec": 3504.7,
+  "results": [
+    {
+      "model": "1_DocumentRestorationUNet",
+      "params_m": 18.22,
+      "improved": true,
+      "val_before": "PSNR=24.11dB, SSIM=89.34%",
+      "val_after": "PSNR=25.24dB, SSIM=90.37%",
+      "test": "PSNR=25.77dB, SSIM=91.46%"
+    },
+    {
+      "model": "2_UnifiedVisualAssetNet",
+      "params_m": 11.79,
+      "improved": false,
+      "val_before": "100.00%",
+      "val_after": "100.00%",
+      "test": "100.00%"
+    },
+    {
+      "model": "3_UnifiedTableStructureNet",
+      "params_m": 5.04,
+      "improved": false,
+      "val_before": "F1=97.8%, Grid=100.0%, FP=0.0%",
+      "val_after": "F1=97.8%, Grid=100.0%, FP=0.0%",
+      "test": "F1=97.29%, Grid=100.0%, FP=0.0%"
+    },
+    {
+      "model": "4_UnifiedTypographyNet",
+      "params_m": 12.51,
+      "improved": false,
+      "val_before": "B=97.5%, I=99.7%, U=100.0%",
+      "val_after": "B=97.5%, I=99.7%, U=100.0%",
+      "test": "B=98.9%, I=99.7%, U=98.9%"
+    },
+    {
+      "model": "5_UnifiedDocumentLayoutNet",
+      "params_m": 9.44,
+      "improved": true,
+      "val_before": "OrientPage=12.5%",
+      "val_after": "OrientPage=91.7%, Grp=100.0%, Ind=100.0% (0.49pt)",
+      "test": "OrientPage=95.0%, Grp=100.0%, Ind=100.0% (0.50pt)"
+    },
+    {
+      "model": "6_VietOCR_CameraSpecialist",
+      "params_m": 22.37,
+      "improved": false,
+      "val_before": "CharAcc=94.97% (CER=5.03%)",
+      "val_after": "CharAcc=94.97% (CER=5.03%)",
+      "test": "CharAcc=94.54% (CER=5.46%)"
+    }
+  ]
+}

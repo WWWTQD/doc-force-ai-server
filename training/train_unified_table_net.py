@@ -41,6 +41,7 @@ for p in (PROJECT_ROOT, WORKER_DIR):
 
 from worker.table_structure import NET_H, NET_W, extract_tables
 from worker.unified_models import UnifiedTableStructureNet, count_parameters
+from training.epoch_logger import TrainingArtifactExporter
 from training.train_table_ai import render_sample
 from training.train_table_cell_linebreak_ai import _synth_pair as synth_cell_lb_pair
 
@@ -172,6 +173,7 @@ def train_branch_table_lines(
     batch_size: int,
     device: torch.device,
     lr: float = 2e-3,
+    exporter: TrainingArtifactExporter | None = None,
 ) -> dict:
     X_tr = torch.from_numpy(np.stack([it[0] for it in tr_items], axis=0)).unsqueeze(1)
     Y_tr = torch.from_numpy(np.stack([it[1] for it in tr_items], axis=0))
@@ -222,12 +224,19 @@ def train_branch_table_lines(
 
         m = _eval_table_lines(model, va_items, device)
         score = m["pixel_f1"] + m["grid_exact_acc"] - m["false_positive_rate"]
+        tr_loss = round(tot_loss / max(1, n_seen), 4)
         print(
-            f"  [TableLines]  Ep {ep:02d}/{epochs} ({time.time()-te:.0f}s) | loss={tot_loss / max(1, n_seen):.4f} | "
+            f"  [TableLines]  Ep {ep:02d}/{epochs} ({time.time()-te:.0f}s) | loss={tr_loss:.4f} | "
             f"pixel_F1={m['pixel_f1']:.2f}% | GridExact(±1)={m['grid_exact_acc']:.2f}% ({m['pos_exact']}/{m['pos_total']}) | "
             f"Det={m['detect_acc']:.2f}% | FP={m['false_positive_rate']:.2f}%",
             flush=True,
         )
+        if exporter is not None:
+            exporter.log_epoch(
+                ep,
+                {"train_loss": tr_loss, "pixel_f1_pct": m["pixel_f1"], "grid_exact_pct": m["grid_exact_acc"], "detect_pct": m["detect_acc"], "fp_pct": m["false_positive_rate"]},
+                model=model,
+            )
         if score >= best_score:
             best_score = score
             best_m = dict(m)
@@ -320,6 +329,8 @@ def main():
     parser.add_argument("--n-cell-val", type=int, default=4000)
     parser.add_argument("--lines-only-resume", action="store_true")
     parser.add_argument("--lr", type=float, default=1.5e-3)
+    parser.add_argument("--run-name", type=str, default="03_Table_Structure_Net")
+    parser.add_argument("--save-every-epoch", action="store_true")
     parser.add_argument("--out", type=str, default=os.path.join(PROJECT_ROOT, "models", "unified_table_net.pth"))
     args = parser.parse_args()
 
@@ -341,7 +352,14 @@ def main():
     tr_items, va_items = build_table_line_dataset(args.n_pos_train, args.n_neg_train, args.n_pos_val, args.n_neg_val)
     print(f"Table line dataset: train={len(tr_items)} pages, val={len(va_items)} pages (includes real1 non-table pages).", flush=True)
 
-    line_metrics = train_branch_table_lines(model, tr_items, va_items, epochs=args.line_epochs, batch_size=8, device=device, lr=args.lr)
+    exporter = TrainingArtifactExporter(
+        PROJECT_ROOT,
+        args.run_name,
+        args_dict={"arch": "UnifiedTableStructureNet", "params": n_params, "line_epochs": args.line_epochs, "lr": args.lr, "train_pages": len(tr_items), "val_pages": len(va_items), "device": str(device)},
+        save_every_epoch=args.save_every_epoch,
+    )
+
+    line_metrics = train_branch_table_lines(model, tr_items, va_items, epochs=args.line_epochs, batch_size=8, device=device, lr=args.lr, exporter=exporter)
     if args.lines_only_resume and "cell_linebreak_val_acc" in prev_metrics:
         cell_acc = float(prev_metrics["cell_linebreak_val_acc"]) / 100.0
     else:
@@ -357,9 +375,11 @@ def main():
         "state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
     }
     torch.save(ckpt, args.out)
+    exporter.plot_results_png(loss_keys=["train_loss", "fp_pct"], metric_keys=["pixel_f1_pct", "grid_exact_pct", "detect_pct"])
+    exporter.record_best_weight(args.out)
     log_path = os.path.join(PROJECT_ROOT, "models", "unified_table_net_log.json")
     with open(log_path, "w", encoding="utf-8") as f:
-        json.dump(metrics | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1)}, f, indent=2)
+        json.dump(metrics | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1), "table_lines_epoch_history": exporter.history}, f, indent=2)
     print(
         f"✓ Saved {args.out} ({n_params/1e6:.2f}M params) in {time.time() - t0:.1f}s | "
         f"LineF1={metrics['pixel_f1']}% | GridExact={metrics['grid_exact_acc']}% | FP={metrics['false_positive_rate']}% | CellLB={metrics['cell_linebreak_val_acc']}%",

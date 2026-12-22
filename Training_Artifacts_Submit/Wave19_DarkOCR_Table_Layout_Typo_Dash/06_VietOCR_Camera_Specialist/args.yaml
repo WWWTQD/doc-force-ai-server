@@ -1,0 +1,13 @@
+run_name: 06_VietOCR_Camera_Specialist
+started_at: 2026-12-22 19:18:40
+class_names: []
+dataset: AllReal_Wave19_DarkShadowAndDashes(real..real11)
+arch: VietOCR_vgg_seq2seq
+params: 22371113
+epochs: 6
+lr_cnn: 3.2e-05
+lr_enc: 2.6e-05
+lr_dec: 2.2e-05
+train_samples: 872
+val_samples: 145
+test_samples: 140

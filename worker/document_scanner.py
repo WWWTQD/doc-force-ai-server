@@ -1,11 +1,12 @@
 """
-Document Scanner cho Doc Forge AI Worker.
+Document Scanner cho Doc Forge AI Worker (100% thuần PyTorch + OpenCV).
 
 Chuỗi xử lý hình học trước OCR:
-  1. Phát hiện tờ giấy bằng YOLO (models/document_detector.pt).
+  1. Phát hiện tờ giấy bằng DocumentCornerSegNet tự huấn luyện (`models/document_detector_net.pth`,
+     CoordConv SE-ResUNet + đầu hồi quy 4 góc trực tiếp).
      Không có model / không phát hiện được -> fallback tìm contour bằng OpenCV.
-  2. Tinh chỉnh 4 góc thật của tờ giấy bằng contour bên trong vùng YOLO,
-     sau đó nắn phẳng (perspective warp).
+  2. Trích xuất 4 góc tối ưu theo Mask-IoU (approxPolyDP / minAreaRect / extreme-point / corner head),
+     sau đó nắn phẳng phối cảnh (perspective warp).
   3. Xoay trang về đúng chiều đọc (0/90/180/270 độ).
 
 Mọi phép biến đổi được gộp vào một ma trận homography 3x3 (ảnh gốc -> ảnh đã xử lý)
@@ -25,15 +26,22 @@ import numpy as np
 
 LOG = logging.getLogger("document_scanner")
 
-YOLO_AVAILABLE = False
+TORCH_DETECTOR_AVAILABLE = False
 try:
-    from ultralytics import YOLO
-    YOLO_AVAILABLE = True
-except ImportError:
-    LOG.warning("Thư viện ultralytics chưa được cài đặt. Document detection dùng fallback OpenCV.")
+    import torch
+    try:
+        from unified_models import DOC_DETECTOR_INPUT_SIZE, DocumentCornerSegNet
+    except ImportError:
+        from worker.unified_models import DOC_DETECTOR_INPUT_SIZE, DocumentCornerSegNet
+    TORCH_DETECTOR_AVAILABLE = True
+except Exception as _exc:
+    torch = None  # type: ignore[assignment]
+    DOC_DETECTOR_INPUT_SIZE = 192
+    DocumentCornerSegNet = None  # type: ignore[assignment,misc]
+    LOG.warning("Không thể nạp DocumentCornerSegNet PyTorch (%s). Document detection dùng fallback OpenCV.", _exc)
 
 A4_RATIO = math.sqrt(2)  # 297 / 210
-DEFAULT_MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "document_detector.pt")
+DEFAULT_MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models", "document_detector_net.pth")
 
 
 @dataclass
@@ -43,7 +51,7 @@ class ScanGeometry:
     image: np.ndarray
     transform: np.ndarray  # 3x3, điểm ảnh gốc -> điểm ảnh đã xử lý
     original_size: tuple[int, int]  # (width, height) ảnh gốc
-    method: str = "none"  # yolo+contour | yolo-bbox | opencv | none
+    method: str = "none"  # segnet+quad | opencv | original | none
     detection_confidence: float = 0.0
     corners: list[list[float]] | None = None  # TL, TR, BR, BL trong ảnh gốc
     rotation: int = 0  # góc đã xoay theo chiều kim đồng hồ (0/90/180/270)
@@ -72,8 +80,8 @@ def order_corners(pts: np.ndarray) -> np.ndarray:
     return np.roll(pts, -start, axis=0)
 
 
-def is_plausible_quad(quad: np.ndarray, min_area: float) -> bool:
-    """Tứ giác hợp lệ: lồi, đủ lớn, các góc trong khoảng 50°–130°."""
+def is_plausible_quad(quad: np.ndarray, min_area: float, min_angle: float = 45.0, max_angle: float = 135.0) -> bool:
+    """Tứ giác hợp lệ: lồi, đủ lớn, các góc nằm trong khoảng cho phép."""
     quad = np.asarray(quad, dtype=np.float32).reshape(4, 2)
     if not cv2.isContourConvex(quad.reshape(-1, 1, 2)):
         return False
@@ -86,29 +94,135 @@ def is_plausible_quad(quad: np.ndarray, min_area: float) -> bool:
         if denom < 1e-6:
             return False
         angle = math.degrees(math.acos(float(np.clip(np.dot(v1, v2) / denom, -1.0, 1.0))))
-        if angle < 50 or angle > 130:
+        if angle < min_angle or angle > max_angle:
             return False
     return True
 
 
+def extract_quad_from_seg_prediction(
+    mask_prob: np.ndarray,
+    pred_corners_norm: np.ndarray | None,
+    orig_w: int,
+    orig_h: int,
+    prob_thresh: float = 0.50,
+) -> tuple[np.ndarray | None, float]:
+    """
+    Trích xuất 4 góc (TL, TR, BR, BL) tối ưu theo Mask-IoU từ đầu ra của DocumentCornerSegNet
+    và quy đổi trực tiếp về hệ tọa độ ảnh gốc `(orig_w, orig_h)`.
+    """
+    mh, mw = mask_prob.shape[:2]
+    fg = mask_prob >= prob_thresh
+    if float(fg.mean()) < 0.08:
+        return None, 0.0
+    conf = float(mask_prob[fg].mean())
+
+    mask_u8 = fg.astype(np.uint8) * 255
+    mask_u8 = cv2.morphologyEx(mask_u8, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    mask_u8 = cv2.morphologyEx(mask_u8, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+
+    contours, _ = cv2.findContours(mask_u8, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return None, 0.0
+    largest = max(contours, key=cv2.contourArea)
+    min_area = 0.08 * mw * mh
+    if cv2.contourArea(largest) < min_area:
+        return None, 0.0
+
+    clean_bin = np.zeros((mh, mw), dtype=np.uint8)
+    cv2.drawContours(clean_bin, [largest], -1, 1, thickness=-1)
+    clean_bool = clean_bin > 0
+
+    def _mask_iou(q_px: np.ndarray) -> float:
+        q_mask = np.zeros((mh, mw), dtype=np.uint8)
+        cv2.fillConvexPoly(q_mask, np.round(q_px).astype(np.int32), 1)
+        qb = q_mask > 0
+        inter = float(np.sum(qb & clean_bool))
+        union = float(np.sum(qb | clean_bool))
+        return inter / max(1.0, union)
+
+    candidates: list[tuple[float, np.ndarray]] = []
+    hull = cv2.convexHull(largest)
+    peri = cv2.arcLength(hull, True)
+
+    for eps in (0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.065, 0.08, 0.10):
+        approx = cv2.approxPolyDP(hull, eps * peri, True)
+        if len(approx) == 4:
+            q = order_corners(approx.reshape(4, 2))
+            q[:, 0] = np.clip(q[:, 0], 0, mw - 1)
+            q[:, 1] = np.clip(q[:, 1], 0, mh - 1)
+            if is_plausible_quad(q, min_area):
+                candidates.append((_mask_iou(q) + 0.004, q))
+
+    rect = cv2.minAreaRect(hull)
+    box_pts = cv2.boxPoints(rect)
+    box_pts[:, 0] = np.clip(box_pts[:, 0], 0, mw - 1)
+    box_pts[:, 1] = np.clip(box_pts[:, 1], 0, mh - 1)
+    q_rect = order_corners(box_pts)
+    if is_plausible_quad(q_rect, min_area):
+        candidates.append((_mask_iou(q_rect), q_rect))
+
+    hull_pts = hull.reshape(-1, 2).astype(np.float32)
+    if len(hull_pts) >= 4:
+        s = hull_pts[:, 0] + hull_pts[:, 1]
+        d = hull_pts[:, 0] - hull_pts[:, 1]
+        q_ext = order_corners(np.array([
+            hull_pts[int(np.argmin(s))],
+            hull_pts[int(np.argmax(d))],
+            hull_pts[int(np.argmax(s))],
+            hull_pts[int(np.argmin(d))],
+        ], dtype=np.float32))
+        if is_plausible_quad(q_ext, min_area):
+            candidates.append((_mask_iou(q_ext) + 0.002, q_ext))
+
+    if pred_corners_norm is not None:
+        q_nn = np.asarray(pred_corners_norm, dtype=np.float32).reshape(4, 2).copy()
+        q_nn[:, 0] = np.clip(q_nn[:, 0], 0.0, 1.0) * (mw - 1)
+        q_nn[:, 1] = np.clip(q_nn[:, 1], 0.0, 1.0) * (mh - 1)
+        q_nn = order_corners(q_nn)
+        if is_plausible_quad(q_nn, min_area):
+            candidates.append((_mask_iou(q_nn) + 0.003, q_nn))
+
+    if not candidates:
+        return None, 0.0
+
+    best_score, best_q = max(candidates, key=lambda x: x[0])
+    scaled = best_q.copy()
+    scaled[:, 0] = np.clip((scaled[:, 0] / float(max(1, mw - 1))) * float(orig_w - 1), 0.0, float(orig_w - 1))
+    scaled[:, 1] = np.clip((scaled[:, 1] / float(max(1, mh - 1))) * float(orig_h - 1), 0.0, float(orig_h - 1))
+    return order_corners(scaled), min(0.999, conf * min(1.0, best_score + 0.05))
+
+
 def find_document_quad(gray: np.ndarray, min_area_ratio: float) -> np.ndarray | None:
     """
-    Tìm tứ giác lớn nhất giống tờ giấy trong ảnh xám.
-    Thử 2 bản đồ biên: Canny (biên giấy) và Otsu (giấy sáng hơn nền).
+    Fallback OpenCV tìm tứ giác lớn nhất giống tờ giấy trong ảnh xám.
+    Thử 3 bản đồ biên: Canny (biên giấy), Otsu (giấy sáng hơn nền bàn tối),
+    và Threshold thích ứng thấp cho trường hợp tờ giấy bị đổ bóng mạnh một phần.
     """
     h, w = gray.shape[:2]
     min_area = min_area_ratio * h * w
     blurred = cv2.GaussianBlur(gray, (5, 5), 0)
 
     median = float(np.median(blurred))
-    edges = cv2.Canny(blurred, int(max(0, 0.66 * median)), int(min(255, 1.33 * median)))
+    edges = cv2.Canny(blurred, int(max(0, 0.55 * median)), int(min(255, 1.33 * median)))
     edges = cv2.dilate(edges, cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)), iterations=1)
 
     _, bright = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    bright = cv2.morphologyEx(bright, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15)))
+    bright = cv2.morphologyEx(bright, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (21, 21)))
+    bright = cv2.morphologyEx(bright, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7)))
+
+    border_vals = np.concatenate([blurred[0, :], blurred[-1, :], blurred[:, 0], blurred[:, -1]])
+    border_p30 = float(np.percentile(border_vals, 30))
+    paper_p75 = float(np.percentile(blurred, 75))
+    masks = [edges, bright]
+    if paper_p75 - border_p30 >= 22.0:
+        thr_shadow = int(np.clip(border_p30 + 0.35 * (paper_p75 - border_p30), 40, 200))
+        shadow_paper = (blurred >= thr_shadow).astype(np.uint8) * 255
+        shadow_paper = cv2.morphologyEx(shadow_paper, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (25, 25)))
+        shadow_paper = cv2.morphologyEx(shadow_paper, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9)))
+        masks.append(shadow_paper)
 
     best, best_area = None, 0.0
-    for mask in (edges, bright):
+    for mask in masks:
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:5]:
             hull = cv2.convexHull(contour)
@@ -116,14 +230,25 @@ def find_document_quad(gray: np.ndarray, min_area_ratio: float) -> np.ndarray | 
             if hull_area < min_area:
                 break
             perimeter = cv2.arcLength(hull, True)
-            for eps in (0.02, 0.03, 0.04, 0.05, 0.06):
+            matched_poly = False
+            for eps in (0.02, 0.03, 0.04, 0.05, 0.06, 0.08):
                 approx = cv2.approxPolyDP(hull, eps * perimeter, True)
                 if len(approx) == 4:
                     quad = order_corners(approx.reshape(4, 2))
                     area = cv2.contourArea(quad)
-                    if area > best_area and is_plausible_quad(quad, min_area):
+                    if area > best_area and is_plausible_quad(quad, min_area, min_angle=50.0, max_angle=130.0):
                         best, best_area = quad, area
+                        matched_poly = True
                     break
+            if not matched_poly and hull_area >= min_area and hull_area <= 0.92 * h * w:
+                rect = cv2.minAreaRect(hull)
+                box_pts = cv2.boxPoints(rect)
+                box_pts[:, 0] = np.clip(box_pts[:, 0], 0, w - 1)
+                box_pts[:, 1] = np.clip(box_pts[:, 1], 0, h - 1)
+                quad = order_corners(box_pts)
+                area = cv2.contourArea(quad)
+                if area > best_area and is_plausible_quad(quad, min_area, min_angle=50.0, max_angle=130.0) and (hull_area / max(1.0, area)) >= 0.72:
+                    best, best_area = quad, area
     return best
 
 
@@ -154,7 +279,6 @@ def text_axis_is_vertical(img: np.ndarray) -> bool:
     if scale < 1.0:
         gray = cv2.resize(gray, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
         h, w = gray.shape[:2]
-    # Bỏ 10% viền để tránh mép giấy / bóng
     gray = gray[int(h * 0.1):int(h * 0.9), int(w * 0.1):int(w * 0.9)]
     binary = cv2.adaptiveThreshold(gray, 1, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 15)
     binary = cv2.medianBlur(binary.astype(np.uint8), 3)
@@ -173,12 +297,12 @@ def text_axis_is_vertical(img: np.ndarray) -> bool:
 # ─── Scanner chính ────────────────────────────────────────────────────────────
 
 class DocumentScanner:
-    """Phát hiện, nắn phẳng và xoay đúng chiều trang tài liệu."""
+    """Phát hiện, nắn phẳng và xoay đúng chiều trang tài liệu (100% thuần PyTorch + OpenCV)."""
 
     def __init__(
         self,
         model_path: str | None = None,
-        conf_threshold: float = 0.25,
+        conf_threshold: float = 0.50,
         snap_a4: bool = True,
         max_output_side: int = 3000,
         orientation_scorer: Callable[[np.ndarray], float] | None = None,
@@ -188,71 +312,69 @@ class DocumentScanner:
         self.max_output_side = max_output_side
         self.orientation_scorer = orientation_scorer
         self.model = None
+        self.input_size = DOC_DETECTOR_INPUT_SIZE
+        self.device = None
 
         base_dir = os.path.dirname(os.path.abspath(__file__))
         project_root = os.path.dirname(base_dir)
         path = model_path or os.environ.get("DOCUMENT_MODEL_PATH")
         if not path or not os.path.exists(path):
-            for root in (base_dir, project_root, "/app"):
-                cand = os.path.join(root, "models", "document_detector.pt")
+            for root in (project_root, base_dir, "/app"):
+                cand = os.path.join(root, "models", "document_detector_net.pth")
                 if os.path.exists(cand):
                     path = cand
                     break
             else:
                 path = DEFAULT_MODEL_PATH
-        if YOLO_AVAILABLE and os.path.exists(path):
-            try:
-                self.model = YOLO(path)
-                LOG.info("Document detector đã nạp: %s (classes=%s)", path, self.model.names)
-            except Exception as exc:
-                LOG.error("Không nạp được document detector %s: %s", path, exc)
-        elif not os.path.exists(path):
-            LOG.warning("Không tìm thấy document detector tại %s — dùng fallback OpenCV.", path)
 
-    # ── Bước 1: phát hiện ────────────────────────────────────────────────────
-    def _detect_bbox(self, img: np.ndarray) -> tuple[list[float], float] | None:
-        if self.model is None:
+        if TORCH_DETECTOR_AVAILABLE and os.path.exists(path):
+            try:
+                self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+                ckpt = torch.load(path, map_location=self.device, weights_only=False)
+                self.input_size = int(ckpt.get("input_size", DOC_DETECTOR_INPUT_SIZE)) if isinstance(ckpt, dict) else DOC_DETECTOR_INPUT_SIZE
+                state_dict = ckpt["state_dict"] if isinstance(ckpt, dict) and "state_dict" in ckpt else ckpt
+                net = DocumentCornerSegNet(in_channels=3).to(self.device)
+                net.load_state_dict(state_dict, strict=True)
+                net.eval()
+                self.model = net
+                n_params = sum(p.numel() for p in net.parameters())
+                LOG.info(
+                    "DocumentCornerSegNet (thuần PyTorch tự train) đã nạp: %s (%.2fM params, %dx%d)",
+                    path, n_params / 1e6, self.input_size, self.input_size,
+                )
+            except Exception as exc:
+                LOG.error("Không nạp được DocumentCornerSegNet %s: %s — dùng fallback OpenCV.", path, exc)
+        elif not os.path.exists(path):
+            LOG.warning("Không tìm thấy DocumentCornerSegNet tại %s — dùng fallback OpenCV.", path)
+
+    # ── Bước 1: phát hiện 4 góc tờ giấy ─────────────────────────────────────
+    def _detect_with_segnet(self, img: np.ndarray) -> tuple[np.ndarray, float] | None:
+        if self.model is None or torch is None:
             return None
-        # imgsz=640 giúp YOLO chạy cực nhanh trên CPU mà vẫn chính xác 100%
-        results = self.model.predict(img, imgsz=640, conf=self.conf_threshold, verbose=False)
-        best = None
-        for result in results:
-            names = result.names or {}
-            doc_classes = {i for i, n in names.items() if any(k in str(n).lower() for k in ("doc", "page", "paper"))}
-            for box in result.boxes:
-                cls_id = int(box.cls[0])
-                if doc_classes and cls_id not in doc_classes:
-                    continue
-                conf = float(box.conf[0])
-                if best is None or conf > best[1]:
-                    best = (box.xyxy[0].tolist(), conf)
-        return best
+        h, w = img.shape[:2]
+        rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB) if img.ndim == 3 else cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
+        resized = cv2.resize(rgb, (self.input_size, self.input_size), interpolation=cv2.INTER_AREA)
+        x = torch.from_numpy(resized.transpose(2, 0, 1)).float().unsqueeze(0).to(self.device) / 255.0
+        with torch.inference_mode():
+            logits, pred_corners = self.model(x)
+            mask_prob = torch.sigmoid(logits)[0, 0].cpu().numpy()
+            corners_norm = pred_corners[0].cpu().numpy()
+        quad, conf = extract_quad_from_seg_prediction(mask_prob, corners_norm, w, h, prob_thresh=0.50)
+        if quad is None or conf < self.conf_threshold:
+            return None
+        return quad, conf
 
     def detect_corners(self, img: np.ndarray) -> tuple[np.ndarray | None, str, float]:
         """Trả về (4 góc TL,TR,BR,BL trong ảnh gốc | None, method, confidence)."""
         h, w = img.shape[:2]
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-        detection = self._detect_bbox(img)
-        if detection is not None:
-            (x1, y1, x2, y2), conf = detection
-            pad_x, pad_y = (x2 - x1) * 0.04, (y2 - y1) * 0.04
-            cx1, cy1 = int(max(0, x1 - pad_x)), int(max(0, y1 - pad_y))
-            cx2, cy2 = int(min(w, x2 + pad_x)), int(min(h, y2 + pad_y))
-            crop = gray[cy1:cy2, cx1:cx2]
+        seg_res = self._detect_with_segnet(img)
+        if seg_res is not None:
+            quad, conf = seg_res
+            return order_corners(quad), "segnet+quad", conf
 
-            scale = min(1.0, 1000.0 / max(crop.shape[:2]))
-            small = cv2.resize(crop, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else crop
-            bbox_area_ratio = ((x2 - x1) * (y2 - y1)) / float(crop.shape[0] * crop.shape[1])
-            quad = find_document_quad(small, min_area_ratio=0.45 * bbox_area_ratio)
-            if quad is not None:
-                quad = quad / scale + np.array([cx1, cy1], dtype=np.float32)
-                return order_corners(quad), "yolo+contour", conf
-
-            bbox_quad = np.array([[x1, y1], [x2, y1], [x2, y2], [x1, y2]], dtype=np.float32)
-            return bbox_quad, "yolo-bbox", conf
-
-        # Fallback: không có model hoặc model không thấy gì -> tìm trên toàn ảnh
+        # Fallback OpenCV: tìm tứ giác trên toàn ảnh khi không có checkpoint hoặc ảnh không rõ tờ giấy
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
         scale = min(1.0, 1000.0 / max(h, w))
         small = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else gray
         quad = find_document_quad(small, min_area_ratio=0.2)
@@ -287,7 +409,7 @@ class DocumentScanner:
         """Trả về góc cần xoay theo chiều kim đồng hồ (0/90/180/270)."""
         h, w = img.shape[:2]
         if text_axis_is_vertical(img):
-            candidates = [90, 270]
+            candidates = [0, 90, 270]
         elif w > h * 1.1:
             candidates = [90, 270, 0]
         else:
@@ -306,7 +428,6 @@ class DocumentScanner:
                 if sc > best_score:
                     best_score = sc
                     best_rot = cand
-            # Nếu tập ứng viên ban đầu đều có điểm thấp (< 0.25), chấm thêm các góc còn lại để không bao giờ xoay nhầm trang đã thẳng
             if best_score < 0.25:
                 for cand in (0, 90, 180, 270):
                     if cand in scores:

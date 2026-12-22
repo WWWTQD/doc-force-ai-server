@@ -1,0 +1,124 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  98.5% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+002 |  98.0% |   OK  | 4. Dầu mới được làm phép và hiến Thánh, sẽ được cung kính đưa tới  ==>  4. Dầu mới được làm phép và hiến Thánh, sẽ được cung kính đưa tới
+003 |  90.0% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+004 |  98.5% |   OK  | 1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+005 |  97.0% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+006 |  94.9% |   OK  | 4. Phân tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+007 |  77.1% |   OK  | phản ánh số biến động giảm, và ngược lại.  ==>  phản ánh số biến động giảm, và ngược lại.
+008 |  89.5% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+009 |  92.2% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+010 |  98.3% |   OK  | Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do  ==>  Đời sống này không phải do sức riêng ta gầy dựng nên nhưng là do
+011 |  98.4% |   OK  | Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ  ==>  Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ
+012 |  98.5% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+013 |  98.5% |   OK  | Để giúp người nghèo được thăng tiến, được phong phú lên  ==>  Để giúp người nghèo được thăng tiến, được phong phú lên
+014 |  74.0% |  DIFF | Yên), giáo dân, từ đạo 01/06/1862.  ==>  Yên), giáo dân, tử đạo 01/06/1862.
+015 |  86.1% |   OK  | hành, làm việc và cả nơi bạn vui chơi giải trí  ==>  hành, làm việc và cả nơi bạn vui chơi giải trí
+016 |  98.5% |   OK  | trình bày nghi thức đó như là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+017 |  98.5% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+018 |  93.5% |   OK  | Long), Linh mục, tử đạo 03/07/1838.  ==>  Long), Linh mục, tử đạo 03/07/1838.
+019 |  89.7% |   OK  | trong nhà xuất bản đều tự nguyện làm việc mười  ==>  trong nhà xuất bản đều tự nguyện làm việc mười
+020 |  93.7% |   OK  | bổn phận của họ trước nạn thất nghiệp và cách riêng  ==>  bổn phận của họ trước nạn thất nghiệp và cách riêng
+021 |  94.7% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+022 |  94.7% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+023 |  84.1% |   OK  | cơn nhưng nhức của cái vẫy tay buổi chiều  ==>  cơn nhưng nhức của cái vẫy tay buổi chiều
+024 |  96.4% |   OK  | Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh  ==>  Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh
+025 |  98.2% |   OK  | tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.  ==>  tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.
+026 |  73.1% |   OK  | Lời phán truyền vô ngôn đang vọng  ==>  Lời phán truyền vô ngôn đang vọng
+027 |  92.4% |   OK  | chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh  ==>  chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh
+028 |  55.5% |   OK  | TÍCH YÊU CẦU VÀ  ==>  TÍCH YÊU CẦU VÀ
+029 |  87.9% |   OK  | tuyển tập thơ "BÊN BỜ YÊU THƯƠNG" của CLB Thơ  ==>  tuyển tập thơ "BÊN BỜ YÊU THƯƠNG" của CLB Thơ
+030 |  47.2% |  DIFF | I. DEADLINE  ==>  I.. DEADLINE
+031 |  56.2% |   OK  | ấp trên môi bao lời  ==>  ấp trên môi bao lời
+032 |  35.1% |   OK  | YÊU CẦU  ==>  YÊU CẦU
+033 |  85.1% |  DIFF | kinh "Cải tội bảy mối có bảy đức" chứ? Kiêu ngạo, hà  ==>  kinh "Cời tại bảy mới có bảy đực" chư? Kiêu ngảo, hà
+034 |  92.7% |   OK  | BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỊ QUÉT  ==>  BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỊ QUÉT
+035 |  44.8% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+036 |  97.2% |   OK  | cuộc sống, VỚI tâm hồn yêu đời,  ==>  cuộc sống, VỚI tâm hồn yêu đời,
+037 |  97.9% |   OK  | hoặc "công ty TNHH" đối với công ty trách nhiệm hữu  ==>  hoặc "công ty TNHH" đối với công ty trách nhiệm hữu
+038 |  68.8% |  DIFF | III. MỘT VÀI QUY TẮC THẨM MỸ  ==>  III. MỘT VÀI QUY TẠC THẬM MỘ
+039 |  48.4% |   OK  | Chúa nhật  ==>  Chúa nhật
+040 |  78.4% |  DIFF | 60. Biên BẢN HỌP Hội đồng thành viên  ==>  60. Biên Bản HậP Hải động thành viên
+041 |  78.0% |   OK  | thể xác và tâm lý mới có thể?  ==>  thể xác và tâm lý mới có thể?
+042 |  89.2% |   OK  | Màu lai lạnh: xám, tím hoa cà, xanh ngọc.  ==>  Màu lai lạnh: xám, tím hoa cà, xanh ngọc.
+043 |  77.0% |   OK  | Ký hiệu: !@#$%^&*() - MÃ #719 (95%)  ==>  Ký hiệu: !@#$%^&*() - MÃ #719 (95%)
+044 |  66.9% |   OK  | Tôi đã yêu em NÉT HUẾ thơ  ==>  Tôi đã yêu em NÉT HUẾ thơ
+045 |  98.5% |   OK  | 1. Tại sao mười điều răn có giá trị cho mọi thời,  ==>  1. Tại sao mười điều răn có giá trị cho mọi thời,
+046 |  72.3% |   OK  | !@#$%^&&**( HỆ điều )  ==>  !@#$%^&&**( HỆ điều )
+047 |  82.0% |   OK  | kinh phí dự toán thực hiện hạng mục  ==>  kinh phí dự toán thực hiện hạng mục
+048 |  63.6% |  DIFF | (học + đốc) * 4^4 = 414%  ==>  (học + độc) # 4^4 * 414%
+049 |  76.3% |   OK  | Minh - Ngày sinh: 14/05/2003?  ==>  Minh - Ngày sinh: 14/05/2003?
+050 |  69.6% |   OK  | h) TRÌNH BAO CÁO tài chính  ==>  h) TRÌNH BAO CÁO tài chính
+051 |  91.4% |  DIFF | Vừa ôm theo | Kẻ sọc, hoa nhỏ | Mập, thấp | Cẩn  ==>  Vừa ôm theo [ Kẻ sọc, hoa nhỏ ( Mập, thấp [ Cấn
+052 |  90.5% |   OK  | Trăng buồn, trăng khuyết, trăng lơ lửng  ==>  Trăng buồn, trăng khuyết, trăng lơ lửng
+053 |  83.0% |  DIFF | là "doanh nghiệp tư nhân", "DNTN" hoặc  ==>  là "doanh nghiệp từ nhân", "DNTN" hoạc
+054 |  87.0% |   OK  | CHƯƠNG I: TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU  ==>  CHƯƠNG I: TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU
+055 |  97.8% |   OK  | BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN  ==>  BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN
+056 |  55.3% |  DIFF | NỘI DUNG CỤ THỂ  ==>  NỘI DUNG CẾ THỂ
+057 |  41.1% |  DIFF | NỘI DUNG  ==>  NẠI DUNG
+058 |  85.0% |   OK  | sự bước đầu không ổn lắm. Mỗi người  ==>  sự bước đầu không ổn lắm. Mỗi người
+059 |  88.7% |  DIFF | Tỉ mỉ, hiền hoà, "hơi nhút" nhát, hay mơ mộng.  ==>  Từ mơ, hiện hoà, "hại nhút" nhát, hay mộ mộng.
+060 |  97.3% |   OK  | PHỤ LỤC A: THỐNG KÊ CHỈ SỐ ĐỘ CHÍNH XÁC AI  ==>  PHỤ LỤC A: THỐNG KÊ CHỈ SỐ ĐỘ CHÍNH XÁC AI
+061 |  86.4% |  DIFF | BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỊ QUÉT?  ==>  BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỘ QUÉT?
+062 |  71.8% |   OK  | a) Loại "hình doanh" nghiệp;  ==>  a) Loại "hình doanh" nghiệp;
+063 |  96.6% |  DIFF | Đavít "thắng Gôliát" với chiếc ná trẻ con. Bạn hãy  ==>  Davít "thắng Gôliát" với chiếc ná trẻ con. Bạn hãy
+064 |  98.4% |   OK  | Địa điểm: Khu A6, Trường Đại học Sư phạm - Đại học  ==>  Địa điểm: Khu A6, Trường Đại học Sư phạm - Đại học
+065 |  43.5% |   OK  | Thứ tư  ==>  Thứ tư
+066 |  74.2% |  DIFF | mình là tốt hay xấu,  ==>  mình là tất hay xấu,
+067 |  54.9% |  DIFF | CÔNG TY MẸ - CÔNG  ==>  CÔNG TY Mẹ - CÔNG
+068 |  78.7% |   OK  | Ký tự: !@#$%^&&**( 43% )  ==>  Ký tự: !@#$%^&&**( 43% )
+069 |  51.3% |  DIFF | TỈ MỈ, HIỀN  ==>  TỈ MỈ: HIỀN
+070 |  92.5% |  DIFF | STT | YÊU CẦU | NỘI DUNG | DEADLINE  ==>  STT [ YÊU CẦU [ NỘI DUNG [ DEADLINE
+071 |  46.0% |   OK  | NỘI DUNG  ==>  NỘI DUNG
+072 |  97.8% |   OK  | THÔNG BÁO KẾT QUẢ ĐÁNH GIÁ CHẤT LƯỢNG ĐÀO TẠO  ==>  THÔNG BÁO KẾT QUẢ ĐÁNH GIÁ CHẤT LƯỢNG ĐÀO TẠO
+073 |  78.0% |   OK  | III. địa bàn hoạt động của  ==>  III. địa bàn hoạt động của
+074 |  56.6% |   OK  | b) Tên riêng.?  ==>  b) Tên riêng.?
+075 |  90.5% |   OK  | 1. Màu lai nóng: kem, cam, hồng cánh sen  ==>  1. Màu lai nóng: kem, cam, hồng cánh sen
+076 |  84.0% |   OK  | và xoáy vào câu hỏi đó vậy tác  ==>  và xoáy vào câu hỏi đó vậy tác
+077 |  59.4% |   OK  | 1. Màu sắc  ==>  1. Màu sắc
+078 |  65.9% |   OK  | NỘI DUNG CỤ THỂ  ==>  NỘI DUNG CỤ THỂ
+079 |  39.9% |   OK  | Thứ sáu  ==>  Thứ sáu
+080 |  69.7% |   OK  | Đen, tím, xanh đen, nâu.  ==>  Đen, tím, xanh đen, nâu.
+081 |  95.9% |   OK  | chữ F, J, Z, W, chữ số và ký hiệu.  ==>  chữ F, J, Z, W, chữ số và ký hiệu.
+082 |  84.5% |  DIFF | Phổ Lợi giang... mà thấy nao nao lòng?  ==>  Phổ Lợi giang 1: mẩ thấy nao nao lòng?
+083 |  80.2% |   OK  | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM  ==>  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+084 |  81.4% |  DIFF | CHƯƠNG I: TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU  ==>  CHƯƠNG I. TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU
+085 |  66.9% |   OK  | !@#$%^&&**( QUÁ thiết )  ==>  !@#$%^&&**( QUÁ thiết )
+086 |  78.2% |   OK  | trước khi bán hàng hoặc cung cấp  ==>  trước khi bán hàng hoặc cung cấp
+087 |  98.1% |   OK  | được viết là "công ty hợp danh" hoặc "công ty HD"  ==>  được viết là "công ty hợp danh" hoặc "công ty HD"
+088 |  92.1% |   OK  | HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015  ==>  HỌ VÀ TÊN: NGUYỄN VĂN AN - MÃ SV: 10222015
+089 |  95.4% |   OK  | Loại hình doanh nghiệp được viết là "công ty trách  ==>  Loại hình doanh nghiệp được viết là "công ty trách
+090 |  69.9% |   OK  | 1. Trong tập thơ ấy, thi  ==>  1. Trong tập thơ ấy, thi
+091 |  79.5% |  DIFF | Ký hiệu: !@#$%^&*() - MÃ #357 (88%)  ==>  Ký hiêu: !@#8%^&*() - MÃ #357 (88%)
+092 |  84.4% |  DIFF | I. Bởi trong mộng tưởng vẫn luôn dành  ==>  L, Bởi trong mộng tưởng vẫn luôn dành
+093 |  47.6% |   OK  | 3. Mỗi tối  ==>  3. Mỗi tối
+094 |  81.3% |   OK  | Đen, tím, xanh đen, nâu.  ==>  Đen, tím, xanh đen, nâu.
+095 |  90.4% |  DIFF | Bài thơ XA EM đăng trong tuyển tập BÊN BỜ YÊU THƯƠNG  ==>  Bài thứ XA EM đăng trong tuyển tập BÊN BỐ YÊU THƯỜNG
+096 |  77.5% |  DIFF | em TÌNH THẮM mặn mà.. biết không?  ==>  em TỈNH THĂM mặn mà. biết không?
+097 |  63.0% |   OK  | Ký tự: !@#$%^&&**( 34% )  ==>  Ký tự: !@#$%^&&**( 34% )
+098 |  85.0% |   OK  | Thời gian: 17h30 ngày 09/08/2025.  ==>  Thời gian: 17h30 ngày 09/08/2025.
+099 |  98.1% |   OK  | 1. Tại sao mười điều răn có giá trị cho mọi thời,  ==>  1. Tại sao mười điều răn có giá trị cho mọi thời,
+100 |  62.1% |  DIFF | (xây + bối) * 8^2 = 308%  ==>  (xây + bối) # 8^2 * 308%
+101 |  77.9% |   OK  | nàng thơ cho đến bây giờ đã là  ==>  nàng thơ cho đến bây giờ đã là
+102 |  66.9% |  DIFF | ĐÁNH GIÁ CHẤT LƯỢNG ĐÀO TẠO  ==>  ĐÁNH GIA CHẤT LƯỢNG ĐÀO TẠO
+103 |  76.0% |   OK  | thắng được những điều khó nhất như  ==>  thắng được những điều khó nhất như
+104 |  49.8% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+105 |  42.4% |   OK  | Thứ sáu  ==>  Thứ sáu
+106 |  93.9% |   OK  | BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỊ QUÉT  ==>  BIÊN BẢN NGHIỆM THU BÀN GIAO THIẾT BỊ QUÉT
+107 |  91.5% |   OK  | Nằng) và phần trên không dài hơn 2,5  ==>  Nằng) và phần trên không dài hơn 2,5
+108 |  46.2% |   OK  | 1. Thứ sáu  ==>  1. Thứ sáu
+109 |  53.7% |  DIFF | cảm XÚC hoen mờ từng  ==>  Lìm XÚC hoen mộ từng
+110 |  44.3% |  DIFF | 3. "Mỗi tối"  ==>  3. "Mỗi, tối"
+111 |  67.9% |   OK  | Điều 37. Tên doanh nghiệp  ==>  Điều 37. Tên doanh nghiệp
+112 |  92.5% |  DIFF | Kính gửi BAN GIÁM HIỆU và KHOA CÔNG NGHỆ THÔNG TIN  ==>  Kính gửi BAN GIÁM HIÊU VÀ KHOA CÔNG NGHÊ THÔNG TIN
+113 |  92.5% |  DIFF | hoặc "công ty TNHH" đối với công ty trách nhiệm hữu  ==>  hoặc "công ty TNHH" đại với công ty trách nhiệm hầu
+114 |  54.8% |   OK  | MỘT VÀI QUY  ==>  MỘT VÀI QUY
+115 |  41.1% |   OK  | 3. Mỗi tối  ==>  3. Mỗi tối
+116 |  95.9% |  DIFF | GIAI ĐOẠN 1: KHAI MẠC CHIẾN DỊCH S16X2: BẢN NĂNG THÉP  ==>  GIAI ĐOAN 1. KHAI MẠC CHIẾN DỊCH S16X2: BẢN NĂNG THÉP
+117 |  68.8% |  DIFF | (cấu + ấy) * 6^4 = 379%  ==>  (cấu + ấy) # 6^4 * 379%
+118 |  78.4% |   OK  | 17h30 ngày 09/08/2025 tại Trường  ==>  17h30 ngày 09/08/2025 tại Trường
+119 |  66.2% |   OK  | Điều 37. Tên doanh nghiệp  ==>  Điều 37. Tên doanh nghiệp
+120 |  98.4% |   OK  | được viết là "công ty hợp danh" hoặc "công ty HD"  ==>  được viết là "công ty hợp danh" hoặc "công ty HD"
+121 |  67.4% |   OK  | III. MỘT VÀI QUY TẮC THẨM MỸ  ==>  III. MỘT VÀI QUY TẮC THẨM MỸ
+122 |  93.2% |  DIFF | QUYẾT ĐỊNH PHÊ DUYỆT KẾ HOẠCH NĂM 2026  ==>  QUYẾT ĐỊNH PHẾ DUYỆT KỂ HOẠCH NĂM 2026

@@ -49,6 +49,7 @@ from worker.unified_models import (
     count_parameters,
 )
 from training.camera_text_generator import apply_camera_optics, discover_font_catalog, random_vietnamese_line
+from training.epoch_logger import TrainingArtifactExporter
 from training.train_logo_detector_ai import _draw_star
 
 _FONT_CACHE: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
@@ -235,11 +236,32 @@ def _synth_photo_image(rng: random.Random, np_rng: np.random.Generator, real_pho
         src = np.clip(src.astype(np.float32) * rng.uniform(0.82, 1.18) + rng.uniform(-18, 18), 0, 255).astype(np.uint8)
         return src
 
-    # Tổng hợp ảnh chụp thiết bị/cảnh quan sắc độ liên tục (continuous-tone photographic texture + frame)
+    # Tổng hợp ảnh chụp thiết bị/cảnh quan/chân dung sách in (gồm cả ảnh bán sắc mượt LẪN ảnh in sách đen trắng tương phản cao có bầu trời sáng + tán cây/cầu/chân dung!)
     w, h = rng.randint(150, 280), rng.randint(110, 220)
     canvas = np.full((h, w), rng.randint(235, 255), dtype=np.uint8)
-    pad = rng.randint(6, 18)
+    pad = rng.randint(4, 16)
     pw, ph = w - 2 * pad, h - 2 * pad
+    if rng.random() < 0.42:
+        # Ảnh in sách đen trắng tương phản cao: bầu trời sáng phía trên + tán cây/cầu/nhân vật có kết cấu halftone phía dưới
+        sky_val = rng.uniform(225, 252)
+        photo = np.full((ph, pw), sky_val, dtype=np.float32)
+        # Vòm lá cây phía trên & chân dung/cây cầu ở giữa-dưới
+        for _ in range(rng.randint(6, 15)):
+            cx_f = rng.randint(0, pw)
+            cy_f = rng.randint(0, int(ph * 0.45))
+            rx_f, ry_f = rng.randint(14, max(16, pw // 4)), rng.randint(10, max(12, ph // 5))
+            mask_e = (((np.mgrid[0:ph, 0:pw][1] - cx_f) / float(rx_f)) ** 2 + ((np.mgrid[0:ph, 0:pw][0] - cy_f) / float(ry_f)) ** 2) <= 1.0
+            photo[mask_e] = np_rng.uniform(20, 125, size=int(mask_e.sum()))
+        horizon_y = rng.randint(int(ph * 0.42), int(ph * 0.65))
+        photo[horizon_y:, :] = np_rng.uniform(35, 195, size=(ph - horizon_y, pw))
+        # Khối nhân vật đứng dọc (áo dài / người đứng trước cảnh)
+        px0 = rng.randint(int(pw * 0.15), int(pw * 0.55))
+        px1 = min(pw - 4, px0 + rng.randint(int(pw * 0.16), int(pw * 0.30)))
+        py0 = rng.randint(int(ph * 0.08), int(ph * 0.25))
+        photo[py0:, px0:px1] = np_rng.uniform(18, 150, size=(ph - py0, px1 - px0))
+        photo = cv2.GaussianBlur(photo.astype(np.float32), (3, 3), 0.7)
+        canvas[pad : pad + ph, pad : pad + pw] = np.clip(photo, 0, 255).astype(np.uint8)
+        return apply_camera_optics(canvas, rng, np_rng, max_skew_deg=2.0)
     # Gradient nền tự nhiên + khối 3D ánh sáng mềm (giống ảnh chụp màn hình/tủ điện/máy biến áp)
     yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
     photo = (
@@ -275,9 +297,27 @@ def _synth_chart_diagram(rng: random.Random, np_rng: np.random.Generator, catalo
     img = Image.new("L", (w, h), bg)
     d = ImageDraw.Draw(img)
     ink = rng.randint(20, 85)
-    kind = rng.choice(["bar", "line", "pie", "block_diagram", "flowchart"])
+    kind = rng.choice(["bar", "line", "pie", "block_diagram", "flowchart", "timeline_diagram"])
 
-    if kind == "bar":
+    if kind == "timeline_diagram":
+        # Sơ đồ mũi tên ngang nhiều tầng có hộp thuyết minh nối mũi tên (như Sơ đồ 4.1 kế toán/quy trình!)
+        n_tiers = rng.choice([2, 3])
+        th_t = (h - 20) // n_tiers
+        for ti in range(n_tiers):
+            yt0 = 10 + ti * th_t
+            # Thanh mũi tên xám đầu tầng
+            d.rectangle([14, yt0 + 2, w - 28, yt0 + 14], fill=rng.randint(175, 215), outline=ink, width=1)
+            d.polygon([(w - 28, yt0), (w - 14, yt0 + 8), (w - 28, yt0 + 16)], fill=rng.randint(140, 190), outline=ink)
+            # 2 hộp chữ nối mũi tên nhỏ bên dưới
+            bw_t = (w - 52) // 2
+            bh_t = max(20, th_t - 24)
+            bx_a = 18 if ti % 2 == 0 else 28
+            bx_b = bx_a + bw_t + 16
+            d.rectangle([bx_a, yt0 + 18, bx_a + bw_t, yt0 + 18 + bh_t], outline=ink, width=2, fill=rng.randint(232, 252))
+            d.rectangle([bx_b, yt0 + 18, min(w - 10, bx_b + bw_t), yt0 + 18 + bh_t], outline=ink, width=2, fill=rng.randint(232, 252))
+            ym_a = yt0 + 18 + bh_t // 2
+            d.polygon([(bx_a + bw_t + 2, ym_a - 4), (bx_b - 2, ym_a), (bx_a + bw_t + 2, ym_a + 4)], fill=ink)
+    elif kind == "bar":
         ax0, ay0, ax1, ay1 = 28, 20, w - 18, h - 24
         d.line([(ax0, ay0), (ax0, ay1), (ax1, ay1)], fill=ink, width=2)
         for gy in np.linspace(ay0 + 10, ay1 - 12, 4):
@@ -383,7 +423,14 @@ def _synth_text_background(rng: random.Random, np_rng: np.random.Generator, cata
     img = Image.new("L", (w, h), bg)
     d = ImageDraw.Draw(img)
     ink = rng.randint(18, 95)
-    mode = rng.choice(["text_lines", "table_corner", "blank_border"])
+    mode = rng.choice([
+        "text_lines",
+        "table_corner",
+        "blank_border",
+        "shadow_finger_crescent",
+        "special_display_text",
+        "adjacent_gutter_text",
+    ])
     if mode == "text_lines":
         fonts = catalog[(1, 0, 0)] or catalog[(0, 0, 0)]
         f = _get_font(rng.choice(fonts), rng.randint(15, 24))
@@ -391,6 +438,38 @@ def _synth_text_background(rng: random.Random, np_rng: np.random.Generator, cata
         while y < h - 18:
             d.text((rng.randint(6, 18), y), random_vietnamese_line(rng, min_words=3, max_words=7), fill=ink, font=f)
             y += rng.randint(22, 34)
+    elif mode == "special_display_text":
+        # Hard-negative: Tiêu đề cỡ lớn cách điệu, câu thơ in nghiêng đậm, chữ số viền lớn hoặc ký tự đặc biệt !@#$%^&&**( (KHÔNG PHẢI ẢNH!)
+        f_pool = (catalog[(1, 1, 1)] or []) + (catalog[(0, 1, 0)] or []) + (catalog[(1, 0, 1)] or [])
+        f_big = _get_font(rng.choice(f_pool or catalog[(1, 0, 0)]), rng.randint(24, 44))
+        spec_txt = rng.choice([
+            random_vietnamese_line(rng, 2, 4).upper(),
+            f"!@#$%^&&**( {rng.randint(10, 99)}",
+            str(rng.randint(1, 99)),
+            f"« {random_vietnamese_line(rng, 2, 4)} »",
+        ])
+        d.text((rng.randint(8, 22), max(6, h // 2 - 20)), spec_txt, fill=ink, font=f_big)
+    elif mode == "shadow_finger_crescent":
+        # Hard-negative: Vệt bóng đổ đen, vành bóng ngón tay hoặc góc giấy tối đen sát rìa trang (KHÔNG PHẢI ẢNH!)
+        arr_sh = np.full((h, w), bg, dtype=np.float32)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        cx_s = rng.choice([0.0, float(w)])
+        cy_s = rng.uniform(0.15 * h, 0.85 * h)
+        rx_s, ry_s = rng.uniform(0.25 * w, 0.55 * w), rng.uniform(0.25 * h, 0.55 * h)
+        dist = np.sqrt(((xx - cx_s) / rx_s) ** 2 + ((yy - cy_s) / ry_s) ** 2)
+        ring = np.exp(-((dist - 1.0) ** 2) / 0.04) * rng.uniform(95, 185)
+        core = (dist < 1.0).astype(np.float32) * rng.uniform(40, 140)
+        arr_sh = np.clip(arr_sh - np.maximum(ring, core), 12, 255).astype(np.uint8)
+        return apply_camera_optics(arr_sh, rng, np_rng, max_skew_deg=2.5)
+    elif mode == "adjacent_gutter_text":
+        # Hard-negative: Vệt đen gáy sách + chữ bị cắt của trang bên cạnh
+        gx_bar = rng.choice([rng.randint(8, 28), w - rng.randint(12, 30)])
+        d.rectangle([gx_bar - 4, 0, gx_bar + 4, h], fill=rng.randint(15, 65))
+        fonts = catalog[(1, 0, 0)] or catalog[(0, 0, 0)]
+        f = _get_font(rng.choice(fonts), rng.randint(14, 20))
+        for yy_g in range(10, h - 16, rng.randint(22, 30)):
+            tx_g = 2 if gx_bar < w // 2 else gx_bar + 8
+            d.text((tx_g, yy_g), random_vietnamese_line(rng, 1, 2)[:5], fill=ink, font=f)
     elif mode == "table_corner":
         d.rectangle([10, 10, w - 10, h - 10], outline=ink, width=2)
         d.line([(w // 2, 10), (w // 2, h - 10)], fill=ink, width=1)
@@ -450,6 +529,8 @@ def main():
     parser.add_argument("--val-per-class", type=int, default=80)
     parser.add_argument("--epochs", type=int, default=14)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--run-name", type=str, default="02_Visual_Asset_Net")
+    parser.add_argument("--save-every-epoch", action="store_true")
     parser.add_argument("--out", type=str, default=os.path.join(PROJECT_ROOT, "models", "unified_visual_asset_net.pth"))
     args = parser.parse_args()
 
@@ -464,6 +545,14 @@ def main():
     X_tr, y_tr, X_va, y_va = build_dataset(args.train_per_class, args.val_per_class)
     print(f"Dataset ready: train={len(X_tr)}, val={len(X_va)} (5 classes: {VISUAL_ASSET_CLASSES})", flush=True)
 
+    exporter = TrainingArtifactExporter(
+        PROJECT_ROOT,
+        args.run_name,
+        args_dict={"arch": "UnifiedVisualAssetNet", "params": n_params, "epochs": args.epochs, "batch_size": args.batch_size, "lr": 1e-3, "train_samples": len(X_tr), "val_samples": len(X_va), "device": str(device)},
+        class_names=list(VISUAL_ASSET_CLASSES),
+        save_every_epoch=args.save_every_epoch,
+    )
+
     tr_loader = DataLoader(TensorDataset(X_tr, y_tr), batch_size=args.batch_size, shuffle=True)
     va_loader = DataLoader(TensorDataset(X_va, y_va), batch_size=args.batch_size, shuffle=False)
 
@@ -474,6 +563,8 @@ def main():
     best_acc = 0.0
     best_per_cls = {}
     best_state = None
+    best_probs_np = None
+    best_tgts_np = None
     for ep in range(1, args.epochs + 1):
         model.train()
         tot_loss, n_seen = 0.0, 0
@@ -489,27 +580,41 @@ def main():
         sched.step()
 
         model.eval()
-        all_preds, all_tgts = [], []
+        all_probs, all_tgts = [], []
+        val_loss_sum, val_seen = 0.0, 0
         with torch.inference_mode():
             for bx, by in va_loader:
-                bx = bx.to(device)
-                all_preds.append(model(bx).argmax(dim=1).cpu())
+                bx, by_d = bx.to(device), by.to(device)
+                logits = model(bx)
+                val_loss_sum += float(crit(logits, by_d).item()) * bx.size(0)
+                val_seen += bx.size(0)
+                all_probs.append(torch.softmax(logits, dim=1).cpu())
                 all_tgts.append(by)
-        preds = torch.cat(all_preds)
+        probs_t = torch.cat(all_probs, dim=0)
+        preds = probs_t.argmax(dim=1)
         tgts = torch.cat(all_tgts)
         acc = float((preds == tgts).float().mean().item())
         per_cls = {}
         for ci, cname in enumerate(VISUAL_ASSET_CLASSES):
             m = tgts == ci
             per_cls[cname] = round(float((preds[m] == ci).float().mean().item()) * 100.0, 2) if m.any() else 100.0
+        tr_loss = round(tot_loss / max(1, n_seen), 4)
+        va_loss = round(val_loss_sum / max(1, val_seen), 4)
         print(
-            f"  [VisualAsset] Ep {ep:02d}/{args.epochs} | loss={tot_loss / max(1, n_seen):.4f} | "
+            f"  [VisualAsset] Ep {ep:02d}/{args.epochs} | loss={tr_loss:.4f} | val_loss={va_loss:.4f} | "
             f"val_acc={acc * 100:.2f}% | {per_cls}",
             flush=True,
+        )
+        exporter.log_epoch(
+            ep,
+            {"train_loss": tr_loss, "val_loss": va_loss, "val_acc_pct": round(acc * 100.0, 2), **{f"{k}_pct": v for k, v in per_cls.items()}},
+            model=model,
         )
         if acc >= best_acc:
             best_acc = acc
             best_per_cls = per_cls
+            best_probs_np = probs_t.numpy()
+            best_tgts_np = tgts.numpy()
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
     if best_state is not None:
@@ -527,10 +632,14 @@ def main():
         "state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
     }
     torch.save(ckpt, args.out)
+    if best_probs_np is not None and best_tgts_np is not None:
+        sample_imgs = [(X_va[i, 0].numpy() * 255.0).clip(0, 255).astype(np.uint8) for i in range(min(16, len(X_va)))]
+        exporter.finalize_classification(best_tgts_np, best_probs_np, list(VISUAL_ASSET_CLASSES), sample_images=sample_imgs)
+    exporter.record_best_weight(args.out)
     log_path = os.path.join(PROJECT_ROOT, "models", "unified_visual_asset_net_log.json")
     with open(log_path, "w", encoding="utf-8") as f:
-        json.dump(metrics | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1)}, f, indent=2)
-    print(f"✓ Saved {args.out} ({n_params/1e6:.2f}M params) in {time.time() - t0:.1f}s | ValAcc={best_acc*100:.2f}%", flush=True)
+        json.dump(metrics | {"params": n_params, "elapsed_sec": round(time.time() - t0, 1), "epoch_history": exporter.history}, f, indent=2)
+    print(f"✓ Saved {args.out} ({n_params/1e6:.2f}M params) in {time.time() - t0:.1f}s | ValAcc={best_acc*100:.2f}% | Artifacts -> {exporter.run_dir}", flush=True)
 
 
 if __name__ == "__main__":

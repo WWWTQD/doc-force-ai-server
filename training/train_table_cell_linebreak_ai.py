@@ -162,25 +162,47 @@ def _synth_pair(rng: random.Random) -> Tuple[np.ndarray, int]:
 
     scenario = rng.choices(
         [
-            "bullet_new",        # 1: - Item A ... \n - Item B (or + Sub-item)
-            "bullet_wrap",       # 0: - Item A wraps onto line 2 without bullet
-            "num_new",           # 1: 1. ... \n 2. ...
-            "colon_new",         # 1: Gửi về mail BTC: \n email / để: / + item
-            "sent_short_new",    # 1: ...chương trình. (short line) \n Câu mới độc lập
-            "time_date_new",     # 1: 07h00p \n 10/08/2025
-            "large_vgap_new",    # 1: Extra vertical spacing between two thoughts in cell
-            "email_standalone",  # 1: email / url line separated from label or next word
-            "header_wrap",       # 0: Wrapped 2-line column header ("Họ, chữ đệm" + "và tên")
-            "narrow_col_wrap",   # 0: Wrapped narrow column ("Đặt tên" + "team," + "slogan.")
-            "body_wrap",         # 0: Normal full-width wrapped sentence inside cell
+            "bullet_new",           # 1: - Item A ... \n - Item B (or + Sub-item)
+            "bullet_wrap",          # 0: - Item A wraps onto line 2 without bullet
+            "num_new",              # 1: 1. ... \n 2. ...
+            "colon_new",            # 1: Gửi về mail BTC: \n email / để: / + item
+            "sent_short_new",       # 1: ...chương trình. (short line) \n Câu mới độc lập
+            "time_date_new",        # 1: 07h00p \n 10/08/2025
+            "large_vgap_new",       # 1: Extra vertical spacing between two thoughts in cell
+            "email_standalone",     # 1: email / url line separated from label or next word
+            "stacked_list_new",     # 1: Chúa nhật \n Thứ hai \n Thứ ba (danh sách mục ngắn không gạch đầu dòng!)
+            "centered_stack_new",   # 1: Cao, gầy \n hoặc \n vừa người. (căn giữa nhiều dòng riêng trong ô bảng!)
+            "header_wrap",          # 0: Wrapped 2-line column header ("Họ, chữ đệm" + "và tên")
+            "narrow_col_wrap",      # 0: Wrapped narrow column ("Đặt tên" + "team," + "slogan.")
+            "body_wrap",            # 0: Normal full-width wrapped sentence inside cell
             "hanging_bullet_wrap",  # 0: "- Mỗi đội..." followed by indented continuation
         ],
-        weights=[15, 16, 8, 10, 8, 9, 8, 6, 10, 12, 14, 10],
+        weights=[13, 14, 7, 9, 8, 8, 7, 5, 13, 12, 9, 10, 12, 9],
         k=1,
     )[0]
 
     is_hdr = False
-    if scenario == "bullet_new":
+    if scenario == "stacked_list_new":
+        # Danh sách các mục ngắn xếp dọc trong 1 ô bảng không cần dấu gạch đầu dòng (vd: Chúa nhật\nThứ hai\nThứ ba..., hoặc danh sách tên/khoa/phòng)
+        cx0 = cell_x0 + rng.uniform(4, 18)
+        cw = cell_w * rng.uniform(0.18, 0.58)
+        nx0 = cell_x0 + rng.uniform(4, 18)
+        nw = cell_w * rng.uniform(0.18, 0.62)
+        vgap = lh * rng.uniform(0.10, 0.65)
+        ct = rng.choice(["Chúa nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Nguyễn Văn A", "Kế toán", "Nhân sự", "Màu lai nóng:", "Vừa đủ rộng"])
+        nt = rng.choice(["Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Trần Thị B", "Kinh doanh", "Kỹ thuật", "Hành chính", "Màu lai lạnh:"])
+        label = 1
+    elif scenario == "centered_stack_new":
+        # Các dòng ngắn căn giữa xếp chồng trong ô bảng (vd: "Cao, gầy\nhoặc\nvừa người.", "Vui vẻ, cởi mở,\nphóng khoáng,\nnhiệt tình.")
+        cw = cell_w * rng.uniform(0.24, 0.72)
+        nw = cell_w * rng.uniform(0.24, 0.72)
+        cx0 = cell_x0 + (cell_w - cw) * 0.5 + rng.uniform(-6.0, 6.0)
+        nx0 = cell_x0 + (cell_w - nw) * 0.5 + rng.uniform(-6.0, 6.0)
+        vgap = lh * rng.uniform(0.12, 0.60)
+        ct = rng.choice(["Cao, gầy", "hoặc", "Trắng, hồng,", "xanh, vàng nhẹ,", "Vui vẻ, cởi mở,", "phóng khoáng,", "Kẻ ngang,", "Trắng hoặc", "Vừa người,"])
+        nt = rng.choice(["hoặc", "vừa người.", "xanh, vàng nhẹ,", "đỏ cam.", "phóng khoáng,", "nhiệt tình.", "sọc dọc, hoa vừa", "ngăm ngăm", "hơi gầy"])
+        label = 1
+    elif scenario == "bullet_new":
         # Dòng trên là cuối ý trước (có thể dài hoặc ngắn), dòng dưới bắt đầu bằng - / + / •
         cx0 = cell_x0 + rng.uniform(4, 24)
         cw = cell_w * rng.uniform(0.25, 0.94)

@@ -1,8 +1,0 @@
-{
-  "params": 18218563,
-  "baseline_psnr": 16.17,
-  "baseline_ssim": 0.8207,
-  "val_psnr": 20.33,
-  "val_ssim": 0.9035,
-  "elapsed_sec": 1783.1
-}

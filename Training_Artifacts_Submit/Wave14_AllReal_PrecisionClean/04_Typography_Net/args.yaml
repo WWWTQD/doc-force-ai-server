@@ -1,0 +1,11 @@
+run_name: 04_Typography_Net
+started_at: 2026-12-19 19:54:56
+class_names: ['Regular', 'Bold']
+dataset: AllReal_Wave14_UpperAndStyle(real..real11)
+arch: UnifiedTypographyNet
+params: 12510633
+epochs: 7
+lr: 0.00012
+train: 4200
+val: 720
+test: 720

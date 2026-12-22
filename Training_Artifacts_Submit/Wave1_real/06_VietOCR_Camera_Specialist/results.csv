@@ -1,0 +1,5 @@
+﻿epoch,train_loss,val_cer_pct,char_acc_pct,diacritic_err_pct,exact_line_acc_pct
+0,,9.25,90.75,2.8,36.25
+1,0.5082,9.25,90.75,2.74,38.75
+2,0.472,9.42,90.58,2.4,38.75
+3,0.4581,9.87,90.13,2.8,36.25

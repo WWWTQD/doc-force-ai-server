@@ -1,0 +1,12 @@
+run_name: 05_Document_Layout_Net
+started_at: 2026-12-15 20:33:58
+class_names: ['0_deg', '90_deg', '180_deg', '270_deg']
+dataset: real10
+arch: UnifiedDocumentLayoutNet
+params: 9439053
+epochs: 6
+lr: 0.0003
+train_patches: 2752
+val_patches: 432
+test_patches: 432
+device: cpu

@@ -1,0 +1,13 @@
+run_name: 02_Visual_Asset_Net
+started_at: 2026-12-20 20:59:22
+class_names: []
+dataset: AllReal(real..real11)_Wave16_TitleCaptionNeg
+arch: UnifiedVisualAssetNet
+params: 11790373
+epochs: 8
+batch_size: 32
+lr: 0.00016
+classes: ['background_text', 'logo_stamp', 'photo_image', 'chart_diagram', 'signature']
+train_samples: 1325
+val_samples: 350
+test_samples: 350

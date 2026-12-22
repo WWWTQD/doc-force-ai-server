@@ -1,0 +1,11 @@
+run_name: 05_Document_Layout_Net
+started_at: 2026-12-19 20:15:27
+class_names: ['0_deg', '90_deg', '180_deg', '270_deg']
+dataset: AllReal_Wave14_LayoutAnd4Align
+arch: UnifiedDocumentLayoutNet
+params: 9439053
+epochs: 5
+lr: 0.00016
+train_patches: 2848
+val_patches: 704
+test_patches: 724

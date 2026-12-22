@@ -1,0 +1,16 @@
+run_name: 01_Restoration_UNet
+started_at: 2026-12-21 20:27:08
+class_names: []
+dataset: AllReal(real..real11)_Wave18_DebrisAndPhotoSharp
+arch: DocumentRestorationUNet_DeepUnfreeze
+params: 18218563
+trainable_params: 16896195
+epochs: 2
+batch_size: 4
+lr_enc: 7e-06
+lr_mid: 1.5e-05
+lr_dec: 2.2e-05
+loss: DocumentCleanLoss
+train_patches: 165
+val_patches: 44
+test_patches: 44

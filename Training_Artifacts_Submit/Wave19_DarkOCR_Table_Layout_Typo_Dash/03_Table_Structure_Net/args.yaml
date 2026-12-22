@@ -1,0 +1,12 @@
+run_name: 03_Table_Structure_Net
+started_at: 2026-12-22 18:06:51
+class_names: ['Wrap_Same_Line', 'Newline_Or_Indent']
+dataset: AllReal(real..real11)_Wave19_DarkTables+CellIndentLineBreak
+arch: UnifiedTableStructureNet
+params: 5039348
+epochs: 6
+batch_size: 8
+lr: 0.00014
+train_samples: 357
+val_samples: 95
+test_samples: 101

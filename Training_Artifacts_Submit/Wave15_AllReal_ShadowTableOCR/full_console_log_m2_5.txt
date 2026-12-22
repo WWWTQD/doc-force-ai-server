@@ -1,0 +1,47 @@
+=== WAVE 15 SHADOW-FIRST CLEANING, MULTI-TABLE & HIGH-ACC OCR | 11 datasets | device=cpu ===
+
+=== [Wave15 ShadowTableOCR] Model #2: UnifiedVisualAssetNet (11.79M) ===
+  [Model2 Base] val_loss=0.1968 | val_acc=93.71%
+  [Model2 Ep01] loss=0.1651 | val_loss=0.1714 | val_acc=96.29%
+  [Model2 Ep02] loss=0.1014 | val_loss=0.1867 | val_acc=96.00%
+  [Model2 Ep03] loss=0.0853 | val_loss=0.1835 | val_acc=95.43%
+  [Model2 Ep04] loss=0.0833 | val_loss=0.1876 | val_acc=95.71%
+  [Model2 Ep05] loss=0.0760 | val_loss=0.1841 | val_acc=96.00%
+  [Model2 Ep06] loss=0.0780 | val_loss=0.1888 | val_acc=95.14%
+  [Model2 Ep07] loss=0.0753 | val_loss=0.1928 | val_acc=96.29%
+  [Model2 Ep08] loss=0.0752 | val_loss=0.1877 | val_acc=96.00%
+  [Model2 TEST] test_acc=96.29% | improved=True
+
+=== [Wave15 ShadowTableOCR] Model #3: UnifiedTableStructureNet (5.04M) ===
+  [Model3 Base] pixel_F1=87.45% | GridExact=95.83% | FP=0.00% | DivRec=87.5% | TwoTblSplit=62.5%
+  [Model3 Ep01] loss=0.5307 | pixel_F1=87.60% | GridExact=95.83% | FP=0.00% | DivRec=87.5% | TwoTblSplit=100.0%
+  [Model3 Ep02] loss=0.5187 | pixel_F1=88.97% | GridExact=95.83% | FP=0.00% | DivRec=91.7% | TwoTblSplit=100.0%
+  [Model3 Ep03] loss=0.4984 | pixel_F1=88.00% | GridExact=95.83% | FP=0.00% | DivRec=91.7% | TwoTblSplit=100.0%
+  [Model3 Ep04] loss=0.5148 | pixel_F1=89.74% | GridExact=95.83% | FP=0.00% | DivRec=83.3% | TwoTblSplit=100.0%
+  [Model3 Ep05] loss=0.4961 | pixel_F1=88.36% | GridExact=95.83% | FP=0.00% | DivRec=95.8% | TwoTblSplit=100.0%
+  [Model3 Ep06] loss=0.4775 | pixel_F1=89.52% | GridExact=100.00% | FP=0.00% | DivRec=70.8% | TwoTblSplit=100.0%
+  [Model3 Ep07] loss=0.4682 | pixel_F1=90.04% | GridExact=100.00% | FP=0.00% | DivRec=83.3% | TwoTblSplit=100.0%
+  [Model3 Ep08] loss=0.4562 | pixel_F1=90.39% | GridExact=100.00% | FP=0.00% | DivRec=79.2% | TwoTblSplit=100.0%
+  [Model3 TEST] pixel_F1=84.32% | GridExact=100.00% | FP=0.00% | DivRec=100.0% | TwoTblSplit=100.0% | CellLB=99.90%/99.93% | RealTSR_F1=51.18% | improved=True
+
+=== [Wave15 ShadowTableOCR] Model #4: UnifiedTypographyNet (12.51M) ===
+  [Model4 Base] Bold=97.78% | Italic=99.44% | Underline=99.58% | Serif=99.72% | SizeMAE=1.61pt
+  [Model4 Ep01] loss=1.0395 | Bold=98.19% | Italic=99.31% | Underline=99.58% | Serif=99.17% | SizeMAE=1.61pt
+  [Model4 Ep02] loss=0.9178 | Bold=98.19% | Italic=98.47% | Underline=99.58% | Serif=99.72% | SizeMAE=1.60pt
+  [Model4 Ep03] loss=0.8418 | Bold=98.06% | Italic=99.17% | Underline=99.31% | Serif=99.58% | SizeMAE=1.59pt
+  [Model4 Ep04] loss=0.8131 | Bold=98.19% | Italic=99.31% | Underline=99.44% | Serif=99.86% | SizeMAE=1.58pt
+  [Model4 Ep05] loss=0.7501 | Bold=98.33% | Italic=99.17% | Underline=99.58% | Serif=99.86% | SizeMAE=1.56pt
+  [Model4 Ep06] loss=0.7207 | Bold=98.33% | Italic=99.17% | Underline=99.58% | Serif=99.86% | SizeMAE=1.57pt
+  [Model4 Ep07] loss=0.7081 | Bold=98.19% | Italic=99.31% | Underline=99.58% | Serif=99.86% | SizeMAE=1.57pt
+  [Model4 TEST] Bold=97.78% | Italic=99.31% | Underline=99.31% | Serif=99.31% | SizeMAE=1.49pt | improved=True
+
+=== [Wave15 ShadowTableOCR] Model #5: UnifiedDocumentLayoutNet (9.44M) ===
+  [Model5 Base] patch_val=97.59% | real_page_val=98.44%
+  [Model5 Ep01] loss=0.1258 | patch_val=97.59% | real_page_val=97.92%
+  [Model5 Ep02] loss=0.0967 | patch_val=97.87% | real_page_val=97.92%
+  [Model5 Ep03] loss=0.0862 | patch_val=97.87% | real_page_val=98.44%
+  [Model5 Ep04] loss=0.0787 | patch_val=97.44% | real_page_val=97.92%
+  [Model5 Ep05] loss=0.0748 | patch_val=97.30% | real_page_val=97.92%
+  [Model5 TEST] OrientPatch=96.02% | OrientPage=97.50% | Grouping=100.00%/100.00% | Indent=100.00%/100.00% (MAE=0.18pt) | improved=True
+
+=== HOAN TAT WAVE 15 SHADOW-TABLE-OCR (62.9 phut) ===

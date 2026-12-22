@@ -1,0 +1,136 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  95.5% |  DIFF | 4. Phần tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+002 |  97.6% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+003 |  88.9% |   OK  | hội khoa học đặc biệt chú trong sứ dụng những phư  ==>  hội khoa học đặc biệt chú trong sứ dụng những phư
+004 |  94.7% |  DIFF | Trong tác phẩm Chủ nghĩa xã hội từ không tương đệ ..  ==>  Trong tác phẩm Chủ nghĩa xã hội từ không tương đệ:.
+005 |  95.5% |  DIFF | hửu, thành viên, cổ đòng cử đại diện.  ==>  hừu, thành viên, cổ đòng cử đại diện.
+006 |  94.5% |   OK  | cờ Tiêu chuân và điều kiện khác do Điều lệ công tị quy định.  ==>  cờ Tiêu chuân và điều kiện khác do Điều lệ công tị quy định.
+007 |  68.4% |   OK  | Kế toán theo cơ sở tiền  ==>  Kế toán theo cơ sở tiền
+008 |  92.2% |  DIFF | Mua hàng hóa, V.v.  ==>  Mua hàng hóa, V.N.
+009 |  54.3% |   OK  | Ghi nhận và ảnh hưởng  ==>  Ghi nhận và ảnh hưởng
+010 |  95.6% |   OK  | khoán đồn tích vào cuối kỳ kế toán khi lập báo cáo tài chính.  ==>  khoán đồn tích vào cuối kỳ kế toán khi lập báo cáo tài chính.
+011 |  61.2% |   OK  | Tài sản 1 Doanh thu 1  ==>  Tài sản 1 Doanh thu 1
+012 |  60.5% |   OK  | hàng hay cung cấp dịch  ==>  hàng hay cung cấp dịch
+013 |  88.7% |   OK  | phản ánh số biến động giảm, và ngược lại.  ==>  phản ánh số biến động giảm, và ngược lại.
+014 |  96.8% |   OK  | 3. Thực hiện dịch vụ cho khách hảng đã thu bằng tiền mặt: 80.000  ==>  3. Thực hiện dịch vụ cho khách hảng đã thu bằng tiền mặt: 80.000
+015 |  96.7% |  DIFF | Hai bên (hai phần) của tài khoản. Tài khoản phản ánh sự biến động  ==>  Hai bên (nai phần) của tài khoản. Tài khoản phản ánh sự biến động
+016 |  96.4% |  DIFF | I. Rút tiền gửi ngân hàng về nhập quỹ tiền mặt: 70.000  ==>  1. Rút tiền gửi ngân hàng về nhập quỹ tiền mặt: 70.000
+017 |  97.8% |  DIFF | biển động tăng, giảm này. Mỗi phần cũng cần có tên riêng, cụ thể:  ==>  biến động tăng, giảm này. Mỗi phần cũng cần có tên riêng, cụ thể:
+018 |  56.5% |   OK  | đường cuối kỳ trước  ==>  đường cuối kỳ trước
+019 |  68.3% |   OK  | chưa thanh toán  ==>  chưa thanh toán
+020 |  97.3% |   OK  | d. Phương pháp kiểm kê định kỳ ghi nhận giá vốn ngay tại thơi điểm  ==>  d. Phương pháp kiểm kê định kỳ ghi nhận giá vốn ngay tại thơi điểm
+021 |  65.9% |   OK  | Số tiền:......  ==>  Số tiền:......
+022 |  84.5% |   OK  | Xuất kho hàng hóa giao cho đơn vị vận chuyển  ==>  Xuất kho hàng hóa giao cho đơn vị vận chuyển
+023 |  96.8% |   OK  | c. Phương pháp kiểm kê định kỳ lảm cho khối lượng công việc của kẻ  ==>  c. Phương pháp kiểm kê định kỳ lảm cho khối lượng công việc của kẻ
+024 |  67.8% |   OK  | Giá vốn hàng bán 200 bộ quần áo  ==>  Giá vốn hàng bán 200 bộ quần áo
+025 |  77.5% |  DIFF | qua trời chiêm bao  ==>  qua trời chiêm bao...
+026 |  89.2% |   OK  | loài có tiếng kêu khác nhau, Bây giờ tôi gọi con  ==>  loài có tiếng kêu khác nhau, Bây giờ tôi gọi con
+027 |  91.6% |  DIFF | chân cô Một hơi ấm mạnh mẽ từ lòng bàn tay anh  ==>  chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh
+028 |  89.4% |   OK  | đều nằm trong tốc độ chung của một guồng quay;  ==>  đều nằm trong tốc độ chung của một guồng quay;
+029 |  71.0% |  DIFF | Lời phán truyền cô ngôn đang vọng  ==>  Lời phán truyền vô ngôn đang vọng
+030 |  87.4% |  DIFF | Dang lơ lửng trong cái chao mình làng vắng  ==>  Đang lơ lửng trong cái chao mình làng vắng
+031 |  85.2% |   OK  | Gặp giữa vĩa Tâng Ký ức  ==>  Gặp giữa vĩa Tâng Ký ức
+032 |  91.7% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+033 |  89.9% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+034 |  88.9% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+035 |  88.6% |   OK  | Chúc mọi người an lành, tâm hồn thảnh thơi, vợ  ==>  Chúc mọi người an lành, tâm hồn thảnh thơi, vợ
+036 |  89.7% |   OK  | nhà chung cho thơ ca xướng họa. Một vườn hoa thơ  ==>  nhà chung cho thơ ca xướng họa. Một vườn hoa thơ
+037 |  93.7% |  DIFF | với thơ như thế nào, để mọi người, nhìn ngắm thương  ==>  với thơ như thế nào, để mọi người, nhin ngắm thương
+038 |  97.8% |  DIFF | Cường cũng mê thơ ca không thua gi nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+039 |  96.2% |  DIFF | chí, có khả năng nhận biết và yệu mến Thiên Chứa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+040 |  97.8% |   OK  | Chúa dạy cho thấy con người cao cả hơn mọi loài trên mặt đất (MV 16;  ==>  Chúa dạy cho thấy con người cao cả hơn mọi loài trên mặt đất (MV 16;
+041 |  97.7% |  DIFF | phúc bất diệt của mình, có khả năng yệu thương kết hợp với nhau như  ==>  phúc bất diệt của mình, có khả năng yêu thương kết hợp với nhau như
+042 |  97.5% |   OK  | phúc bất diệt của mình, có khả năng yệu thương kết hợp với nhau như  ==>  phúc bất diệt của mình, có khả năng yệu thương kết hợp với nhau như
+043 |  96.2% |   OK  | ngay lúc này, ở đây.. để mời gọi tôi nhập cuộc với Ngài.  ==>  ngay lúc này, ở đây.. để mời gọi tôi nhập cuộc với Ngài.
+044 |  97.3% |  DIFF | Thể nhưng con người đã tự hủy hoại phẩm giá mình Tình cảnh  ==>  Thế nhưng con người đã tự hủy hoại phẩm giá mình, Tình cảnh
+045 |  97.7% |  DIFF | Chúa đã làm người để cắn đưa ta vào cuộc sống hiệp thông với Thiên  ==>  Chúa đã làm người để dẫn đưa ta vào cuộc sống hiệp thông với Thiên
+046 |  91.5% |   OK  | ai được, nếu không phải là với chúng con, những người  ==>  ai được, nếu không phải là với chúng con, những người
+047 |  97.5% |  DIFF | người (nhân phẩm), Chính phẩm giá ấy khiến mọi người đều bình  ==>  người (nhân phẩm). Chính phẩm giá ấy khiến mọi người đều bình
+048 |  97.8% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+049 |  88.5% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+050 |  89.2% |  DIFF | đổn phận của họ trước nạn thất nghiệp và cách riêng  ==>  bổn phận của họ trước nạn thất nghiệp và cách riêng
+051 |  88.9% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+052 |  96.4% |  DIFF | 1. Yêu thương ai là quan: lâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+053 |  97.2% |   OK  | Có thể tổ chức rước dầu mới trước Thánh lễ Tiệc ly hay vào thời gian  ==>  Có thể tổ chức rước dầu mới trước Thánh lễ Tiệc ly hay vào thời gian
+054 |  87.2% |   OK  | thầy giảng, tử đạo 26/06/1838.  ==>  thầy giảng, tử đạo 26/06/1838.
+055 |  97.7% |   OK  | Thương khó, đi đàng Thánh giá, suy gắm các sự thương khó  ==>  Thương khó, đi đàng Thánh giá, suy gắm các sự thương khó
+056 |  93.0% |  DIFF | trình bảy nghỉ thức đó nhu là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+057 |  96.8% |   OK  | Long), Linh mục, tử đạo 03/07/1838.  ==>  Long), Linh mục, tử đạo 03/07/1838.
+058 |  97.3% |  DIFF | 4 Dầu mói được làm phép và hiến Thánh, sẽ được cung kính đua tới  ==>  4 Dầu mới được làm phép và hiến Thánh, sẽ được cung kính đưa tới
+059 |  91.0% |  DIFF | thù và những hiệu năng của ngôn ngữ biểu tượng: (tt)  ==>  thù và những hiệu năng của ngôn ngữ biểu tượng. (tt)
+060 |  64.6% |  DIFF | không phải là khu nghỉ mát mà  ==>  không phải là khu nghi mát mà
+061 |  77.8% |   OK  | Tuổi Thanh xuân gian khổ suốt quãng dài  ==>  Tuổi Thanh xuân gian khổ suốt quãng dài
+062 |  64.7% |   OK  | để giúp phát triển ơn gọi  ==>  để giúp phát triển ơn gọi
+063 |  54.4% |  DIFF | (tin + cân) * 9^2 = 319%  ==>  (tin + cân) # 942 - 319%
+064 |  63.3% |   OK  | Đâu là nết xấu then chốt ta  ==>  Đâu là nết xấu then chốt ta
+065 |  86.2% |  DIFF | 8.5. Dáng hồng nho nhỏ thật dễ thương  ==>  8.5. Dáng hông nho nhỏ thật dễ thương
+066 |  90.5% |   OK  | Một hình bóng trong lòng đã ghi khắc  ==>  Một hình bóng trong lòng đã ghi khắc
+067 |  88.6% |  DIFF | 1.1. về những hành vi có suy nghĩ của  ==>  1.1. về những hành vì có suy nghĩ của
+068 |  77.7% |   OK  | cứu thoát về chính trị hay xã  ==>  cứu thoát về chính trị hay xã
+069 |  60.2% |  DIFF | Những: !@#$%^&&**( #80 )  ==>  -Những: !@#$%^&&**( #80 )
+070 |  59.4% |   OK  | được tạo ra từ nội  ==>  được tạo ra từ nội
+071 |  37.1% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+072 |  42.0% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+073 |  73.9% |   OK  | xây dựng luận chứng kính  ==>  xây dựng luận chứng kính
+074 |  78.1% |   OK  | Lên: !@#$%^&&**( #62 )  ==>  Lên: !@#$%^&&**( #62 )
+075 |  74.2% |  DIFF | Ký hiệu: !@#$%^&*() - Mã #419 (100%)  ==>  Ký, hiệu: !@#$%^&*() - Mã #419 (100%)
+076 |  96.6% |  DIFF | Hình 2.2: Hệ thống điều khiển tích hợp GSC1000-C  ==>  Hình 2.2: Hệ thống điều khiển tích hợp GSC1000-c
+077 |  73.4% |  DIFF | 7.6. ty và người có liên quan  ==>  -7.6..ty. và người có liên quan
+078 |  66.4% |   OK  | Đoạn văn thụt đầu dòng  ==>  Đoạn văn thụt đầu dòng
+079 |  70.0% |   OK  | nhiệm cá nhân khi thực hiện  ==>  nhiệm cá nhân khi thực hiện
+080 |  75.2% |   OK  | Ký tự: !@#$%^&&**( 64% )  ==>  Ký tự: !@#$%^&&**( 64% )
+081 |  85.7% |  DIFF | xây dựng mô hình trồng cây gây rừng  ==>  xây dựng mô hình trựng cây gây rừng
+082 |  70.0% |  DIFF | (nghiên + như) * 8^2 = 75%  ==>  (nghiên + như) # 8*2 * 75%
+083 |  81.1% |   OK  | [THUỘC #32] Giá: $536 & 7%  ==>  [THUỘC #32] Giá: $536 & 7%
+084 |  69.8% |  DIFF | Tại sao tự áo và trách  ==>  Tại sao từ áo và trách
+085 |  91.1% |   OK  | Chịu trách nhiệm xuất bản: (175 mm)  ==>  Chịu trách nhiệm xuất bản: (175 mm)
+086 |  65.2% |  DIFF | (gis + cả) * 2^2 = 164%  ==>  (gis + cả) # 2*2 # 164%
+087 |  84.5% |  DIFF | 9.1. tiếng Hy lạp (quen gọi là bản  ==>  9 1, tiếng Hy lạp (quen gọi là bản
+088 |  96.9% |  DIFF | 8.3. chuyển từ ngành học Công thôn sang Lâm  ==>  8.3, chuyển từ ngành học Công thôn sang Lâm
+089 |  81.6% |   OK  | Chúa trên đời ta và (318 kV)  ==>  Chúa trên đời ta và (318 kV)
+090 |  84.0% |   OK  | nhân sự bước đầu không ổn lắm.  ==>  nhân sự bước đầu không ổn lắm.
+091 |  84.1% |  DIFF | chủ nghĩa xã hội không tưởng thành  ==>  chư nghĩa xã hội không tương thành
+092 |  70.4% |   OK  | !@#$%^&&**( Tự ngả )  ==>  !@#$%^&&**( Tự ngả )
+093 |  96.2% |   OK  | những điều nhỏ bé hằng ngày, bạn sẽ (271 kg)  ==>  những điều nhỏ bé hằng ngày, bạn sẽ (271 kg)
+094 |  75.1% |  DIFF | 3.6. bị văn phỏng chưa trả  ==>  3.6. bị văn phống chưa trị
+095 |  73.8% |   OK  | đôi bóng đầy thương nhớ  ==>  đôi bóng đầy thương nhớ
+096 |  90.6% |   OK  | Biển cuối chiều mưa rơi (70 kg)  ==>  Biển cuối chiều mưa rơi (70 kg)
+097 |  50.6% |  DIFF | !@#$%^&&**(  ==>  !@#$%^&&**( ;
+098 |  86.8% |   OK  | 8.5. bán trong kỳ  ==>  8.5. bán trong kỳ
+099 |  97.8% |   OK  | doanh thu dồn tích đến báo cáo tài chính  ==>  doanh thu dồn tích đến báo cáo tài chính
+100 |  59.9% |   OK  | e ấp trên môi bao  ==>  e ấp trên môi bao
+101 |  82.6% |   OK  | lưu giữ dưới hình thức điện tử  ==>  lưu giữ dưới hình thức điện tử
+102 |  71.0% |  DIFF | (yệu + chép) * 5^3 = 426%  ==>  (yệu + chép) # 5*3 # 426%
+103 |  78.4% |  DIFF | (nhất + phát) * 3^3 = 169%  ==>  (nhật + phát) # 3^3 # 169%
+104 |  93.1% |   OK  | va nghĩa vụ tài sán khác của công  ==>  va nghĩa vụ tài sán khác của công
+105 |  97.7% |   OK  | Hương Phú; Nam Đông (207 kV)  ==>  Hương Phú; Nam Đông (207 kV)
+106 |  79.8% |   OK  | Trong dòng người  ==>  Trong dòng người
+107 |  63.7% |  DIFF | dựng của Chúa. Xin giứp  ==>  rưng.cưa Chúa. Xin giấp
+108 |  97.7% |   OK  | thiết bị văn phỏng chưa trả tiền người  ==>  thiết bị văn phỏng chưa trả tiền người
+109 |  65.9% |   OK  | không người trực.  ==>  không người trực.
+110 |  79.3% |   OK  | 6.4. nết xấu then chốt ta  ==>  6.4. nết xấu then chốt ta
+111 |  86.0% |  DIFF | đôi bóng đầy thương nhớ (373 kV)  ==>  đôi bóng đầy thương như (373 kV)
+112 |  93.1% |   OK  | ở Bạch Mã. Nhiệm vụ của Trương Cảm  ==>  ở Bạch Mã. Nhiệm vụ của Trương Cảm
+113 |  72.3% |   OK  | 8.6. 14/03/1999  ==>  8.6. 14/03/1999
+114 |  89.1% |   OK  | Xa nghiên cứu kết hợp đào tạo đã  ==>  Xa nghiên cứu kết hợp đào tạo đã
+115 |  76.6% |   OK  | Ký hiệu: !@#$%^&*() - Mã #607 (86%)  ==>  Ký hiệu: !@#$%^&*() - Mã #607 (86%)
+116 |  69.7% |  DIFF | (họ + khoản) * 4^3 = 466%  ==>  (họ # khoản) # 4*3 # 466%
+117 |  96.6% |   OK  | 3.2. Ưu và nhược điểm của trạm.. (428 kV)  ==>  3.2. Ưu và nhược điểm của trạm.. (428 kV)
+118 |  81.1% |   OK  | và mất hết bản năng sinh tồn tự  ==>  và mất hết bản năng sinh tồn tự
+119 |  91.6% |   OK  | của tài sản cổ định bữu hình (119 mm)  ==>  của tài sản cổ định bữu hình (119 mm)
+120 |  98.2% |   OK  | cầu, nội dung thực hiện và thời hạn. (148 MVA)  ==>  cầu, nội dung thực hiện và thời hạn. (148 MVA)
+121 |  66.1% |   OK  | toán có thể lảm việc  ==>  toán có thể lảm việc
+122 |  96.0% |  DIFF | Trình bày ý nghĩa của số dư nây (403 MVA)  ==>  Trinh, bày ý nghĩa của số dư nây (403 MVA)
+123 |  47.1% |   OK  | 80.000.000  ==>  80.000.000
+124 |  82.5% |  DIFF | (người + thuật) * 5^2 = 292%  ==>  (người + thuật) # 5*2 # 292%
+125 |  82.3% |   OK  | [THỂ #31] Giá: $428 & 15%  ==>  [THỂ #31] Giá: $428 & 15%
+126 |  96.9% |   OK  | MBA, GIS, máy cắt, rơ-le bảo vệ.  ==>  MBA, GIS, máy cắt, rơ-le bảo vệ.
+127 |  85.1% |   OK  | Đang tu học nước ngoài (203 mm)  ==>  Đang tu học nước ngoài (203 mm)
+128 |  85.0% |  DIFF | 8.6. sĩ có tâm hồn đa cảm,  ==>  8.6. sĩ có tám hồn đa cảm;
+129 |  59.9% |  DIFF | 2.1. vụ và tổng hợp số liệu  ==>  2.1. về và tổng hấp sự liệu
+130 |  77.6% |   OK  | 8.3. tô dùng cho ban giám đốc theo  ==>  8.3. tô dùng cho ban giám đốc theo
+131 |  55.1% |   OK  | Trong dòng người  ==>  Trong dòng người
+132 |  37.7% |   OK  | !@#$%^&&**(  ==>  !@#$%^&&**(
+133 |  61.5% |   OK  | 24/08/2009 (257 mm)  ==>  24/08/2009 (257 mm)
+134 |  97.8% |   OK  | với doanh nghiệp trong các trường hợp sau đây (114 kV)  ==>  với doanh nghiệp trong các trường hợp sau đây (114 kV)

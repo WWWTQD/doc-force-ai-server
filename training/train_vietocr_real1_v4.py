@@ -32,7 +32,8 @@ import torch
 import torch.nn.functional as F
 from PIL import Image, ImageDraw, ImageFont
 from vietocr.tool.config import Cfg
-from vietocr.tool.translate import build_model
+from vietocr.tool.translate import build_model, translate
+from training.epoch_logger import TrainingArtifactExporter
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, PROJECT_ROOT)
@@ -96,8 +97,9 @@ def synthesize_real1_ocr_sample(
     else:
         n_words = rng.randint(3, 7)
         text = random_vietnamese_line(rng, min_words=n_words, max_words=n_words, allow_upper=(rng.random() < 0.25), allow_numbering=(rng.random() < 0.22))
-    if len(text) > 48:
-        text = text[:48].strip()
+    if len(text) > 52:
+        parts_t = text[:52].split()
+        text = (" ".join(parts_t[:-1]) if len(parts_t) > 2 else text[:52]).strip()
 
     dummy = Image.new("L", (10, 10), 255)
     d = ImageDraw.Draw(dummy)
@@ -152,6 +154,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--lr", type=float, default=6e-5)
+    parser.add_argument("--run-name", type=str, default="06_OCR_Evaluation")
     args = parser.parse_args()
 
     torch.set_num_threads(min(8, os.cpu_count() or 4))
@@ -212,6 +215,13 @@ def main():
         flush=True,
     )
 
+    exporter = TrainingArtifactExporter(
+        PROJECT_ROOT,
+        args.run_name,
+        args_dict={"arch": "VietOCR_vgg_seq2seq", "params": n_params, "epochs": args.epochs, "batch_size": args.batch_size, "lr": args.lr, "train_samples": args.train_samples, "val_samples": args.val_samples, "device": str(device)},
+    )
+    exporter.log_epoch(0, {"train_loss": "", "val_cer_pct": round(base_cer * 100.0, 2), "char_acc_pct": round((1 - base_cer) * 100.0, 2), "diacritic_err_pct": round(base_der * 100.0, 2), "exact_line_acc_pct": round(base_acc * 100.0, 2)})
+
     tr_rng, tr_np = random.Random(998877), np.random.default_rng(998877)
     train_pairs = [synthesize_real1_ocr_sample(catalog, paper_textures, tr_rng, tr_np) for _ in range(args.train_samples)]
 
@@ -251,15 +261,35 @@ def main():
         sched.step()
 
         va_cer, va_der, va_acc = evaluate_cer(model, vocab, val_pairs, device)
+        tr_loss = round(ep_loss / max(1, n_b), 4)
         print(
-            f"  [VietOCR v4]  Ep {ep:02d}/{args.epochs} | loss={ep_loss/max(1,n_b):.4f} | "
+            f"  [VietOCR v4]  Ep {ep:02d}/{args.epochs} | loss={tr_loss:.4f} | "
             f"val_CER={va_cer*100:.2f}% (CharAcc={(1-va_cer)*100:.2f}%) | DER={va_der*100:.2f}% | Exact={va_acc*100:.2f}%",
             flush=True,
         )
+        exporter.log_epoch(ep, {"train_loss": tr_loss, "val_cer_pct": round(va_cer * 100.0, 2), "char_acc_pct": round((1 - va_cer) * 100.0, 2), "diacritic_err_pct": round(va_der * 100.0, 2), "exact_line_acc_pct": round(va_acc * 100.0, 2)})
         if va_cer < best_cer:
             best_cer, best_der, best_acc = va_cer, va_der, va_acc
             torch.save(model.state_dict(), out_path)
             improved = True
+
+    # Xuất ocr_metrics.csv + sample_predictions.txt (đối chiếu từng dòng GT vs AI dự đoán) + results.png
+    if os.path.isfile(out_path):
+        model.load_state_dict(torch.load(out_path, map_location=device, weights_only=False), strict=False)
+    model.eval()
+    gt_list, pred_list, conf_list = [], [], []
+    with torch.inference_mode():
+        for i in range(0, len(val_pairs), 16):
+            chunk = val_pairs[i : i + 16]
+            bx = preprocess_batch_images([c[0] for c in chunk]).to(device)
+            s_ids, probs = translate(bx, model)
+            for k, (_im, gt_t) in enumerate(chunk):
+                gt_list.append(gt_t)
+                pred_list.append(vocab.decode(s_ids[k].tolist()).strip())
+                pv = float(probs[k]) if not np.isnan(float(probs[k])) else 0.0
+                conf_list.append(max(0.0, min(1.0, pv)))
+    exporter.finalize_ocr(gt_list, pred_list, conf_list)
+    exporter.record_best_weight(out_path)
 
     log_path = os.path.join(models_dir, "vietocr_v4_real1_log.json")
     with open(log_path, "w", encoding="utf-8") as f:

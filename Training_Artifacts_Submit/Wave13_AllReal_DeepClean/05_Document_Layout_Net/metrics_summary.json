@@ -1,0 +1,14 @@
+{
+  "accuracy_pct": 96.02,
+  "macro_f1_pct": 96.09,
+  "macro_precision_pct": 96.3,
+  "macro_recall_pct": 95.88,
+  "macro_mAP_pct": 99.37,
+  "optimal_conf": 0.46,
+  "ap_per_class_pct": {
+    "0_deg": 99.5,
+    "90_deg": 99.4,
+    "180_deg": 99.53,
+    "270_deg": 99.04
+  }
+}

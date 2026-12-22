@@ -1,0 +1,12 @@
+run_name: 01_Restoration_UNet
+started_at: 2026-12-16 20:51:13
+class_names: []
+dataset: real11
+arch: DocumentRestorationUNet
+params: 18218563
+epochs: 4
+lr: 0.0001
+train_patches: 150
+val_patches: 148
+test_patches: 144
+device: cpu

@@ -1,0 +1,8 @@
+=== DocForge Training Artifact Log: 03_Table_Structure_Net (2026-12-02 18:03:13) ===
+[2026-12-02 18:03:27] Epoch 000 | train_loss= | pixel_f1_pct=97.8 | grid_exact_pct=100.0 | fp_pct=0.0
+[2026-12-02 18:04:20] Epoch 001 | train_loss=0.5075 | pixel_f1_pct=97.24 | grid_exact_pct=100.0 | fp_pct=0.0
+[2026-12-02 18:05:26] Epoch 002 | train_loss=0.456 | pixel_f1_pct=97.58 | grid_exact_pct=100.0 | fp_pct=0.0
+[2026-12-02 18:06:11] Epoch 003 | train_loss=0.4755 | pixel_f1_pct=97.49 | grid_exact_pct=100.0 | fp_pct=0.0
+[2026-12-02 18:06:57] Epoch 004 | train_loss=0.4495 | pixel_f1_pct=97.07 | grid_exact_pct=95.0 | fp_pct=0.0
+[2026-12-02 18:08:33] Epoch 005 | train_loss=0.4576 | pixel_f1_pct=96.72 | grid_exact_pct=95.0 | fp_pct=0.0
+[2026-12-02 18:09:37] Epoch 006 | train_loss=0.5016 | pixel_f1_pct=97.19 | grid_exact_pct=100.0 | fp_pct=0.0

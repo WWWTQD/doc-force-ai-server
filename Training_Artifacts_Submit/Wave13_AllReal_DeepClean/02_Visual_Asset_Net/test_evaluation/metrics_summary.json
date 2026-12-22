@@ -1,0 +1,15 @@
+{
+  "accuracy_pct": 96.67,
+  "macro_f1_pct": 97.62,
+  "macro_precision_pct": 96.46,
+  "macro_recall_pct": 99.0,
+  "macro_mAP_pct": 99.72,
+  "optimal_conf": 0.34,
+  "ap_per_class_pct": {
+    "background_text": 99.23,
+    "logo_stamp": 100.0,
+    "photo_image": 99.39,
+    "chart_diagram": 100.0,
+    "signature": 100.0
+  }
+}

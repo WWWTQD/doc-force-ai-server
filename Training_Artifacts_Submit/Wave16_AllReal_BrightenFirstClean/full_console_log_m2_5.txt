@@ -1,0 +1,36 @@
+=== WAVE 16 BRIGHTEN-FIRST CLEAN, FIGURE-TITLE, DENSE TABLE & CLEAN OCR | 11 datasets | device=cpu ===
+
+=== [Wave16 BrightenFirstClean] Model #2: UnifiedVisualAssetNet (11.79M) ===
+  [Model2 Base] val_loss=0.1420 | val_acc=93.43%
+  [Model2 Ep01] loss=0.1573 | val_loss=0.0722 | val_acc=97.71%
+  [Model2 Ep02] loss=0.1293 | val_loss=0.0524 | val_acc=98.86%
+  [Model2 Ep03] loss=0.1189 | val_loss=0.0444 | val_acc=98.86%
+  [Model2 Ep04] loss=0.1154 | val_loss=0.0479 | val_acc=98.86%
+  [Model2 Ep05] loss=0.1147 | val_loss=0.0501 | val_acc=98.86%
+  [Model2 Ep06] loss=0.1127 | val_loss=0.0481 | val_acc=98.86%
+  [Model2 Ep07] loss=0.1136 | val_loss=0.0486 | val_acc=98.86%
+  [Model2 Ep08] loss=0.1115 | val_loss=0.0500 | val_acc=98.86%
+  [Model2 TEST] test_acc=97.14% | improved=True
+
+=== [Wave16 BrightenFirstClean] Model #3: UnifiedTableStructureNet (5.04M) ===
+  [Model3 Base] pixel_F1=64.71% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep01] loss=0.4217 | pixel_F1=67.86% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep02] loss=0.3932 | pixel_F1=67.47% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep03] loss=0.3684 | pixel_F1=69.30% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep04] loss=0.3661 | pixel_F1=69.44% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep05] loss=0.3483 | pixel_F1=69.53% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep06] loss=0.3383 | pixel_F1=69.47% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep07] loss=0.3510 | pixel_F1=68.76% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+  [Model3 Ep08] loss=0.3374 | pixel_F1=69.89% | GridExact=100.00% | DenseTbl=100.0% | TwoTblSplit=100.0% | DivRec=100.0% | FP=0.00%
+Traceback (most recent call last):
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\training\train_wave16_brighten_clean_ocr.py", line 1632, in <module>
+    main()
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\training\train_wave16_brighten_clean_ocr.py", line 1603, in main
+    res = fn(datasets, args.out_root, device, manifest)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\training\train_wave16_brighten_clean_ocr.py", line 909, in train_w16_model3_table
+    opt_lb = torch.optim.AdamW(model.cell_linebreak_head.parameters(), lr=1.2e-3, weight_decay=1e-4)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imdrx\IdeaProjects\doc-force-ai-server\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1972, in __getattr__
+    raise AttributeError(
+AttributeError: 'UnifiedTableStructureNet' object has no attribute 'cell_linebreak_head'

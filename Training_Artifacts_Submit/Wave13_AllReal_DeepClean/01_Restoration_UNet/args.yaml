@@ -1,0 +1,15 @@
+run_name: 01_Restoration_UNet
+started_at: 2026-12-17 13:59:39
+class_names: []
+dataset: AllReal(real..real11)_MultiScale
+arch: DocumentRestorationUNet_DeepUnfreeze
+params: 18218563
+trainable_params: 16896195
+epochs: 6
+lr_enc: 3.5e-05
+lr_mid: 8e-05
+lr_dec: 0.00011
+loss: DocumentCleanLoss(Charb+Sobel+SSIM+Stroke+Bleed+FFT)
+train_patches: 363
+val_patches: 66
+test_patches: 66

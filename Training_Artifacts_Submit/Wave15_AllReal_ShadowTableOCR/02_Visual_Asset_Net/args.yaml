@@ -1,0 +1,11 @@
+run_name: 02_Visual_Asset_Net
+started_at: 2026-12-20 10:54:51
+class_names: ['background_text', 'logo_stamp', 'photo_image', 'chart_diagram', 'signature']
+dataset: AllReal_Wave15_HardNegFaintText
+arch: UnifiedVisualAssetNet
+params: 11790373
+epochs: 8
+lr: 0.00013
+train_samples: 1300
+val_samples: 350
+test_samples: 350

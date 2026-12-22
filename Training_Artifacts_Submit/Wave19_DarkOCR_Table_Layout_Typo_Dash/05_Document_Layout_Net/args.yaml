@@ -1,0 +1,9 @@
+run_name: 05_Document_Layout_Net
+started_at: 2026-12-22 19:01:46
+class_names: ['0deg', '90deg', '180deg', '270deg']
+dataset: AllReal(real..real11)_Wave19_DashBulletIndentAndLineBreak
+arch: UnifiedDocumentLayoutNet
+params: 9439053
+epochs: 4
+batch_size: 32
+lr: 0.0001

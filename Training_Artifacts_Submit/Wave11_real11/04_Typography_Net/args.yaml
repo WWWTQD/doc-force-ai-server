@@ -1,0 +1,12 @@
+run_name: 04_Typography_Net
+started_at: 2026-12-16 21:43:05
+class_names: ['Regular', 'Bold']
+dataset: real11
+arch: UnifiedTypographyNet
+params: 12510633
+epochs: 6
+lr: 0.0003
+train: 2249
+val: 421
+test: 414
+device: cpu

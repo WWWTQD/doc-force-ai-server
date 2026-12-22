@@ -1,0 +1,11 @@
+run_name: 03_Table_Structure_Net
+started_at: 2026-12-19 19:39:22
+class_names: ['same_line', 'new_line']
+dataset: AllReal_Wave14_TablesAndDividers
+arch: UnifiedTableStructureNet
+params: 5039348
+epochs: 8
+lr: 0.00022
+train_pages: 335
+val_pages: 70
+test_pages: 70

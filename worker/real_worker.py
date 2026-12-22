@@ -1,19 +1,19 @@
 """
 Real AI Worker cho Doc Forge.
 
-Tích hợp DocumentScanner, OpenCV ImagePreprocessor, DocumentRestorationUNet
-và OCREngine (YOLO Layout + PaddleOCR + VietOCR) để xử lý ảnh thực tế từ Backend.
+Tích hợp DocumentScanner (DocumentCornerSegNet), OpenCV ImagePreprocessor, DocumentRestorationUNet
+và OCREngine (PaddleOCR + VietOCR + Unified PyTorch Suite) để xử lý ảnh thực tế từ Backend.
 Đồng thời xử lý Job dạng EXPORT.
 
 Vòng lặp:
   1. POST /api/worker/jobs/claim
   2. Nếu job type == "OCR":
        - Tải ảnh gốc: GET /api/worker/jobs/{id}/pages/{pageId}/original  (+ X-Lease-Token)
-       - Phát hiện tờ giấy (YOLO document_detector.pt) -> nắn phẳng -> xoay đúng chiều
+       - Phát hiện 4 góc tờ giấy (DocumentCornerSegNet tự train) -> nắn phẳng -> xoay đúng chiều
        - Tiền xử lý (OpenCV Deskew, Denoise, Magic Color khử bóng)
        - Khôi phục chất lượng ảnh bằng DocumentRestorationUNet (làm trắng nền & rõ nét chữ)
        - Upload ảnh đã khôi phục lên Backend (/restored) hoặc lưu vào SHARED_STORAGE_ROOT
-       - Phân tích bố cục (YOLO layout_best_backup.pt) + nhận dạng chữ (PaddleOCR + VietOCR) trên chính ảnh đã khôi phục
+       - Phân tích bố cục & bảng/ảnh/kiểu chữ (Unified PyTorch Suite) + nhận dạng chữ (PaddleOCR + VietOCR) trên chính ảnh đã khôi phục
        - POST /api/worker/jobs/{id}/results
   3. Nếu job type == "EXPORT":
        - Tải snapshot JSON: GET /api/worker/jobs/{id}/snapshot           (+ X-Lease-Token)
@@ -97,15 +97,6 @@ _WORKER_ENV_PATH = os.path.join(os.path.dirname(__file__), ".env")
 _ROOT_ENV_PATH = os.path.join(os.path.dirname(__file__), "..", ".env")
 load_dotenv(dotenv_path=_WORKER_ENV_PATH, override=False)
 load_dotenv(dotenv_path=_ROOT_ENV_PATH, override=False)
-# Nếu Docker Compose truyền GEMINI_API_KEY="" (rỗng), vẫn cho phép lấy từ worker/.env hoặc ../.env
-if not os.environ.get("GEMINI_API_KEY", "").strip():
-    for _env_p in (_WORKER_ENV_PATH, _ROOT_ENV_PATH):
-        if os.path.isfile(_env_p):
-            _vals = dotenv_values(_env_p)
-            _k = (_vals.get("GEMINI_API_KEY") or "").strip()
-            if _k:
-                os.environ["GEMINI_API_KEY"] = _k
-                break
 
 def _configure_worker_logging(clear_file: bool = False):
     root = logging.getLogger()
@@ -145,8 +136,7 @@ ENABLE_MAGIC_FILTER = os.environ.get("ENABLE_MAGIC_FILTER", "true").lower() != "
 ENABLE_DOCUMENT_SCAN = os.environ.get("ENABLE_DOCUMENT_SCAN", "true").lower() != "false"
 _env_restoration = os.environ.get("ENABLE_IMAGE_RESTORATION", "true")
 ENABLE_IMAGE_RESTORATION = _env_restoration.strip().lower() not in ("0", "false", "no", "off")
-ENABLE_LLM_POSTPROCESS = os.environ.get("ENABLE_LLM_POSTPROCESS", os.environ.get("LLM_POSTPROCESS_ENABLED", "true")).lower() != "false"
-PIPELINE_VERSION = "real-worker-unet-v5.1-gemini-postocr-v2.3"
+PIPELINE_VERSION = "real-worker-pure-pytorch-v7.0"
 
 STOP = threading.Event()
 
@@ -379,45 +369,17 @@ def _process_ocr_job(job: dict, pipeline: ScanPipeline):
     lease_token = job["leaseToken"]
     pages = job.get("pages", [])
     n_pages = max(1, len(pages))
-    raw_opts = job.get("options") if isinstance(job.get("options"), dict) else {}
-    ui_gemini_key = str(raw_opts.get("geminiApiKey") or "").strip()
-    if ui_gemini_key and len(ui_gemini_key) >= 16:
-        prev_key = os.environ.get("GEMINI_API_KEY", "").strip()
-        os.environ["GEMINI_API_KEY"] = ui_gemini_key
-        os.environ["LLM_PROVIDER"] = "gemini"
-        os.environ["LLM_CLOUD_CONSENT"] = "true"
-        if ui_gemini_key != prev_key:
-            try:
-                from gemini_provider import reset_gemini_process_state
-                reset_gemini_process_state()
-                LOG.info("  ✓ Đã kích hoạt trực tiếp GEMINI_API_KEY từ giao diện Web UI!")
-            except Exception:
-                pass
-            try:
-                # Lưu vào worker/.env (được .gitignore bảo vệ) để các job tiếp theo tự động có key
-                if os.path.isfile(_WORKER_ENV_PATH):
-                    with open(_WORKER_ENV_PATH, "r", encoding="utf-8") as fh_r:
-                        env_lines = [ln for ln in fh_r.readlines() if not ln.strip().startswith("GEMINI_API_KEY=")]
-                else:
-                    env_lines = []
-                env_lines.append(f"GEMINI_API_KEY={ui_gemini_key}\n")
-                with open(_WORKER_ENV_PATH, "w", encoding="utf-8") as fh_w:
-                    fh_w.writelines(env_lines)
-            except Exception:
-                pass
 
     job_options = parse_scan_options(
         job,
-        default_llm=ENABLE_LLM_POSTPROCESS,
         default_unet=ENABLE_IMAGE_RESTORATION,
     )
 
     LOG.info(
-        "══ [OCR JOB %s] Bắt đầu xử lý (%d trang, useUnet=%s, useLlm=%s) ══",
+        "══ [OCR JOB %s] Bắt đầu xử lý (%d trang, useUnet=%s) ══",
         job_id,
         len(pages),
         job_options.get("useUnet"),
-        job_options.get("llmPostprocess"),
     )
     heartbeat = HeartbeatThread(
         job_id,
@@ -444,11 +406,10 @@ def _process_ocr_job(job: dict, pipeline: ScanPipeline):
                 lease_token=lease_token,
             )
 
-            # 1. Bắt tờ giấy + nắn phẳng + xoay -> 2. Deskew/Denoise/Magic Color hoặc U-Net v5.1 -> 3. Layout + OCR -> 4. Gemini Post-OCR
+            # 1. Bắt tờ giấy + nắn phẳng + xoay -> 2. Deskew/Denoise/Magic Color hoặc U-Net v5.1 -> 3. Layout + OCR
             LOG.info(
-                "  -> Scan tài liệu + %s + OCR%s...",
+                "  -> Scan tài liệu + %s + OCR...",
                 "U-Net v5.1 Hybrid" if job_options.get("useUnet") else "OpenCV Magic Enhance",
-                " + Gemini Post-OCR" if job_options.get("llmPostprocess") else "",
             )
             result = pipeline.process_bytes(
                 image_bytes,
@@ -504,7 +465,7 @@ def _process_ocr_job(job: dict, pipeline: ScanPipeline):
             LOG.warning("  Dừng worker — bỏ qua gửi kết quả job %s", job_id)
             return
 
-        # Gửi kết quả OCR về backend qua /results
+        # Gửi kết quả OCR về backend qua /results (tăng timeout=45s tránh ReadTimeout với payload có ảnh minh họa base64 lớn)
         _post(
             f"/api/worker/jobs/{job_id}/results",
             {
@@ -512,6 +473,7 @@ def _process_ocr_job(job: dict, pipeline: ScanPipeline):
                 "pageResults": page_results,
                 "pipelineVersion": PIPELINE_VERSION,
             },
+            timeout=45,
         )
         # Dọn dẹp kết quả cũ (nếu trang được chạy lại OCR) để tránh trùng version
         try:
@@ -652,7 +614,7 @@ def main():
     print(f"Worker ID    : {WORKER_INSTANCE_ID}", flush=True)
     print(f"Poll interval: {POLL_INTERVAL:.0f}s\n", flush=True)
 
-    # Đảm bảo logging ra console và worker_live.log không bị Ultralytics hay PaddleOCR đè level
+    # Đảm bảo logging ra console không bị PaddleOCR đè level
     _configure_worker_logging(clear_file=True)
     LOG.info("Backend URL: %s | Worker ID: %s | Poll interval: %.0fs", BACKEND_URL, WORKER_INSTANCE_ID, POLL_INTERVAL)
 
@@ -671,20 +633,6 @@ def main():
     except Exception as exc:
         LOG.warning("Không thể khởi tạo RestorationService: %s", exc)
 
-    LOG.info(
-        "✓ Gemini Post-OCR (llm_postprocessor): mặc định=%s | provider=%s | consent=%s | api_key=%s | model=%s | vlm_crops=%s | fallback=%s",
-        "BẬT" if ENABLE_LLM_POSTPROCESS else "TẮT",
-        os.environ.get("LLM_PROVIDER", "mock"),
-        os.environ.get("LLM_CLOUD_CONSENT", "false"),
-        "ĐÃ CẤU HÌNH" if os.environ.get("GEMINI_API_KEY", "").strip() else "CHƯA CÓ KEY",
-        os.environ.get("LLM_MODEL", "gemini-2.5-flash"),
-        os.environ.get("LLM_MAX_VLM_CROPS", "0"),
-        os.environ.get(
-            "LLM_FALLBACK_MODEL",
-            "gemini-2.5-flash-lite,gemini-2.0-flash",
-        ),
-    )
-
     preprocessor = ImagePreprocessor(enable_magic=ENABLE_MAGIC_FILTER)
     ocr_engine = OCREngine(lang="vi")
     pipeline = ScanPipeline(
@@ -695,7 +643,7 @@ def main():
         enable_restoration=ENABLE_IMAGE_RESTORATION,
     )
 
-    # Đảm bảo logging ra console và worker_live.log không bị Ultralytics hay PaddleOCR đè level
+    # Đảm bảo logging ra console không bị PaddleOCR đè level
     _configure_worker_logging(clear_file=False)
     LOG.info("✓ AI Worker đã sẵn sàng! Đang lắng nghe tác vụ OCR từ Web...")
     print("✓ AI Worker đã sẵn sàng! Đang lắng nghe tác vụ OCR từ Web...", flush=True)

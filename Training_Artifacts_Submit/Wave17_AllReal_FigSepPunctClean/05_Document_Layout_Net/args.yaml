@@ -1,0 +1,9 @@
+run_name: 05_Document_Layout_Net
+started_at: 2026-12-21 16:31:58
+class_names: []
+dataset: AllReal(real..real11)_Wave16_LayoutGroupingIndent
+arch: UnifiedDocumentLayoutNet
+params: 9439053
+epochs: 4
+batch_size: 32
+lr: 0.00012

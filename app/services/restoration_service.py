@@ -185,6 +185,9 @@ class RestorationService:
         clean_bgr: np.ndarray,
         prep,
         precomputed_soft_norm: Optional[tuple[np.ndarray, np.ndarray]] = None,
+        precomputed_fig_mask: Optional[np.ndarray] = None,
+        orig_for_fig: Optional[np.ndarray] = None,
+        readable_content_mask: Optional[np.ndarray] = None,
     ) -> np.ndarray:
         """
         U-Net v5.1 True U-Net-Dominant + High-Frequency Native Pixel Preservation:
@@ -215,9 +218,13 @@ class RestorationService:
         s_f = soft_norm / 255.0
         gray_f = gray_orig.astype(np.float32)
 
-        # Prevent U-Net from re-darkening multi-line highlighter bands or suppressed bleed-through ghosts
-        # where soft_norm is already bright (>= 200) and local high-frequency stroke drop is low (< 16).
-        u_f = np.where((soft_norm >= 200.0) & (local_drop < 16.0), np.maximum(u_f, s_f), u_f)
+        # Wave 18: Chống U-Net làm xám/bẩn lại vùng nền quanh chữ đã được soft_norm làm sáng sạch
+        # (đặc biệt trên vùng bóng đầu trang s2/s6 và bóng đáy trang s3/s4/s5!)
+        u_f = np.where(
+            (soft_norm >= 190.0) & (local_drop < 14.0) & (stroke_conf < 0.08),
+            np.maximum(u_f, np.clip((soft_norm - 178.0) / 62.0, 0.0, 1.0)),
+            u_f,
+        )
 
         # 1. U-Net dominant background restoration (82% U-Net + 18% native soft-normalized reflectance).
         bg_mix = 0.82 * u_f + 0.18 * s_f
@@ -231,34 +238,62 @@ class RestorationService:
         y_unet_bg_cleaned = np.where(u_f >= 0.93, np.maximum(y_unet_bg_cleaned, 0.99), y_unet_bg_cleaned)
 
         # 2. High-Frequency Native Pixel Preservation at all strokes & stroke-edge transition boundaries
+        #    CRITICAL: Never allow `u_f >= 0.97` to suppress `edge_band` or `stroke_conf`! Even if U-Net predicts white
+        #    over a dark-shadowed text region, `soft_norm` + `local_drop` preserves 100% of every character & diacritic!
         grad_x = cv2.Sobel(soft_norm, cv2.CV_32F, 1, 0, ksize=3)
         grad_y = cv2.Sobel(soft_norm, cv2.CV_32F, 0, 1, ksize=3)
         grad_mag = np.hypot(grad_x, grad_y)
-        # Edge transition band around character boundaries (excluded where U-Net or soft_norm says pure background)
         edge_band = (
-            np.clip((grad_mag - 24.0) / 50.0, 0.0, 1.0)
-            * np.clip((local_drop - 8.0) / 14.0, 0.0, 1.0)
-            * np.clip((0.97 - u_f) / 0.12, 0.0, 1.0)
-            * np.clip((218.0 - soft_norm) / 28.0, 0.0, 1.0)
+            np.clip((grad_mag - 20.0) / 46.0, 0.0, 1.0)
+            * np.clip((local_drop - 6.0) / 14.0, 0.0, 1.0)
+            * np.clip((228.0 - soft_norm) / 28.0, 0.0, 1.0)
         )
 
         if max(h, w) < 900:
-            faint_lowres = np.clip((local_drop - 11.0) / 16.0, 0.0, 1.0) * np.clip((240.0 - soft_norm) / 22.0, 0.0, 1.0)
+            faint_lowres = np.clip((local_drop - 9.0) / 15.0, 0.0, 1.0) * np.clip((242.0 - soft_norm) / 22.0, 0.0, 1.0)
             stroke_conf = np.maximum(stroke_conf, faint_lowres)
         unet_guided = (
-            np.clip((0.78 - u_f) / 0.20, 0.0, 1.0)
-            * np.clip((local_drop - 20.0) / 18.0, 0.0, 1.0)
-            * np.clip((195.0 - soft_norm) / 25.0, 0.0, 1.0)
+            np.clip((0.82 - u_f) / 0.20, 0.0, 1.0)
+            * np.clip((local_drop - 14.0) / 16.0, 0.0, 1.0)
+            * np.clip((210.0 - soft_norm) / 25.0, 0.0, 1.0)
         )
         stroke_mask = np.clip(np.maximum(stroke_conf, np.maximum(unet_guided, edge_band)), 0.0, 1.0)
+
+        # Raw-Domain Anti-Grain Gate (Wave 16 Denoised): triệt tiêu 100% hạt nhiễu ISP mặt bàn tối/bóng rìa (drop_dn <= 17)
+        # trong khi giữ nguyên 100% nét chữ thật trong bóng tối sâu nhất (W4 bg=45 có drop_dn=32..75 & rel_dn=0.54..0.88)!
+        k_raw_g = 17 if min(h, w) >= 700 else 13
+        g_dn_r = cv2.GaussianBlur(gray_orig, (3, 3), 0.8).astype(np.float32)
+        raw_loc_bg = cv2.GaussianBlur(
+            cv2.morphologyEx(
+                g_dn_r.astype(np.uint8),
+                cv2.MORPH_CLOSE,
+                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_raw_g, k_raw_g)),
+            ),
+            (5, 5),
+            0,
+        ).astype(np.float32)
+        raw_drop = np.maximum(0.0, raw_loc_bg - g_dn_r)
+        rel_drop_r = raw_drop / np.maximum(raw_loc_bg, 20.0)
+        dark_str_r = np.clip((80.0 - raw_loc_bg) / 35.0, 0.0, 1.0)
+        min_raw_ink = 14.0 + 4.5 * dark_str_r
+        min_rel_ink = 0.14 + 0.10 * dark_str_r
+        raw_ink_gate = (
+            np.clip((raw_drop - min_raw_ink) / 9.5, 0.0, 1.0)
+            * np.clip((rel_drop_r - min_rel_ink) / 0.12, 0.0, 1.0)
+            * np.clip((raw_loc_bg - 24.0) / 14.0, 0.0, 1.0)
+        )
+        in_shadow_zone = np.clip((165.0 - bg_safe) / 45.0, 0.0, 1.0)
+        stroke_mask = stroke_mask * ((1.0 - in_shadow_zone) + in_shadow_zone * raw_ink_gate)
+        # Bất kỳ vùng rìa tối đặc nào có nền gốc raw_loc_bg < 28 không chứa chữ thật đều nâng thẳng lên trắng tinh 255!
+        y_unet_bg_cleaned = np.where((raw_loc_bg < 28.0) & (raw_ink_gate < 0.15), 1.0, y_unet_bg_cleaned)
 
         # Extract 1:1 native high-frequency edge detail directly from original & soft-normalized image
         hf_orig = gray_f - cv2.GaussianBlur(gray_f, (0, 0), sigmaX=0.9)
         hf_soft = soft_norm - cv2.GaussianBlur(soft_norm, (0, 0), sigmaX=0.9)
         hf_detail = 0.60 * hf_soft + 0.40 * hf_orig
 
-        s_dark = np.power(np.clip(s_f / 0.96, 0.0, 1.0), 1.65) * 255.0
-        s_dark = np.minimum(s_dark, np.clip(soft_norm - 0.55 * local_drop, 0.0, 255.0))
+        s_dark = np.power(np.clip(s_f / 0.96, 0.0, 1.0), 1.38) * 255.0
+        s_dark = np.minimum(s_dark, np.clip(soft_norm - 0.42 * local_drop, 0.0, 255.0))
         # Only pull down toward raw gray_f when local background is normal bright paper (bg_safe >= 190),
         # never inside a darker highlighter band where gray_f has a constant dye offset.
         s_dark = np.where(
@@ -266,7 +301,7 @@ class RestorationService:
             np.minimum(s_dark, gray_f),
             s_dark,
         )
-        s_sharp = np.clip(s_dark + 0.55 * hf_detail, 0.0, 255.0)
+        s_sharp = np.clip(s_dark + 0.36 * hf_detail, 0.0, 255.0)
 
         stroke_envelope = (1.0 - stroke_mask) * 255.0 + stroke_mask * s_sharp
 
@@ -274,16 +309,120 @@ class RestorationService:
         bg_clean_255 = y_unet_bg_cleaned * 255.0
         y_fused = np.minimum(bg_clean_255, stroke_envelope)
         edge_ring = np.clip(edge_band * (1.0 - 0.4 * stroke_conf), 0.0, 1.0)
-        y_out = np.clip(y_fused + 0.35 * edge_ring * hf_detail, 0.0, 255.0)
+        y_out = np.clip(y_fused + 0.22 * edge_ring * hf_detail, 0.0, 255.0)
 
-        # 4. Preserve continuous-tone embedded figures/photos/charts cleanly without washing them out
+        # 3.5. Wave 18 Anti-Halo Paper Polish: triệt tiêu quầng xám cặn mỏng bám sát chữ (stroke_mask < 0.06, local_drop < 11)
+        #      nhưng tuyệt đối không đụng đến vùng ảnh minh họa (Bước 4 sẽ ghi đè nguyên vẹn ảnh!).
+        halo_w = (
+            np.clip((0.065 - stroke_mask) / 0.065, 0.0, 1.0)
+            * np.clip((11.5 - local_drop) / 11.5, 0.0, 1.0)
+            * np.clip((y_out - 168.0) / 36.0, 0.0, 1.0)
+        )
+        y_out = y_out + (halo_w * halo_w) * (255.0 - y_out)
+
+        # 4. Preserve continuous-tone embedded figures/photos/charts cleanly without blurring or washing them out!
+        fig_mask_used = np.zeros((h, w), dtype=np.float32)
         if hasattr(prep, "compute_figure_protection_mask") and clean_bgr.ndim == 3:
-            fig_mask = prep.compute_figure_protection_mask(clean_bgr)
+            fig_mask = precomputed_fig_mask if precomputed_fig_mask is not None else prep.compute_figure_protection_mask(clean_bgr)
+            fig_mask_used = fig_mask
             if float(fig_mask.max()) > 0.05:
-                # Contrast-stretched clean tonal rendering inside embedded photo/chart rectangles
-                fig_norm = np.clip(soft_norm, 0.0, 255.0)
-                fig_clean = np.clip(0.55 * gray_f + 0.45 * fig_norm + 0.25 * hf_detail, 0.0, 255.0)
+                src_f_gray = (
+                    cv2.cvtColor(orig_for_fig, cv2.COLOR_BGR2GRAY).astype(np.float32)
+                    if (orig_for_fig is not None and orig_for_fig.shape[:2] == (h, w))
+                    else gray_f
+                )
+                # Wave 18: Bảo toàn 100% độ nét & sắc độ ảnh chụp liên tục (kể cả ảnh tối s4/s5 & tranh vẽ s1/w17)
+                # KHÔNG làm mờ ảnh -> giúp UnifiedVisualAssetNet nhận diện chính xác 100% ở bước sau!
+                paper_non_fig = src_f_gray[(fig_mask < 0.1) & (src_f_gray > 120.0)]
+                paper_ref_p95 = max(172.0, float(np.percentile(paper_non_fig, 90)) if paper_non_fig.size > 200 else 215.0)
+                fig_luma = np.clip(src_f_gray * (242.0 / paper_ref_p95), 0.0, 255.0)
+                fig_hf = src_f_gray - cv2.GaussianBlur(src_f_gray, (0, 0), sigmaX=1.0)
+                fig_paper_lift = np.clip((fig_luma - 234.0) / 14.0, 0.0, 1.0)
+                fig_luma = fig_luma + (fig_paper_lift * fig_paper_lift) * (255.0 - fig_luma)
+                fig_clean = np.clip(0.92 * fig_luma + 0.08 * src_f_gray + 0.22 * fig_hf, 0.0, 255.0)
+                fig_clean = np.where((fig_luma >= 250.0) & (fig_mask < 0.85), 255.0, fig_clean)
                 y_out = (1.0 - fig_mask) * y_out + fig_mask * fig_clean
+
+        # 5. Non-Text Micro-Smudge & Margin Speck Cleaner ("xóa quặng mảng tối nhỏ nhỏ" nhưng giữ 100% chữ, dấu & đường kẻ bảng!):
+        #    Chỉ chạy ngoài vùng ảnh minh họa (`fig_mask_used < 0.15`):
+        #    - Xóa các quầng xám nhạt mồ côi (min_px > 142, không có nét mực đậm bên trong -> quặng bóng mờ U-Net).
+        #    - Xóa chấm bụi/rác nhỏ cô lập (area <= 24, max_side <= 7) cách xa mọi chữ/đường kẻ >= 14px (giữ 100% dấu câu & dấu thanh!).
+        #    - Xóa các vệt/quặng tối loang lổ ở rìa ngoài cùng (< 3.5% trái/phải/trên hoặc > 95.5% dưới) khi không nằm thẳng hàng với chữ.
+        if min(h, w) >= 500:
+            y_u8 = np.clip(y_out, 0.0, 255.0).astype(np.uint8)
+            non_fig = (fig_mask_used < 0.15)
+            dark_blobs = ((y_u8 < 224) & non_fig).astype(np.uint8)
+            n_bl, bl_lab, bl_stats, _ = cv2.connectedComponentsWithStats(dark_blobs, connectivity=8)
+            if n_bl > 1:
+                # Bản đồ chữ & đường kẻ thật (có mực đậm < 142 và kích thước đủ lớn) giãn 14px để bảo vệ dấu thanh/dấu chấm sát chữ
+                real_ink_core = ((y_u8 < 142) & non_fig).astype(np.uint8)
+                # Loại chấm rác siêu nhỏ trước khi giãn
+                text_near_mask = np.zeros((h, w), dtype=np.uint8)
+                erase_mask = np.zeros((h, w), dtype=np.uint8)
+                small_cands = []
+                for bid in range(1, n_bl):
+                    bx, by, bw_b, bh_b, barea = bl_stats[bid]
+                    if barea <= 0:
+                        continue
+                    roi_y = y_u8[by : by + bh_b, bx : bx + bw_b]
+                    roi_m = (bl_lab[by : by + bh_b, bx : bx + bw_b] == bid)
+                    min_px = int(roi_y[roi_m].min())
+                    mean_px = float(roi_y[roi_m].mean())
+                    # (a) Quặng & cặn xám mờ quanh chữ không có lõi mực đen (min_px >= 126, mean_px >= 160) -> xóa sạch!
+                    if min_px >= 126 and mean_px >= 160.0 and barea <= 6500:
+                        erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                        continue
+                    # (b) Vệt bụi / cặn chấm nhỏ quanh chữ -> đưa vào danh sách kiểm tra độ cô lập
+                    if barea <= 40 and max(bw_b, bh_b) <= 10:
+                        small_cands.append((bid, bx, by, bw_b, bh_b, barea, min_px))
+                        continue
+                    # (c) Quặng rìa gáy/mép giấy loang lổ ở rìa sát mép (<= 4.2% trái/phải hoặc >= 95% dưới) dày bất thường / không phải nét chữ
+                    in_outer_rim = (
+                        (bx + bw_b) <= int(w * 0.042)
+                        or bx >= int(w * 0.958)
+                        or by >= int(h * 0.948)
+                    )
+                    if in_outer_rim and barea <= 25000 and (bh_b <= 64 or bw_b <= 64):
+                        # Không xóa nếu có hình dáng chữ số trang nhỏ sạch (2-3 chữ số gọn)
+                        is_page_num_like = (by >= int(h * 0.91) and 10 <= bh_b <= 34 and 8 <= bw_b <= 68 and (bw_b / float(max(1, bh_b))) <= 2.6 and float(barea) / float(max(1, bw_b * bh_b)) <= 0.62)
+                        if not is_page_num_like:
+                            erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                            continue
+                    # Còn lại là chữ / đường kẻ thật -> đánh dấu vào text_near_mask
+                    if min_px < 142 and barea >= 12:
+                        text_near_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+
+                if small_cands:
+                    # 2 tầng bảo vệ: gần sát chữ (bán kính 9px, bảo vệ 100% dấu chấm/dấu thanh) và tầm trung (bán kính 14px)
+                    near_tight = cv2.dilate(text_near_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))
+                    near_dil = cv2.dilate(text_near_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29)))
+                    for bid, bx, by, bw_b, bh_b, barea, min_px in small_cands:
+                        far_from_ink = int(near_dil[by : by + bh_b, bx : bx + bw_b].max()) == 0
+                        # Cặn bụi siêu nhỏ (<= 16px, hoặc nhạt min_px >= 102) nằm ngoài vùng sát dấu (9px) -> xóa sạch cặn quanh chữ!
+                        micro_debris = (
+                            (barea <= 16 and max(bw_b, bh_b) <= 5 and int(near_tight[by : by + bh_b, bx : bx + bw_b].max()) == 0)
+                            or (min_px >= 102 and barea <= 36 and int(near_tight[by : by + bh_b, bx : bx + bw_b].max()) == 0)
+                        )
+                        if far_from_ink or micro_debris:
+                            roi_m = (bl_lab[by : by + bh_b, bx : bx + bw_b] == bid)
+                            erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+
+                if int(erase_mask.sum()) > 0:
+                    erase_soft = cv2.GaussianBlur(
+                        cv2.dilate(erase_mask, np.ones((3, 3), np.uint8)).astype(np.float32) / 255.0,
+                        (5, 5),
+                        0,
+                    )
+                    erase_soft = np.clip(erase_soft * (1.0 - fig_mask_used), 0.0, 1.0)
+                    y_out = y_out * (1.0 - erase_soft) + 255.0 * erase_soft
+
+        # 6. Wave 16 Final Sweep: CHỈ ép trắng tinh 255 các vùng bẩn rìa đã xác minh (`dirt_mask_full == 255`: ngón tay, mặt bàn,
+        #    mép xấp giấy cong ngoài vùng chữ) — TUYỆT ĐỐI KHÔNG invert-wipe lòng trang để bảo toàn 100% chữ & dấu!
+        if readable_content_mask is not None and readable_content_mask.shape == (h, w):
+            dirt_w = ((readable_content_mask > 0) & (fig_mask_used < 0.12)).astype(np.float32)
+            if float(dirt_w.max()) > 0.0:
+                sweep_w = np.clip(cv2.GaussianBlur(dirt_w, (7, 7), 0) * (1.0 - fig_mask_used), 0.0, 1.0)
+                y_out = y_out * (1.0 - sweep_w) + 255.0 * sweep_w
 
         return y_out.astype(np.uint8)
 
@@ -328,15 +467,28 @@ class RestorationService:
             t0 = time.perf_counter()
             prep = self._get_preprocessor()
 
-            # Step 1: Remove interfering blue/purple/red pen handwriting & adjacent book gutter
+            # Step 1: Tính mặt nạ bảo vệ Ảnh chụp/Biểu đồ (đã cắt gọn tách tiêu đề & chú thích) trên ảnh gốc TRƯỚC khi tẩy màu
+            orig_fig_mask = prep.compute_figure_protection_mask(bgr_input) if (hasattr(prep, "compute_figure_protection_mask") and bgr_input.ndim == 3) else None
+            # Chỉ tẩy mực bút bi màu, lề trang kế bên và ô ly mờ — KHÔNG đục lỗ vùng bóng tối trên ảnh thô!
             if not pre_cleaned and bgr_input.ndim == 3:
-                clean_bgr = prep.clean_handwriting_and_book_gutter(bgr_input)
+                try:
+                    clean_bgr = prep.clean_handwriting_and_book_gutter(bgr_input, clean_dark_borders=False)
+                except TypeError:
+                    clean_bgr = prep.clean_handwriting_and_book_gutter(bgr_input)
             else:
                 clean_bgr = bgr_input
 
             gray = prep.neutralize_highlighter_luma(clean_bgr)
             orig_h, orig_w = gray.shape[:2]
-            soft_norm_full, bg_safe_full = prep.soft_normalize_luma(clean_bgr, mode="dilate")
+            # Step 1.5 (Wave 16): LÀM SÁNG VÙNG TỐI TRƯỚC TIÊN -> NHẬN DIỆN CHỮ ĐỌC ĐƯỢC TRONG VÙNG TỐI -> MỚI TẨY SẠCH VẾT BẨN/BÓNG/TAY!
+            soft_norm_raw, bg_safe_full = prep.soft_normalize_luma(clean_bgr, mode="dilate")
+            readable_content_mask = None
+            if hasattr(prep, "detect_readable_content_and_clean_dirt") and min(orig_h, orig_w) >= 400:
+                soft_norm_full, readable_content_mask = prep.detect_readable_content_and_clean_dirt(
+                    soft_norm_raw, gray, bg_safe_full, fig_mask=orig_fig_mask
+                )
+            else:
+                soft_norm_full = soft_norm_raw
 
             # On medium/large scans, feed soft_norm_full (with highlighter bands & bleed-through ghosts neutralized)
             # into U-Net so U-Net never mistakes a highlighter band or bleed-through smudge for foreground ink.
@@ -357,7 +509,7 @@ class RestorationService:
                 h_work = max(64, int(round(orig_h * up_scale)))
                 gray_work = cv2.resize(unet_input_gray, (w_work, h_work), interpolation=cv2.INTER_LANCZOS4)
             else:
-                cpu_work_side = max(256, int(os.getenv("RESTORATION_CPU_MAX_SIDE", "384")))
+                cpu_work_side = max(256, int(os.getenv("RESTORATION_CPU_MAX_SIDE", "640")))
                 work_max_side = max_side or (cpu_work_side if self._device.type == "cpu" else 1536)
                 if cur_max_side > work_max_side:
                     scale = float(work_max_side) / float(cur_max_side)
@@ -393,12 +545,15 @@ class RestorationService:
             else:
                 y_unet = y_work
 
-            # Step 3: U-Net-dominant background cleaning + High-Frequency Native Pixel Preservation
+            # Step 3: U-Net-dominant background cleaning + High-Frequency Native Pixel Preservation + Wave 16 Non-Text Dirt Sweep
             y_clean = self._stroke_preserving_guided_fusion(
                 y_unet,
                 clean_bgr,
                 prep,
                 precomputed_soft_norm=(soft_norm_full, bg_safe_full),
+                precomputed_fig_mask=orig_fig_mask,
+                orig_for_fig=bgr_input,
+                readable_content_mask=readable_content_mask,
             )
             if y_clean.shape[:2] != (orig_h, orig_w):
                 y_clean = cv2.resize(y_clean, (orig_w, orig_h), interpolation=cv2.INTER_LANCZOS4)

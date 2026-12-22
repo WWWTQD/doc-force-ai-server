@@ -1,0 +1,16 @@
+run_name: 01_Restoration_UNet
+started_at: 2026-12-20 19:41:36
+class_names: []
+dataset: AllReal(real..real11)_Wave16_BrightenFirstClean
+arch: DocumentRestorationUNet_DeepUnfreeze
+params: 18218563
+trainable_params: 16896195
+epochs: 4
+batch_size: 4
+lr_enc: 8e-06
+lr_mid: 1.8e-05
+lr_dec: 2.8e-05
+loss: DocumentCleanLoss
+train_patches: 264
+val_patches: 66
+test_patches: 66

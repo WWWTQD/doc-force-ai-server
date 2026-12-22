@@ -1,0 +1,12 @@
+run_name: 03_Table_Structure_Net
+started_at: 2026-12-21 21:47:32
+class_names: []
+dataset: AllReal(real..real11)_Wave16_DenseMultiCol+TwoTblSplit+CellLB
+arch: UnifiedTableStructureNet
+params: 5039348
+epochs: 2
+batch_size: 8
+lr: 0.00016
+train_samples: 353
+val_samples: 95
+test_samples: 101

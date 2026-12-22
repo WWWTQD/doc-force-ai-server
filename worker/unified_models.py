@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-DocForge Unified High-Capacity AI Model Suite (v6) — 100% Pure PyTorch.
+DocForge Unified High-Capacity AI Model Suite (v7) — 100% Pure PyTorch.
 
-Gộp toàn bộ các mô hình nhỏ rời rạc trước đây thành đúng 6 mô hình thống nhất dung lượng lớn (~79.8M tham số):
-  1. DocumentRestorationUNet v6 (~18.23M params) -> training/train_restoration.py (`models/restoration_best.pth`)
-  2. UnifiedVisualAssetNet      (~12.02M params) -> Logo + Chữ ký + Hình ảnh + Biểu đồ/Sơ đồ (`models/unified_visual_asset_net.pth`)
-  3. UnifiedTableStructureNet   (~5.20M params)  -> Lưới đường kẻ bảng đa kiểu + Tách xuống dòng trong ô (`models/unified_table_net.pth`)
-  4. UnifiedTypographyNet       (~12.66M params) -> In đậm + In nghiêng + Gạch chân + Font Serif/Sans + Cỡ chữ pt (`models/unified_typography_net.pth`)
-  5. UnifiedDocumentLayoutNet   (~9.24M params)  -> Xoay 4 hướng (0/90/180/270) + Gộp đoạn/Tiêu đề + Thụt lề & Căn chỉnh (`models/unified_layout_net.pth`)
-  6. VietOCR Camera v4          (~22.40M params) -> Nhận dạng chữ tiếng Việt camera (`models/vietocr_camera_ft.pth`)
+Hệ thống gồm 7 mô hình cốt lõi tự huấn luyện dung lượng lớn (~84.5M tham số, 100% thuần PyTorch):
+  1. DocumentCornerSegNet       (~5.20M params)  -> Phát hiện 4 góc & phân đoạn tờ giấy (`models/document_detector_net.pth`)
+  2. DocumentRestorationUNet v6 (~18.23M params) -> Khôi phục ảnh, làm trắng nền & rõ nét chữ (`models/restoration_best.pth`)
+  3. UnifiedVisualAssetNet      (~12.02M params) -> Logo + Chữ ký + Hình ảnh + Biểu đồ/Sơ đồ (`models/unified_visual_asset_net.pth`)
+  4. UnifiedTableStructureNet   (~5.20M params)  -> Lưới đường kẻ bảng đa kiểu + Tách xuống dòng trong ô (`models/unified_table_net.pth`)
+  5. UnifiedTypographyNet       (~12.66M params) -> In đậm + In nghiêng + Gạch chân + Font Serif/Sans + Cỡ chữ pt (`models/unified_typography_net.pth`)
+  6. UnifiedDocumentLayoutNet   (~9.24M params)  -> Xoay 4 hướng (0/90/180/270) + Gộp đoạn/Tiêu đề + Thụt lề & Căn chỉnh (`models/unified_layout_net.pth`)
+  7. VietOCR Camera v4          (~22.40M params) -> Nhận dạng chữ tiếng Việt camera (`models/vietocr_camera_ft.pth`)
 
-Thiết kế ResNet-50 style fast-stem (stride-2 + pool) giúp giữ trọn dung lượng tham số lớn (~80M params)
+Thiết kế ResNet-50 style fast-stem (stride-2 + pool) giúp giữ trọn dung lượng tham số lớn (~85M params)
 nhưng tối ưu FLOPs nhanh gấp 6x-8x trên CPU cả khi huấn luyện lẫn chạy Docker thực tế.
 Không dùng thêm thư viện ngoài.
 """
@@ -435,8 +436,98 @@ class UnifiedDocumentLayoutNet(nn.Module):
         raise ValueError(f"Unknown task for UnifiedDocumentLayoutNet: {task}")
 
 
+# ==============================================================================
+# MODEL 1: DocumentCornerSegNet (~5.2M params)
+# Tự huấn luyện thuần PyTorch từ đầu (from scratch):
+# Phân đoạn 2D vùng tờ giấy + Hồi quy trực tiếp 4 góc (TL, TR, BR, BL) với CoordConv
+# ==============================================================================
+
+DOC_DETECTOR_INPUT_SIZE = 192
+
+
+class DocumentCornerSegNet(nn.Module):
+    """
+    CoordConv SE-ResUNet + Direct 4-Corner Regression Head (~5.25M params), 100% thuần PyTorch.
+    Đầu vào: ảnh RGB chuẩn hóa [0, 1] kích thước (B, 3, H, W) (mặc định 192x192).
+    Đầu ra:
+      - mask_logits: (B, 1, H, W) phân đoạn vùng tờ giấy chính xác từng pixel
+      - corners:     (B, 4, 2) tọa độ 4 góc chuẩn hóa [0, 1] theo thứ tự TL, TR, BR, BL
+    """
+
+    def __init__(self, in_channels: int = 3):
+        super().__init__()
+        self.in_channels = in_channels
+        # +2 CoordConv channels (x_norm, y_norm ∈ [-1, 1]) giúp mạng nắm tọa độ biên & góc tuyệt đối
+        self.stem = nn.Sequential(
+            nn.Conv2d(in_channels + 2, 32, kernel_size=3, stride=2, padding=1, bias=False),  # 128x128
+            nn.BatchNorm2d(32),
+            nn.SiLU(inplace=True),
+        )
+        self.enc1 = SEResBlock2d(32, 64, stride=2)    # 64x64
+        self.enc2 = SEResBlock2d(64, 128, stride=2)   # 32x32
+        self.enc3 = SEResBlock2d(128, 192, stride=2)  # 16x16
+        self.bottleneck = nn.Sequential(
+            SEResBlock2d(192, 256, stride=2),              # 8x8
+            SEResBlock2d(256, 256, stride=1, dropout=0.05),
+        )
+
+        # UNet Decoder cho mask phân đoạn tờ giấy sắc nét
+        self.dec3 = SEResBlock2d(256 + 192, 160, stride=1)  # 16x16
+        self.dec2 = SEResBlock2d(160 + 128, 96, stride=1)   # 32x32
+        self.dec1 = SEResBlock2d(96 + 64, 64, stride=1)     # 64x64
+        self.dec0 = SEResBlock2d(64 + 32, 32, stride=1)     # 128x128
+        self.mask_head = nn.Sequential(
+            nn.Conv2d(32, 24, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(24),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(24, 1, kernel_size=1),
+        )
+
+        # Direct 4-Corner Coordinate Regression Head (TL, TR, BR, BL)
+        self.corner_pool = nn.Sequential(
+            nn.Conv2d(256, 128, kernel_size=1, bias=False),
+            nn.BatchNorm2d(128),
+            nn.SiLU(inplace=True),
+            nn.AdaptiveAvgPool2d((4, 4)),
+        )
+        self.corner_head = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(128 * 16, 256),
+            nn.LayerNorm(256),
+            nn.GELU(),
+            nn.Dropout(0.10),
+            nn.Linear(256, 8),
+        )
+
+    @staticmethod
+    def _append_coords(x: torch.Tensor) -> torch.Tensor:
+        b, _, h, w = x.shape
+        yy = torch.linspace(-1.0, 1.0, h, device=x.device, dtype=x.dtype).view(1, 1, h, 1).expand(b, 1, h, w)
+        xx = torch.linspace(-1.0, 1.0, w, device=x.device, dtype=x.dtype).view(1, 1, 1, w).expand(b, 1, h, w)
+        return torch.cat([x, xx, yy], dim=1)
+
+    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        in_h, in_w = x.shape[2], x.shape[3]
+        x_coord = self._append_coords(x)
+        s0 = self.stem(x_coord)
+        e1 = self.enc1(s0)
+        e2 = self.enc2(e1)
+        e3 = self.enc3(e2)
+        b = self.bottleneck(e3)
+
+        d3 = self.dec3(torch.cat([F.interpolate(b, size=e3.shape[2:], mode="bilinear", align_corners=False), e3], dim=1))
+        d2 = self.dec2(torch.cat([F.interpolate(d3, size=e2.shape[2:], mode="bilinear", align_corners=False), e2], dim=1))
+        d1 = self.dec1(torch.cat([F.interpolate(d2, size=e1.shape[2:], mode="bilinear", align_corners=False), e1], dim=1))
+        d0 = self.dec0(torch.cat([F.interpolate(d1, size=s0.shape[2:], mode="bilinear", align_corners=False), s0], dim=1))
+        mask_logits = F.interpolate(self.mask_head(d0), size=(in_h, in_w), mode="bilinear", align_corners=False)
+
+        corners = torch.sigmoid(self.corner_head(self.corner_pool(b))).view(-1, 4, 2)
+        return mask_logits, corners
+
+
 def summarize_unified_models() -> Dict[str, int]:
     return {
+        "DocumentCornerSegNet": count_parameters(DocumentCornerSegNet()),
         "UnifiedVisualAssetNet": count_parameters(UnifiedVisualAssetNet()),
         "UnifiedTableStructureNet": count_parameters(UnifiedTableStructureNet()),
         "UnifiedTypographyNet": count_parameters(UnifiedTypographyNet()),
@@ -448,4 +539,4 @@ if __name__ == "__main__":
     summary = summarize_unified_models()
     for name, n_params in summary.items():
         print(f"{name:28s}: {n_params:,} params ({n_params / 1e6:.2f}M)")
-    print(f"Subtotal (4 unified nets)   : {sum(summary.values()):,} params ({sum(summary.values()) / 1e6:.2f}M)")
+    print(f"Subtotal (5 unified nets)   : {sum(summary.values()):,} params ({sum(summary.values()) / 1e6:.2f}M)")

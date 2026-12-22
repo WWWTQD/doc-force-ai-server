@@ -1,0 +1,6 @@
+=== DocForge Training Artifact Log: 01_Restoration_UNet (2026-12-02 21:54:33) ===
+[2026-12-02 21:55:11] Epoch 000 | train_loss= | val_psnr_db=24.98 | val_ssim_pct=93.72 | val_l1=0.0227
+[2026-12-02 22:00:10] Epoch 001 | train_loss=0.2488 | val_psnr_db=26.49 | val_ssim_pct=94.05 | val_l1=0.0192
+[2026-12-02 22:05:30] Epoch 002 | train_loss=0.2433 | val_psnr_db=26.81 | val_ssim_pct=94.16 | val_l1=0.0185
+[2026-12-02 22:10:53] Epoch 003 | train_loss=0.2336 | val_psnr_db=26.93 | val_ssim_pct=94.07 | val_l1=0.0179
+[2026-12-02 22:16:31] Epoch 004 | train_loss=0.2302 | val_psnr_db=26.99 | val_ssim_pct=94.08 | val_l1=0.0178

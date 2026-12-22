@@ -1,0 +1,12 @@
+{
+  "accuracy_pct": 99.9,
+  "macro_f1_pct": 99.91,
+  "macro_precision_pct": 99.94,
+  "macro_recall_pct": 99.89,
+  "macro_mAP_pct": 86.01,
+  "optimal_conf": 0.58,
+  "ap_per_class_pct": {
+    "Wrap_Same_Line": 100.0,
+    "Newline_Or_Indent": 72.02
+  }
+}

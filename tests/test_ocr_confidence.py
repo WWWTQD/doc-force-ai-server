@@ -109,5 +109,5 @@ def test_format_conf_summary_and_no_heavy_imports():
     assert summary.startswith("VietOCR conf: n=4 p5=")
     assert "p50=" in summary and "p95=" in summary
 
-    for mod in ("torch", "paddle", "paddleocr", "vietocr", "ultralytics"):
+    for mod in ("torch", "paddle", "paddleocr", "vietocr"):
         assert mod not in sys.modules

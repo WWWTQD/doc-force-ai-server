@@ -1,0 +1,135 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  97.6% |  DIFF | thể là những môn đệ thụ giáo với một bậc thầy để học làm ngôn sứ  ==>  thể là những môn đệ thụ giáo với một bậc thầy để học làm ngôn sứ.
+002 |  96.3% |   OK  | 4. Phân tích những đóng góp về lý luận chính trị - xã hội  ==>  4. Phân tích những đóng góp về lý luận chính trị - xã hội
+003 |  85.2% |   OK  | Xuất kho hàng hóa giao cho đơn vị vận chuyển  ==>  Xuất kho hàng hóa giao cho đơn vị vận chuyển
+004 |  98.4% |   OK  | 1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu  ==>  1. Yêu thương ai là quan tâm tới người ấy, thấy được những nhu
+005 |  89.5% |   OK  | Cường cũng mê thơ ca không thua gì nhà thơ Ngọc  ==>  Cường cũng mê thơ ca không thua gì nhà thơ Ngọc
+006 |  98.6% |   OK  | Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ  ==>  Các nhà sinh học cho biết: lịch sử mỗi người chúng ta bắt đầu từ
+007 |  93.1% |   OK  | trang ngày càng gia tăng và tình trạng khốn cùng nơi  ==>  trang ngày càng gia tăng và tình trạng khốn cùng nơi
+008 |  98.5% |   OK  | thắng oanh liệt hơn và càng thuộc về Chúa hơn.  ==>  thắng oanh liệt hơn và càng thuộc về Chúa hơn.
+009 |  92.3% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+010 |  87.6% |   OK  | trong nhà xuất bản đều tự nguyện làm việc mười  ==>  trong nhà xuất bản đều tự nguyện làm việc mười
+011 |  78.2% |  DIFF | Lời phán truyền vô ngôn đang vọng  ==>  Lời phán truyền vu ngôn đang vọng
+012 |  98.3% |   OK  | chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của  ==>  chống chủ nghĩa xã hội, đi ngược lại xu thế va lợi ích của
+013 |  92.2% |   OK  | Thơ có ý nghĩa to lớn như thế, cho nên đa phần  ==>  Thơ có ý nghĩa to lớn như thế, cho nên đa phần
+014 |  95.3% |   OK  | là lương tâm phê phán của xã hội. Những người thuộc  ==>  là lương tâm phê phán của xã hội. Những người thuộc
+015 |  97.5% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+016 |  88.9% |   OK  | cơn nhưng nhức của cái vẫy tay buổi chiều  ==>  cơn nhưng nhức của cái vẫy tay buổi chiều
+017 |  97.7% |   OK  | trình bày nghi thức đó như là những giờ phút cuối cùng của  ==>  trình bày nghi thức đó như là những giờ phút cuối cùng của
+018 |  98.1% |   OK  | Long), Linh mục, tử đạo 03/07/1838.  ==>  Long), Linh mục, tử đạo 03/07/1838.
+019 |  78.1% |   OK  | ca từ gọi người lịm vào thương nhớ  ==>  ca từ gọi người lịm vào thương nhớ
+020 |  98.5% |   OK  | chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh  ==>  chí, có khả năng nhận biết và yêu mến Thiên Chúa là nguồn hạnh
+021 |  98.2% |   OK  | tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.  ==>  tin. Ông đặt mình dưới quyền làm chủ tuyệt đối của Thiên Chúa.
+022 |  98.4% |   OK  | Để giúp người nghèo được thăng tiến, được phong phú lên  ==>  Để giúp người nghèo được thăng tiến, được phong phú lên
+023 |  89.7% |   OK  | chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh  ==>  chân cô. Một hơi ấm mạnh mẽ từ lòng bàn tay anh
+024 |  87.0% |   OK  | Buông bỏ hết bao điều không mong muốn  ==>  Buông bỏ hết bao điều không mong muốn
+025 |  53.8% |   OK  | Huế, tháng 3/2023  ==>  Huế, tháng 3/2023
+026 |  98.0% |  DIFF | Nếu mệt mỏi  hãy nghỉ ngơi một lát rồi tiếp tục  ==>  Nếu mệt mỏi hãy nghỉ ngơi một lát rồi tiếp tục
+027 |  63.3% |   OK  | tập thơ..! "bên BỜ YÊU  ==>  tập thơ..! "bên BỜ YÊU
+028 |  68.6% |  DIFF | Chút giận hờn chỉ mang đến nỗi đau  ==>  Chút giền hạn chỉ mang dần nổi dau
+029 |  97.9% |   OK  | Tuyệt vời! Kết quả đạt độ chính xác gần như tuyệt đối.  ==>  Tuyệt vời! Kết quả đạt độ chính xác gần như tuyệt đối.
+030 |  82.5% |   OK  | CHƯƠNG I: TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU  ==>  CHƯƠNG I: TỔNG QUAN HỆ THỐNG QUÉT TÀI LIỆU
+031 |  92.4% |  DIFF | TRƯỜNG ĐẠI HỌC SƯ PHẠM - ĐẠI HỌC ĐÀ NẴNG  ==>  TRƯỜNG ĐẠI HỌC SƯ PHẠM - ĐẠI HỌC ĐÀ NĂNG
+032 |  92.9% |  DIFF | Cẩn thận! Đường phía trước rất trơn trượt.  ==>  Cần thận! Đường phía trước rất trơn trượt.
+033 |  85.4% |  DIFF | Bỏ hết ưu phiền để tâm hồn thanh thản nhẹ nhàng  ==>  Bị hết ấu phiến để tâm hạn thanh thần nhữ nhàng
+034 |  97.3% |   OK  | Giận mà thương đôi ngã chỉ thêm buồn...  ==>  Giận mà thương đôi ngã chỉ thêm buồn...
+035 |  98.5% |   OK  | Bỏ hết ưu phiền để tâm hồn thanh thản nhẹ nhàng  ==>  Bỏ hết ưu phiền để tâm hồn thanh thản nhẹ nhàng
+036 |  86.9% |   OK  | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM  ==>  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+037 |  91.0% |  DIFF | Giữa hai đôi ngã cuộc đời, lòng vẫn hướng về nhau  ==>  Giữa hai đội ngã cuộc đại, lòng vền hương về nhau
+038 |  91.1% |  DIFF | Một tổng thống Mỹ nổi tiếng là ông Benjamin Franklin  ==>  Một từng thống Mộ nổi tiếng là ông Benjamin Franklin
+039 |  98.6% |   OK  | Màu lai lạnh: xám, tím hoa cà, xanh ngọc.  ==>  Màu lai lạnh: xám, tím hoa cà, xanh ngọc.
+040 |  95.3% |   OK  | Ghi chú: Ký hiệu (!) là dấu chấm than, (-) là dấu  ==>  Ghi chú: Ký hiệu (!) là dấu chấm than, (-) là dấu
+041 |  87.2% |   OK  | Thời gian: 17h30 ngày 09/08/2025.  ==>  Thời gian: 17h30 ngày 09/08/2025.
+042 |  98.5% |   OK  | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thả nỗi buồn... cho gió cuốn bay xa...
+043 |  96.8% |  DIFF | ban cho ta mọi thứ, ban cho ta cả đến ông bà, cha  ==>  ban. cho ta mọi thứ, - ban cho ta cả đến ông bà, cha
+044 |  58.4% |  DIFF | Tình đã chết..!  ==>  Tình đã chất..!
+045 |  83.0% |   OK  | Để hương tình đọng lại mãi trong ta  ==>  Để hương tình đọng lại mãi trong ta
+046 |  96.7% |  DIFF | Nếu mệt mỏi  hãy nghỉ ngơi một lát rồi tiếp tục  ==>  Nếu mệt mỏi hãy nghì ngơi một lát rồi tiếp tục
+047 |  78.0% |  DIFF | Tình đã chết..! Ai người thổi tắt nến?  ==>  Tình đã chất..! Ai người thời tất nến?
+048 |  50.3% |  DIFF | CỐ TÌM QUÊN  ==>  CỔ TÌM QUÊN
+049 |  97.0% |   OK  | kiểm tra cho điểm việc luyện tập từng đức tính.  ==>  kiểm tra cho điểm việc luyện tập từng đức tính.
+050 |  70.4% |   OK  | 2. Xét! Mình riêng  ==>  2. Xét! Mình riêng
+051 |  98.5% |   OK  | Mãi mãi khắc ghi công ơn sinh thành dưỡng dục  ==>  Mãi mãi khắc ghi công ơn sinh thành dưỡng dục
+052 |  98.1% |   OK  | Bỏ hết ưu phiền để tâm hồn thanh thản nhẹ nhàng  ==>  Bỏ hết ưu phiền để tâm hồn thanh thản nhẹ nhàng
+053 |  86.7% |   OK  | Để hương tình đọng lại mãi trong ta  ==>  Để hương tình đọng lại mãi trong ta
+054 |  98.8% |   OK  | Yêu cầu kỹ thuật và nhân lực cao: cần đào tạo vận  ==>  Yêu cầu kỹ thuật và nhân lực cao: cần đào tạo vận
+055 |  90.9% |  DIFF | III. MỘT VÀI QUY TẮC THẨM MỸ  ==>  III. MỘT VÀI QUY TẮC THẦM MỸ
+056 |  97.7% |   OK  | BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN  ==>  BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN
+057 |  85.8% |  DIFF | bước tiếp! Đừng ngoái đầu nhìn lại..!  ==>  bước tiếp! Đừng ngoái đầu nhìn lại..
+058 |  48.0% |   OK  | đầu ngày  ==>  đầu ngày
+059 |  94.8% |  DIFF | Mục tiêu: Chính xác - Nhanh chóng - Giữ nguyên định  ==>  Mộc tiêu: Chính xác - Nhanh chóng - Giả nguyên định
+060 |  97.0% |   OK  | Đừng buồn nữa nhé! Ngày mai trời lại sáng...  ==>  Đừng buồn nữa nhé! Ngày mai trời lại sáng...
+061 |  82.4% |  DIFF | Bỗng dưng nhớ! Một nụ cười dịu dàng thuở ấy...  ==>  Bằng dằng như! Một nể cười dầu dàng thuế ấy...
+062 |  67.6% |  DIFF | dấu chấm than, (-) là dấu  ==>  dấu chấm than, (A) là dấu
+063 |  98.5% |   OK  | Mãi mãi khắc ghi công ơn sinh thành dưỡng dục  ==>  Mãi mãi khắc ghi công ơn sinh thành dưỡng dục
+064 |  80.9% |   OK  | kỹ thuật và nhân lực cao: cần  ==>  kỹ thuật và nhân lực cao: cần
+065 |  89.3% |  DIFF | STT | YÊU CẦU | NỘI DUNG | DEADLINE  ==>  STT ! YÊU CẦU [ NỘI DUNG [ DEADLINE
+066 |  88.2% |  DIFF | Chẳng còn giận hờn, chỉ còn niềm thương nhớ mãi  ==>  Chống còn giền hạn, chỉ còn niệm thương nhữ mãi
+067 |  88.1% |  DIFF | Đức Khổng tử mỗi ngày xét mình ba lần.  ==>  Đức Khổng, tử mỗi ngày xét mình ba lần.
+068 |  97.6% |   OK  | Khoan đã! Hãy kiểm tra lại từng con số trong bảng...  ==>  Khoan đã! Hãy kiểm tra lại từng con số trong bảng...
+069 |  98.4% |   OK  | thương ta hằng ngày, hằng giây phút, yêu thương ta  ==>  thương ta hằng ngày, hằng giây phút, yêu thương ta
+070 |  79.2% |  DIFF | Chút giận hờn chỉ mang đến nỗi đau  ==>  Chút giản hạn chỉ mang đến nổi đau
+071 |  74.0% |  DIFF | hình sự..! (trong đó có  ==>  hình sự.. (trong đó có
+072 |  93.8% |  DIFF | thương ta hằng ngày, hằng giây phút, yêu thương ta  ==>  thương ta hồng ngày, hồng giây phút, yêu thương ta
+073 |  32.4% |   OK  | Thứ ba  ==>  Thứ ba
+074 |  57.6% |   OK  | Huế, tháng 3/2023  ==>  Huế, tháng 3/2023
+075 |  91.8% |  DIFF | Khoan đã! Hãy kiểm tra lại từng con số trong bảng...  ==>  Khoan đã! Hãy kiểm tra lại tổng con số trong bằng...
+076 |  38.6% |   OK  | Dọn bài  ==>  Dọn bài
+077 |  97.5% |   OK  | Ánh nắng sớm mai xua tan màn sương lạnh giá...  ==>  Ánh nắng sớm mai xua tan màn sương lạnh giá...
+078 |  97.2% |   OK  | Bước 1 - Phát hiện tài liệu; Bước 2 - Làm phẳng và  ==>  Bước 1 - Phát hiện tài liệu; Bước 2 - Làm phẳng và
+079 |  85.5% |   OK  | 01 tháng 3 năm 2022 - Quy định  ==>  01 tháng 3 năm 2022 - Quy định
+080 |  97.8% |   OK  | ân nhân trên đời này... Thế mà ta lại không để ý tới  ==>  ân nhân trên đời này... Thế mà ta lại không để ý tới
+081 |  89.7% |  DIFF | * BÀI THƠ ĐĂNG TRÊN TẠP CHÍ ÁNH SÁNG NGHỆ THUẬT  ==>  !BÀI THẾ ĐĂNG TRÊN TẬP CHÍ ÁNH SÁNG NGHỆ THUẾT
+082 |  54.6% |   OK  | 2. Xét mình riêng  ==>  2. Xét mình riêng
+083 |  97.3% |   OK  | Từ ngày 01/07/2020 - đến ngày 31/12/2026 (gia hạn tự  ==>  Từ ngày 01/07/2020 - đến ngày 31/12/2026 (gia hạn tự
+084 |  96.8% |   OK  | Cấp điện áp 110kV - 220kV - 500kV trong lưới truyền  ==>  Cấp điện áp 110kV - 220kV - 500kV trong lưới truyền
+085 |  86.9% |  DIFF | Trực tính, cởi mở, hơi nhẹ dạ, ảo tưởng.  ==>  Trực tính, cởi mở, hơi nhẹ da, ảo tưởng
+086 |  97.1% |  DIFF | Cõi nhân gian lắm nỗi truân chuyên nhưng đầy nghĩa  ==>  Côi nhân gian lắm nỗi truân chuyên nhưng đây nghĩa
+087 |  97.6% |   OK  | Bước 1 - Phát hiện tài liệu; Bước 2 - Làm phẳng và  ==>  Bước 1 - Phát hiện tài liệu; Bước 2 - Làm phẳng và
+088 |  87.2% |  DIFF | ĐIỀU 1. PHẠM VI ĐIỀU CHỈNH VÀ ĐỐI TƯỢNG ÁP DỤNG  ==>  ĐIỀU 1. PHẠM VI ĐIỀU CHẾNH VÀ ĐẠI TƯƠNG ÁP DỤNG
+089 |  88.1% |  DIFF | Chẳng còn giận hờn, chỉ còn niềm thương nhớ mãi  ==>  Chống còn giền hạn, chỉ còn niềm thương nhữ mãi
+090 |  77.5% |   OK  | Thì em nhé! Hãy thứ tha tất cả...  ==>  Thì em nhé! Hãy thứ tha tất cả...
+091 |  57.7% |  DIFF | 2. Kiểu dáng - Quần áo  ==>  2. Kiểu dằng - Quần áo
+092 |  97.9% |   OK  | Chú ý! Không được tự ý thay đổi cấu hình hệ thống.  ==>  Chú ý! Không được tự ý thay đổi cấu hình hệ thống.
+093 |  95.9% |   OK  | BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN  ==>  BÁO CÁO TỔNG KẾT ĐỒ ÁN CÔNG NGHỆ THÔNG TIN
+094 |  98.4% |   OK  | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thả nỗi buồn... cho gió cuốn bay xa...
+095 |  90.8% |  DIFF | Em ơi! Chờ anh thêm một chút nữa thôi...  ==>  Em ơi! Chỉ anh thêm một chút nữa thôi...
+096 |  96.6% |  DIFF | Vẫn biết rằng hạnh phúc đến từ những điều giản dị!  ==>  Vân biết rằng hạnh phúc đến từ những điều giản dị]
+097 |  80.9% |  DIFF | Chút giận hờn chỉ mang đến nỗi đau  ==>  Chút giản hạn chế mang đến nổi đau
+098 |  78.5% |  DIFF | NÉT HUẾ TRONG TÔI CHẲNG PHAI MỜ...  ==>  NÉT HUẾ TRONG TÔI CHỐNG PHAI MI...
+099 |  92.6% |   OK  | Thôi đừng khóc..! Hãy lau khô giọt lệ sầu  ==>  Thôi đừng khóc..! Hãy lau khô giọt lệ sầu
+100 |  96.8% |   OK  | Chú ý! Không được tự ý thay đổi cấu hình hệ thống.  ==>  Chú ý! Không được tự ý thay đổi cấu hình hệ thống.
+101 |  97.5% |   OK  | Hãy bước tiếp! Đừng ngoái đầu nhìn lại phía sau...  ==>  Hãy bước tiếp! Đừng ngoái đầu nhìn lại phía sau...
+102 |  86.2% |  DIFF | Đừng để những hiểu lầm nhỏ làm rạn nứt tình thân!  ==>  Động để những hiệu lạm nhữ làm rần nết tình thân!
+103 |  88.8% |  DIFF | NÉT HUẾ TRONG TÔI CHẲNG PHAI MỜ...  ==>  NÉT HUẾ TRONG TÔI CHẢNG PHAI MỜ
+104 |  96.2% |   OK  | (Họa nguyên vận bài thơ NẾU MAI của Văn Chung)  ==>  (Họa nguyên vận bài thơ NẾU MAI của Văn Chung)
+105 |  96.4% |   OK  | chữ F, J, Z, W, chữ số và ký hiệu.  ==>  chữ F, J, Z, W, chữ số và ký hiệu.
+106 |  92.0% |  DIFF | Buông bỏ hết bao điều không mong muốn  ==>  Buông bị hết bao điều không mong muốn
+107 |  59.4% |   OK  | mãi khắc ghi công ơn  ==>  mãi khắc ghi công ơn
+108 |  88.2% |   OK  | Thương mà giận cõi lòng thêm buồn bã  ==>  Thương mà giận cõi lòng thêm buồn bã
+109 |  90.2% |  DIFF | Thả nỗi buồn... cho gió cuốn bay xa...  ==>  Thả nỗi buồn.. cho gió cuốn bay xa..
+110 |  97.3% |  DIFF | Phụ thuộc vào hệ thống điều khiển tự động  nếu  ==>  Phụ thuộc vào hệ thống điều khiển tự động nếu
+111 |  56.2% |   OK  | Chúa nhật  ==>  Chúa nhật
+112 |  66.3% |  DIFF | đoạn 2020 -  2026: Số  ==>  đoạn 2020 - 2026: Số
+113 |  90.9% |   OK  | MỤC LỤC - DANH MỤC BẢNG BIỂU VÀ HÌNH ẢNH  ==>  MỤC LỤC - DANH MỤC BẢNG BIỂU VÀ HÌNH ẢNH
+114 |  92.4% |  DIFF | thương ta hằng ngày, hằng giây phút, yêu thương ta  ==>  thương ta hồng ngày, hồng giây phút, yêu thương ta
+115 |  75.9% |  DIFF | cho ban giám đốc theo...  ==>  cho ban giám đức theo...
+116 |  98.7% |  DIFF | ban cho ta mọi thứ, ban cho ta cả đến ông bà, cha  ==>  ban cho ta mọi thứ, ban cho ta cá đến ông bà, cha
+117 |  64.3% |   OK  | dồn tích phải tuân thủ!  ==>  dồn tích phải tuân thủ!
+118 |  74.4% |   OK  | Ai người thổi tắt nến?  ==>  Ai người thổi tắt nến?
+119 |  96.6% |  DIFF | Trạng thái thiết bị: Đang kết nối - Sẵn sàng chụp  ==>  Trạng thái thiết bị: Đang kết nối - Sẫn sàng chụp
+120 |  55.1% |   OK  | Tình đã chết..!  ==>  Tình đã chết..!
+121 |  71.6% |  DIFF | III. MỘT VÀI QUY TẮC THẨM MỸ  ==>  III. MỘT VÀI QUY TỘC THỂM MỘ
+122 |  81.4% |   OK  | 2. Để xét xem hành động của mình  ==>  2. Để xét xem hành động của mình
+123 |  91.0% |  DIFF | Ghi chú: Ký hiệu (!) là dấu chấm than, (-) là dấu  ==>  Ghi chú: Ký hiệu (!) là dầu chạm than, (-) là dầu
+124 |  95.4% |  DIFF | kinh "Cải tội bảy mối có bảy đức" chứ? Kiêu ngạo, hà  ==>  kinh "Cải tội bảy mổi có bảy đức" chứ? Kiêu ngạo, hà
+125 |  97.2% |   OK  | Chi phí đầu tư lớn, do sử dụng công nghệ GIS, áp  ==>  Chi phí đầu tư lớn, do sử dụng công nghệ GIS, áp
+126 |  94.7% |   OK  | PHỤ LỤC A: THỐNG KÊ CHỈ SỐ ĐỘ CHÍNH XÁC AI  ==>  PHỤ LỤC A: THỐNG KÊ CHỈ SỐ ĐỘ CHÍNH XÁC AI
+127 |  97.8% |   OK  | được viết là "công ty hợp danh" hoặc "công ty HD"  ==>  được viết là "công ty hợp danh" hoặc "công ty HD"
+128 |  96.3% |   OK  | Bước 1 - Phát hiện tài liệu; Bước 2 - Làm phẳng và  ==>  Bước 1 - Phát hiện tài liệu; Bước 2 - Làm phẳng và
+129 |  82.7% |   OK  | Thứ sáu  ==>  Thứ sáu
+130 |  98.7% |   OK  | Giữa hai đôi ngã cuộc đời, lòng vẫn hướng về nhau  ==>  Giữa hai đôi ngã cuộc đời, lòng vẫn hướng về nhau
+131 |  83.6% |   OK  | chúng bị nhờn như thế này, Ban  ==>  chúng bị nhờn như thế này, Ban
+132 |  96.7% |   OK  | Em ơi! Chờ anh thêm một chút nữa thôi...  ==>  Em ơi! Chờ anh thêm một chút nữa thôi...
+133 |  98.4% |   OK  | Giận mà thương đôi ngã chỉ thêm buồn...  ==>  Giận mà thương đôi ngã chỉ thêm buồn...

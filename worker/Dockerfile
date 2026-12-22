@@ -1,4 +1,4 @@
-# ─── Doc Forge AI Worker (YOLOv8 + DocumentRestorationUNet + PaddleOCR + VietOCR) ──
+# ─── Doc Forge AI Worker (Pure-PyTorch 7-Model Suite + PaddleOCR + VietOCR) ──
 FROM python:3.11-slim AS base
 
 # Cài đặt thư viện hệ thống cho OpenCV, PyTorch, PaddleOCR và curl
@@ -18,7 +18,6 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 
 # Bước 2: Cài đặt các thư viện AI & Worker (giữ nguyên torch CPU đã cài)
 RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu \
-        ultralytics \
         "paddlepaddle<3.0.0" \
         "paddleocr>=2.7.0,<3.0.0" \
         einops \
@@ -34,9 +33,6 @@ RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/wh
         pydantic-settings \
         pyyaml \
     && pip install --no-cache-dir --no-deps vietocr
-
-# Cài đặt SDK Gemini cho stage LLM_POSTPROCESS (tách layer để giữ cache layer AI lớn phía trên)
-RUN pip install --no-cache-dir google-genai
 
 # Copy mã nguồn (bao gồm worker, app, training)
 COPY . .

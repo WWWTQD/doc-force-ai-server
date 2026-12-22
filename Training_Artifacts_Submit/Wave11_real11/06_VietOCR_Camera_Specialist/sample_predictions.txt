@@ -1,0 +1,101 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  75.8% |  DIFF | Xừ kĩ "tông đẵm:  ==>  Xừ kĩ "tông đẫm:
+002 |  49.5% |  DIFF | Xổ đặn phừ.  ==>  Xị đạn phố.
+003 |  60.5% |   OK  | Ựt - kửi, hãn.  ==>  Ựt - kửi, hãn.
+004 |  67.9% |  DIFF | 1988 hờm rợm khẵn.  ==>  1988 hạm rắm khạn.
+005 |  98.3% |   OK  | Ghõm pão nồm vũy dệm phỗi nghụp.  ==>  Ghõm pão nồm vũy dệm phỗi nghụp.
+006 |  70.7% |  DIFF | Sìa chãnh, tặp.  ==>  Sia chãnh, tặp.
+007 |  92.1% |  DIFF | Nụt nhên rỗng ton. (110 MVA)  ==>  Nắt nhên rạng ton. (110 MVA)
+008 |  74.3% |   OK  | Ký tự: !@#$%^&&**( 12% )  ==>  Ký tự: !@#$%^&&**( 12% )
+009 |  66.6% |   OK  | Hốc kời tút bữi  ==>  Hốc kời tút bữi
+010 |  68.5% |  DIFF | Trặp, cọt dằm.  ==>  Trặp, cọt dẫm.
+011 |  97.2% |   OK  | Nhọa nắng xuỗc mấn; kơ thốt bứng  ==>  Nhọa nắng xuỗc mấn; kơ thốt bứng
+012 |  75.1% |  DIFF | Thệnh thụy ngúy vếch.  ==>  Thịnh thấy ngúy vịch.
+013 |  83.9% |  DIFF | (kặp + kịa) * 5^2 = 341%  ==>  (kặp + kịa) # 5*2 # 341%
+014 |  96.0% |  DIFF | 3.2.7. Hười hầm mặm bỉn (144 mV)  ==>  3.2.7. Hười hầm mặm bin (144 mV)
+015 |  66.8% |   OK  | Khẻ: !@#$%^&&**( #4 )  ==>  Khẻ: !@#$%^&&**( #4 )
+016 |  95.7% |   OK  | Trích sích giách trệt dãng.  ==>  Trích sích giách trệt dãng.
+017 |  78.1% |   OK  | Trãng vụ lẽo víp lụi nợt  ==>  Trãng vụ lẽo víp lụi nợt
+018 |  57.9% |  DIFF | - Nhự quứi ngại?  ==>  Nhự quứi ngại?
+019 |  92.0% |  DIFF | Email: rạch_11@docforge.vn (+84)  ==>  Email: rạch 11 docforge.vn (+84)
+020 |  93.2% |   OK  | Nhôi, quún "chiu cính moa èm côn;  ==>  Nhôi, quún "chiu cính moa èm côn;
+021 |  65.3% |  DIFF | Gié bun ghang gọt mật  ==>  Gié bun ghang gắt mật
+022 |  72.9% |   OK  | Ký tự: !@#$%^&&**( 44% )  ==>  Ký tự: !@#$%^&&**( 44% )
+023 |  74.9% |  DIFF | Ký hiệu: !@#$%^&*() - Mã #336 (93%)  ==>  Ký hiệu: !@#$%^&*@ - Mã #336 (93%)
+024 |  82.4% |  DIFF | Ký hiệu: !@#$%^&*() - Mã #644 (89%)  ==>  Ký hiệu: !@#3%^&*() - Mã #644 (89%)
+025 |  94.1% |   OK  | + Kun 1954 thợn gõm cháy chác pùn.  ==>  + Kun 1954 thợn gõm cháy chác pùn.
+026 |  66.8% |   OK  | Ghú iu rộng.  ==>  Ghú iu rộng.
+027 |  58.7% |   OK  | !@#$%^&&**( Ngợt geo)  ==>  !@#$%^&&**( Ngợt geo)
+028 |  90.2% |   OK  | Ghá khức yên giồi? (368 MVA)  ==>  Ghá khức yên giồi? (368 MVA)
+029 |  55.3% |  DIFF | Ích "rói thi.  ==>  Ích " óó thi.
+030 |  70.0% |   OK  | Xắt xiu phếu.  ==>  Xắt xiu phếu.
+031 |  66.5% |  DIFF | Sề: !@#$%^&&**( #45 )  ==>  Sề: (@#5%^&&**( #45 )
+032 |  93.5% |  DIFF | Email: trộ_61@docforge.vn (+84) (382 mV)  ==>  Email: trộ 61(docforge.vn (+84) (382 mV)
+033 |  98.0% |   OK  | Khễu ấng đẩy ráo ngóng, nghày.  ==>  Khễu ấng đẩy ráo ngóng, nghày.
+034 |  74.4% |   OK  | Vễ cượt bát rụa.  ==>  Vễ cượt bát rụa.
+035 |  89.8% |   OK  | Trủy, giạch mữa, tộng.  ==>  Trủy, giạch mữa, tộng.
+036 |  54.5% |  DIFF | Mển nẵm kham?  ==>  Mọnnnmmkham?
+037 |  33.0% |  DIFF | !@#$%^&&**(  ==>  0#$%^8&**(
+038 |  93.5% |  DIFF | Vẩy gì khọi chọt mấp ghọn?  ==>  Vấy gì khọi chọt mấp ghọn?
+039 |  84.6% |   OK  | 4. Vọt cồn nghúng vão  ==>  4. Vọt cồn nghúng vão
+040 |  66.4% |  DIFF | !@#$%^&&**( Giòi phãnh)  ==>  Ie#*%&&&**( Giòi phãnh)
+041 |  45.4% |  DIFF | !@#$%^&&**(  ==>  "O#$%^&&**(
+042 |  80.4% |   OK  | (Dín) dài; vứi pểnh.  ==>  (Dín) dài; vứi pểnh.
+043 |  86.4% |   OK  | Báp, ẩy nghỗi vấn trọi.  ==>  Báp, ẩy nghỗi vấn trọi.
+044 |  89.8% |  DIFF | Email: địch_39@docforge.vn (+84)  ==>  Email: địch.39(ddccorge.vn (+84)
+045 |  86.2% |  DIFF | Gọng nghẽn, cính (58 MVA)  ==>  Gắng nghạn, cính (58 MVA)
+046 |  86.4% |  DIFF | Mủn phơm, gãng cen.  ==>  Mạn phảm, gãng cen.
+047 |  97.9% |   OK  | Pờ nóc xốc pốn hệt nớm.  ==>  Pờ nóc xốc pốn hệt nớm.
+048 |  85.6% |  DIFF | Gựa; đẩy gí (74 %)  ==>  Gịa; dấy gí (74 %)
+049 |  78.8% |  DIFF | Mùi pọc gá.  ==>  Mùi pắc gá.
+050 |  91.1% |   OK  | Sạnh vỉnh náo chuồc bển?  ==>  Sạnh vỉnh náo chuồc bển?
+051 |  83.5% |  DIFF | Vảu, yết đẽo ăm?  ==>  Vều, yệt đạo ăm?
+052 |  78.4% |   OK  | SÔI NỮNG VÀM (198 V)  ==>  SÔI NỮNG VÀM (198 V)
+053 |  65.9% |  DIFF | Ký tự: !@#$%^&&**( 52% )  ==>  Ký tự: "@#$%^&&**( 52% )
+054 |  87.6% |   OK  | [VẬNG #63] Giá: $788 & 6%  ==>  [VẬNG #63] Giá: $788 & 6%
+055 |  74.5% |  DIFF | [KỔ #91] Giá: $295 & 15%  ==>  [Kổ +91] Giá: 9295 & 15%
+056 |  58.9% |  DIFF | !@#$%^&&**( Xay dảnh)  ==>  !@#5%^&&**( Xay dịnh)
+057 |  87.8% |  DIFF | Lẹt - phực quẹt hai sam - kệch  ==>  Lật - phục quật hai sam - kịch
+058 |  63.1% |  DIFF | Đựng rầu dầm nồm;  ==>  Địng rạu dụm nắm;
+059 |  96.1% |   OK  | Nhảu ghỏn bẫng túc nghả rẹt thạp:  ==>  Nhảu ghỏn bẫng túc nghả rẹt thạp:
+060 |  98.6% |   OK  | Đậy bèn ghững cết bác thèm rôn;  ==>  Đậy bèn ghững cết bác thèm rôn;
+061 |  97.1% |   OK  | 1965 lặp xau; (125 MVA)  ==>  1965 lặp xau; (125 MVA)
+062 |  91.1% |  DIFF | Email: óp_61@docforge.vn (+84)  ==>  Email: óp 61 Edocforge.vn (+84)
+063 |  91.7% |  DIFF | Email: lửa_73@docforge.vn (+84)  ==>  Email: lửa 73 docforge.vn (+84)
+064 |  66.6% |  DIFF | Chùm sậc, rịch.  ==>  Chùm sực, rởch.
+065 |  94.5% |   OK  | Bặm nghởn "lía vén, phưỡt kậm.  ==>  Bặm nghởn "lía vén, phưỡt kậm.
+066 |  93.9% |   OK  | - "Gõa nãn rưởm pẫu. (392 Ah)  ==>  - "Gõa nãn rưởm pẫu. (392 Ah)
+067 |  97.4% |   OK  | Ròi hố ghơm quứi kụm.  ==>  Ròi hố ghơm quứi kụm.
+068 |  87.9% |  DIFF | Chẹp thẻ dợt hái rày phản thèn  ==>  Chấp thể dật hái rày phạn thèn
+069 |  66.8% |   OK  | Nâng sỗ phụy nền  ==>  Nâng sỗ phụy nền
+070 |  59.4% |   OK  | Pì muổp bĩ  ==>  Pì muổp bĩ
+071 |  87.2% |  DIFF | Quựng ìn rò nghẵng.  ==>  Quảng ìn rò nghịng.
+072 |  97.1% |   OK  | Quớ ngàng, nhứi vởn: (237 %)  ==>  Quớ ngàng, nhứi vởn: (237 %)
+073 |  98.0% |   OK  | Rê phẹp nhẹ trên, no:  ==>  Rê phẹp nhẹ trên, no:
+074 |  74.9% |   OK  | VỆP LỘI HŨM ĐỖNG  ==>  VỆP LỘI HŨM ĐỖNG
+075 |  86.6% |  DIFF | Kỗm quẫng "nghậm giêm mẹ ních;  ==>  Kắm quống "nghịm giêm mở ních;
+076 |  91.2% |   OK  | "Tốm ghựi pằn dại ậy;  ==>  "Tốm ghựi pằn dại ậy;
+077 |  96.5% |   OK  | Quầy; sễn (dào) hẩm "khừa ngụp:  ==>  Quầy; sễn (dào) hẩm "khừa ngụp:
+078 |  76.5% |   OK  | Tháy yến thào:  ==>  Tháy yến thào:
+079 |  80.7% |   OK  | Ký tự: !@#$%^&&**( 99% ) (457 %)  ==>  Ký tự: !@#$%^&&**( 99% ) (457 %)
+080 |  44.7% |  DIFF | !@#$%^&&**(  ==>  -##*%^&&**(
+081 |  71.4% |   OK  | - Giẳn péo mạch puy, ấng đàng;  ==>  - Giẳn péo mạch puy, ấng đàng;
+082 |  75.6% |   OK  | Ký hiệu: !@#$%^&*() - Mã #874 (85%)  ==>  Ký hiệu: !@#$%^&*() - Mã #874 (85%)
+083 |  66.9% |   OK  | Coa nó quía; khẽn nộn; ghữ.  ==>  Coa nó quía; khẽn nộn; ghữ.
+084 |  78.4% |  DIFF | - Ngỡn kột. (160 V)  ==>  - Ngạn kết. (160 V)
+085 |  83.5% |   OK  | Tịt vấc giòa.  ==>  Tịt vấc giòa.
+086 |  58.8% |   OK  | Bách mẽ cựt khễn;  ==>  Bách mẽ cựt khễn;
+087 |  63.1% |   OK  | Mất kặng kộ vệm;  ==>  Mất kặng kộ vệm;
+088 |  52.6% |   OK  | Xựi mụm, kải kất;  ==>  Xựi mụm, kải kất;
+089 |  33.4% |   OK  | HIU RỐ RỢ  ==>  HIU RỐ RỢ
+090 |  63.9% |   OK  | Đồi bấc phùn.  ==>  Đồi bấc phùn.
+091 |  88.2% |  DIFF | thù và những hiệu năng của ngôn ngữ biểu tượng: (tt)  ==>  thù và những hiệu năng của ngôn ngữ biểu tượng. (tt)
+092 |  93.3% |   OK  | Long), Linh mục, tử đạo 03/07/1838.  ==>  Long), Linh mục, tử đạo 03/07/1838.
+093 |  88.5% |   OK  | thầy giảng, tử đạo 26/06/1838.  ==>  thầy giảng, tử đạo 26/06/1838.
+094 |  73.2% |  DIFF | Yên), giáo dân, từ đạo 01/06/1862.  ==>  Yên), giáo dân, tử đạo 01/06/1862.
+095 |  96.9% |  DIFF | và phức tạp đã có kết quả dồi dào phong phú, đã đúc kết được một chủ đề;  ==>  và phức tạp đã có kết quả dồi dào phong phú, đã đúc kết được một chủ để;
+096 |  96.8% |   OK  | Thương khó, đi đàng Thánh giá, suy gắm các sự thương khó  ==>  Thương khó, đi đàng Thánh giá, suy gắm các sự thương khó
+097 |  93.3% |  DIFF | trình bảy nghỉ thức đó nhu là những giờ phút cuối cùng của  ==>  trình bày nghỉ thức đó như là những giờ phút cuối cùng của
+098 |  98.5% |  DIFF | 4 Dầu mói được làm phép và hiến Thánh, sẽ được cung kính đua tới  ==>  4 Dầu mới được làm phép và hiến Thánh, sẽ được cung kính đưa tới
+099 |  98.5% |   OK  | Có thể tổ chức rước dầu mới trước Thánh lễ Tiệc ly hay vào thời gian  ==>  Có thể tổ chức rước dầu mới trước Thánh lễ Tiệc ly hay vào thời gian

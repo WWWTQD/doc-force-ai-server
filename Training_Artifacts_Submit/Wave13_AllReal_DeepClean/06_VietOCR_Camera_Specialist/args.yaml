@@ -1,0 +1,13 @@
+run_name: 06_VietOCR_Camera_Specialist
+started_at: 2026-12-17 19:09:11
+class_names: []
+dataset: AllReal_DualConsensus(real..real11)
+arch: VietOCR_vgg_seq2seq
+params: 22371113
+epochs: 6
+lr_cnn: 5.5e-05
+lr_enc: 4e-05
+lr_dec: 3.5e-05
+train_samples: 561
+val_samples: 99
+test_samples: 97

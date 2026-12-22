@@ -1,0 +1,141 @@
+{
+  "datasets": [
+    "real",
+    "real1",
+    "real3",
+    "real4",
+    "real5",
+    "real6",
+    "real7",
+    "real8",
+    "real9",
+    "real10",
+    "real11"
+  ],
+  "01_Restoration_UNet": {
+    "per_dataset": {
+      "real": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real1": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real3": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real4": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real5": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real6": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real7": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real8": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real9": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real10": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      },
+      "real11": {
+        "train_pages": 11,
+        "val_pages": 3,
+        "test_pages": 3
+      }
+    },
+    "trainable_params_m": 16.9,
+    "train_patches": 363,
+    "val_patches": 66,
+    "test_patches": 66
+  },
+  "02_Visual_Asset_Net": {
+    "real_bg": [
+      220,
+      66,
+      66
+    ],
+    "pure_real_figs": [
+      51,
+      3,
+      2
+    ],
+    "samples": [
+      1100,
+      300,
+      300
+    ]
+  },
+  "03_Table_Structure_Net": {
+    "snapped_real_tsr_train": 96,
+    "snapped_real_tsr_eval": 12,
+    "train_pages": 293,
+    "val_pages": 58,
+    "test_pages": 58
+  },
+  "04_Typography_Net": {
+    "real_paper_strips": [
+      176,
+      51,
+      50
+    ],
+    "samples": [
+      3600,
+      640,
+      640
+    ]
+  },
+  "05_Document_Layout_Net": {
+    "clean_text_pages": [
+      180,
+      48,
+      50
+    ],
+    "orient_patches": [
+      2576,
+      704,
+      724
+    ],
+    "grouping_train": 18000,
+    "indent_train": 18000
+  },
+  "06_VietOCR_Camera_Specialist": {
+    "consensus_real_ocr": [
+      121,
+      24,
+      22
+    ],
+    "real_vi_and_sym_synth": [
+      440,
+      75,
+      75
+    ],
+    "vi_corpus": 145
+  }
+}

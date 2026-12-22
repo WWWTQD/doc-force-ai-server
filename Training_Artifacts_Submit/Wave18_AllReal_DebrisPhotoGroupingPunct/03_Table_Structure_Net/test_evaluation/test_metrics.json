@@ -1,0 +1,10 @@
+{
+  "test_pixel_f1_pct": 69.42,
+  "test_grid_exact_pct": 100.0,
+  "test_dense_tbl_pct": 100.0,
+  "test_two_tbl_split_pct": 100.0,
+  "test_div_rec_pct": 100.0,
+  "test_fp_pct": 0.0,
+  "val_cell_lb_pct": 99.93,
+  "test_cell_lb_pct": 99.83
+}

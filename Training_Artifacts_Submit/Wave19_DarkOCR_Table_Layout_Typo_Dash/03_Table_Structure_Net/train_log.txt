@@ -1,0 +1,8 @@
+=== DocForge Training Artifact Log: 03_Table_Structure_Net (2026-12-22 18:06:51) ===
+[2026-12-22 18:07:23] Epoch 000 | train_loss= | pixel_f1_pct=64.61 | grid_exact_pct=68.18 | dense_tbl_pct=81.25 | two_tbl_split_pct=100.0 | div_rec_pct=100.0 | fp_pct=0.0
+[2026-12-22 18:15:29] Epoch 001 | train_loss=0.3819 | pixel_f1_pct=69.23 | grid_exact_pct=95.45 | dense_tbl_pct=100.0 | two_tbl_split_pct=100.0 | div_rec_pct=100.0 | fp_pct=0.0
+[2026-12-22 18:22:28] Epoch 002 | train_loss=0.3569 | pixel_f1_pct=69.99 | grid_exact_pct=95.45 | dense_tbl_pct=100.0 | two_tbl_split_pct=100.0 | div_rec_pct=100.0 | fp_pct=0.0
+[2026-12-22 18:28:47] Epoch 003 | train_loss=0.3408 | pixel_f1_pct=70.64 | grid_exact_pct=100.0 | dense_tbl_pct=100.0 | two_tbl_split_pct=100.0 | div_rec_pct=100.0 | fp_pct=0.0
+[2026-12-22 18:35:02] Epoch 004 | train_loss=0.3347 | pixel_f1_pct=70.32 | grid_exact_pct=95.45 | dense_tbl_pct=100.0 | two_tbl_split_pct=100.0 | div_rec_pct=100.0 | fp_pct=0.0
+[2026-12-22 18:41:09] Epoch 005 | train_loss=0.3388 | pixel_f1_pct=70.6 | grid_exact_pct=95.45 | dense_tbl_pct=100.0 | two_tbl_split_pct=100.0 | div_rec_pct=100.0 | fp_pct=0.0
+[2026-12-22 18:47:12] Epoch 006 | train_loss=0.3293 | pixel_f1_pct=70.39 | grid_exact_pct=90.91 | dense_tbl_pct=100.0 | two_tbl_split_pct=100.0 | div_rec_pct=100.0 | fp_pct=0.0

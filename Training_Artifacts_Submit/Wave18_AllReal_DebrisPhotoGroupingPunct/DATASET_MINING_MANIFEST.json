@@ -1,0 +1,158 @@
+{
+  "datasets_used": [
+    "real",
+    "real1",
+    "real3",
+    "real4",
+    "real5",
+    "real6",
+    "real7",
+    "real8",
+    "real9",
+    "real10",
+    "real11"
+  ],
+  "01_Restoration_UNet": {
+    "per_dataset": {
+      "real": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real1": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real3": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real4": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real5": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real6": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real7": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real8": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real9": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real10": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      },
+      "real11": {
+        "train_pages": 5,
+        "val_pages": 2,
+        "test_pages": 2
+      }
+    },
+    "trainable_params_m": 16.9,
+    "train_patches": 165,
+    "val_patches": 44,
+    "test_patches": 44
+  },
+  "02_Visual_Asset_Net": {
+    "per_dataset": {
+      "real": {
+        "real_figures": 1,
+        "real_negatives": 428
+      },
+      "real1": {
+        "real_figures": 17,
+        "real_negatives": 248
+      },
+      "real3": {
+        "real_figures": 1,
+        "real_negatives": 236
+      },
+      "real4": {
+        "real_figures": 1,
+        "real_negatives": 266
+      },
+      "real5": {
+        "real_figures": 3,
+        "real_negatives": 264
+      },
+      "real6": {
+        "real_figures": 5,
+        "real_negatives": 434
+      },
+      "real7": {
+        "real_figures": 4,
+        "real_negatives": 310
+      },
+      "real8": {
+        "real_figures": 8,
+        "real_negatives": 267
+      },
+      "real9": {
+        "real_figures": 6,
+        "real_negatives": 270
+      },
+      "real10": {
+        "real_figures": 0,
+        "real_negatives": 410
+      },
+      "real11": {
+        "real_figures": 21,
+        "real_negatives": 497
+      }
+    },
+    "train_samples": 1390,
+    "val_samples": 380,
+    "test_samples": 380
+  },
+  "03_Table_Structure_Net": {
+    "train_pages": 353,
+    "val_pages": 95,
+    "test_pages": 101,
+    "cell_linebreak_pairs": 24000
+  },
+  "04_Typography_Net": {
+    "train_samples": 2800,
+    "val_samples": 680,
+    "test_samples": 680
+  },
+  "05_Document_Layout_Net": {
+    "orient_train": 1200,
+    "grouping_samples": 32000,
+    "indent_samples": 24000
+  },
+  "06_VietOCR_Camera_Specialist": {
+    "consensus_real_ocr": [
+      154,
+      22,
+      19
+    ],
+    "all_punct_contrastive_synth": [
+      680,
+      110,
+      110
+    ],
+    "vi_corpus": 386
+  }
+}

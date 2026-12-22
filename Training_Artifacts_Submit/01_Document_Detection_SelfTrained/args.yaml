@@ -1,0 +1,3 @@
+run_name: 01_Document_Detection_SelfTrained
+started_at: 2026-12-22 14:30:49
+class_names: ['background', 'document_page']

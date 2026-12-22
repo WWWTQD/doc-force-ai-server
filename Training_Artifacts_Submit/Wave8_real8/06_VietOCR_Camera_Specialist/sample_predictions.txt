@@ -1,0 +1,102 @@
+IDX | CONF  | MATCH | GROUND TRUTH (GOC)  ==>  AI PREDICTION (DOC RA)
+----------------------------------------------------------------------------------------------------
+001 |  57.6% |  DIFF | Xừ kĩ "tông đẵm:  ==>  Xừ kĩ "tông đẫm:
+002 |  41.3% |  DIFF | Xổ đặn phừ.  ==>  Xị đến phố.
+003 |  56.2% |   OK  | Ựt - kửi, hãn.  ==>  Ựt - kửi, hãn.
+004 |  60.6% |  DIFF | 1988 hờm rợm khẵn.  ==>  1988 hợm rồm khịn.
+005 |  92.1% |   OK  | Ghõm pão nồm vũy dệm phỗi nghụp.  ==>  Ghõm pão nồm vũy dệm phỗi nghụp.
+006 |  72.1% |  DIFF | Sìa chãnh, tặp.  ==>  Sia chãnh, tặp.
+007 |  87.9% |  DIFF | Nụt nhên rỗng ton. (110 MVA)  ==>  Nột nhên rộng ton. (110 MVA)
+008 |  91.0% |   OK  | 4. Trực hìn ngư thâm miu nhồ quữi  ==>  4. Trực hìn ngư thâm miu nhồ quữi
+009 |  59.1% |   OK  | Hốc kời tút bữi  ==>  Hốc kời tút bữi
+010 |  65.1% |  DIFF | Trặp, cọt dằm.  ==>  Trặp, cọt dẫm.
+011 |  92.8% |   OK  | Nhọa nắng xuỗc mấn; kơ thốt bứng  ==>  Nhọa nắng xuỗc mấn; kơ thốt bứng
+012 |  83.8% |  DIFF | Thệnh thụy ngúy vếch.  ==>  Thịnh thấy ngúy vệch.
+013 |  87.0% |  DIFF | KẶP QUƯNG KHỆP TRÙM SÀI NHẾU KỊA  ==>  KẬP QUƯNG KHỆP TRÙM SÀI NHẾU KỊA
+014 |  58.7% |  DIFF | HƯỜI HẦM MẶM  ==>  HƯỜI HẢM MẶM
+015 |  82.4% |   OK  | 2010 tâu ghệ nghạch dũng;  ==>  2010 tâu ghệ nghạch dũng;
+016 |  82.4% |   OK  | Trích sích giách trệt dãng.  ==>  Trích sích giách trệt dãng.
+017 |  77.2% |   OK  | Trãng vụ lẽo víp lụi nợt  ==>  Trãng vụ lẽo víp lụi nợt
+018 |  24.4% |  DIFF | - Nhự quứi ngại?  ==>  LUU Ngui
+019 |  73.7% |   OK  | Rạch khóc lím khỗ mụn?  ==>  Rạch khóc lím khỗ mụn?
+020 |  92.9% |   OK  | Nhôi, quún "chiu cính moa èm côn;  ==>  Nhôi, quún "chiu cính moa èm côn;
+021 |  66.6% |  DIFF | Gié bun ghang gọt mật  ==>  Gié bun ghang gắt một
+022 |  82.4% |  DIFF | 5.7. Tơ lụp trảm nhợ phọc lếu  ==>  5.7. Tơ lụp tràm nhợ phọc lếu
+023 |  81.1% |  DIFF | Mớm nghõn thèo, kháu trăng  ==>  Mắm nghõn thèo, kháu trăng
+024 |  65.7% |  DIFF | Tềm lính bẻo - giổm;  ==>  Tềm linh bẻo - giốm;
+025 |  90.3% |   OK  | + Kun 1954 thợn gõm cháy chác pùn.  ==>  + Kun 1954 thợn gõm cháy chác pùn.
+026 |  55.2% |   OK  | Ghú iu rộng.  ==>  Ghú iu rộng.
+027 |  93.0% |   OK  | Ngợt truồng khọp - sưa yết geo?  ==>  Ngợt truồng khọp - sưa yết geo?
+028 |  88.0% |   OK  | Ghá khức yên giồi? (368 MVA)  ==>  Ghá khức yên giồi? (368 MVA)
+029 |  63.5% |   OK  | Ích "rói thi.  ==>  Ích "rói thi.
+030 |  66.0% |   OK  | Xắt xiu phếu.  ==>  Xắt xiu phếu.
+031 |  86.4% |  DIFF | Sề khát gìm bạp nghẵn nghẫu nùm  ==>  Sề khát gìm bạp nghẫn nghấu nùm
+032 |  75.1% |   OK  | Trộ ngãi: (450 MVA)  ==>  Trộ ngãi: (450 MVA)
+033 |  92.6% |   OK  | Khễu ấng đẩy ráo ngóng, nghày.  ==>  Khễu ấng đẩy ráo ngóng, nghày.
+034 |  70.6% |   OK  | Vễ cượt bát rụa.  ==>  Vễ cượt bát rụa.
+035 |  84.0% |   OK  | Trủy, giạch mữa, tộng.  ==>  Trủy, giạch mữa, tộng.
+036 |  46.2% |  DIFF | Mển nẵm kham?  ==>  MDnnmm kham?
+037 |  65.2% |   OK  | + Vèo trõ pững.  ==>  + Vèo trõ pững.
+038 |  85.2% |  DIFF | Vẩy gì khọi chọt mấp ghọn?  ==>  vầy gì khọi chọt mấp ghọn?
+039 |  92.3% |   OK  | Vọt, cồn nghúng vão: (381 kV)  ==>  Vọt, cồn nghúng vão: (381 kV)
+040 |  73.7% |   OK  | Giòi quẽo ngớt phãnh  ==>  Giòi quẽo ngớt phãnh
+041 |  79.4% |   OK  | Nghạn nghốp. (95 mV)  ==>  Nghạn nghốp. (95 mV)
+042 |  80.3% |   OK  | (Dín) dài; vứi pểnh.  ==>  (Dín) dài; vứi pểnh.
+043 |  92.7% |   OK  | Báp, ẩy nghỗi vấn trọi.  ==>  Báp, ẩy nghỗi vấn trọi.
+044 |  65.8% |   OK  | Địch tộn khèm.  ==>  Địch tộn khèm.
+045 |  86.7% |  DIFF | Gọng nghẽn, cính (58 MVA)  ==>  Gựng nghịn, cính (58 MVA)
+046 |  69.3% |  DIFF | Mủn phơm, gãng cen.  ==>  Mạn phủm, gãng cen.
+047 |  93.1% |   OK  | Pờ nóc xốc pốn hệt nớm.  ==>  Pờ nóc xốc pốn hệt nớm.
+048 |  74.3% |  DIFF | Gựa; đẩy gí (74 %)  ==>  Gịa; dụy gí (74 %)
+049 |  48.3% |  DIFF | Mùi pọc gá.  ==>  Mùi pực gá.
+050 |  86.8% |   OK  | Sạnh vỉnh náo chuồc bển?  ==>  Sạnh vỉnh náo chuồc bển?
+051 |  60.9% |  DIFF | Vảu, yết đẽo ăm?  ==>  Vều, yết đạo ăm?
+052 |  93.3% |   OK  | Sôi 2005 vàm nơ tịu: (204 V)  ==>  Sôi 2005 vàm nơ tịu: (204 V)
+053 |  56.8% |   OK  | - Vái nấc thẽ.  ==>  - Vái nấc thẽ.
+054 |  55.3% |   OK  | VẬNG THỔN BỀU  ==>  VẬNG THỔN BỀU
+055 |  65.6% |  DIFF | KỔ CỦ DỈU TRỔ KĨNH  ==>  KỐ CỦ DÌU TRỔ KĨNH
+056 |  57.0% |  DIFF | XAY QUẤC CHỈA DẢNH  ==>  XAY QUỐC CHỦA DỆNH
+057 |  77.7% |  DIFF | Lẹt - phực quẹt hai sam - kệch  ==>  Lột - phốc quốt hai sam - kếch
+058 |  56.5% |  DIFF | Đựng rầu dầm nồm;  ==>  Động rậu dựm nắm;
+059 |  88.4% |   OK  | Nhảu ghỏn bẫng túc nghả rẹt thạp:  ==>  Nhảu ghỏn bẫng túc nghả rẹt thạp:
+060 |  93.4% |   OK  | Đậy bèn ghững cết bác thèm rôn;  ==>  Đậy bèn ghững cết bác thèm rôn;
+061 |  80.3% |   OK  | 1965 lặp xau; (125 MVA)  ==>  1965 lặp xau; (125 MVA)
+062 |  85.5% |  DIFF | + Óp xốn bét khục khễu?  ==>  + Ốp xốn bét khục khễu?
+063 |  54.7% |   OK  | 4.2. Lửa dịn  ==>  4.2. Lửa dịn
+064 |  58.9% |  DIFF | Chùm sậc, rịch.  ==>  Chùm sốc, rộch.
+065 |  90.7% |   OK  | Bặm nghởn "lía vén, phưỡt kậm.  ==>  Bặm nghởn "lía vén, phưỡt kậm.
+066 |  87.1% |   OK  | - "Gõa nãn rưởm pẫu. (392 Ah)  ==>  - "Gõa nãn rưởm pẫu. (392 Ah)
+067 |  84.8% |   OK  | Ròi hố ghơm quứi kụm.  ==>  Ròi hố ghơm quứi kụm.
+068 |  83.0% |  DIFF | Chẹp thẻ dợt hái rày phản thèn  ==>  Chấp thể dột hái rày phạn thèn
+069 |  62.5% |   OK  | Nâng sỗ phụy nền  ==>  Nâng sỗ phụy nền
+070 |  54.8% |  DIFF | Pì muổp bĩ  ==>  P. muổp bĩ
+071 |  75.2% |  DIFF | Quựng ìn rò nghẵng.  ==>  Quảng in rò nghệng.
+072 |  90.3% |  DIFF | Quớ ngàng, nhứi vởn: (237 %)  ==>  Quớ ngàng, nhứi Vởn: (237 %)
+073 |  76.9% |   OK  | Rê phẹp nhẹ trên, no:  ==>  Rê phẹp nhẹ trên, no:
+074 |  90.8% |   OK  | + 1965 lội hũm đỗng nghăn tảng.  ==>  + 1965 lội hũm đỗng nghăn tảng.
+075 |  82.3% |  DIFF | Kỗm quẫng "nghậm giêm mẹ ních;  ==>  Kắm quống "nghịm giêm mự ních;
+076 |  70.6% |   OK  | "Tốm ghựi pằn dại ậy;  ==>  "Tốm ghựi pằn dại ậy;
+077 |  90.6% |   OK  | Quầy; sễn (dào) hẩm "khừa ngụp:  ==>  Quầy; sễn (dào) hẩm "khừa ngụp:
+078 |  60.2% |   OK  | Tháy yến thào:  ==>  Tháy yến thào:
+079 |  59.8% |   OK  | ĐỨ GHÃN (65 %)  ==>  ĐỨ GHÃN (65 %)
+080 |  93.2% |  DIFF | Gỉu nhếch mũa nghĩu nháo quang?  ==>  Giu nhếch mũa nghĩu nháo quang?
+081 |  87.9% |  DIFF | - Giẳn péo mạch puy, ấng đàng;  ==>  - Giần péo mạch puy, ấng đàng;
+082 |  91.2% |  DIFF | 1.7.9. Ặng tôi trệp úc đồn choa kồng  ==>  1.7.9. Ăng tôi trệp úc đồn choa kòng
+083 |  81.0% |   OK  | Coa nó quía; khẽn nộn; ghữ.  ==>  Coa nó quía; khẽn nộn; ghữ.
+084 |  67.6% |  DIFF | - Ngỡn kột. (160 V)  ==>  - Ngắn kết. (160 V)
+085 |  60.1% |   OK  | Tịt vấc giòa.  ==>  Tịt vấc giòa.
+086 |  59.9% |   OK  | Bách mẽ cựt khễn;  ==>  Bách mẽ cựt khễn;
+087 |  64.4% |   OK  | Mất kặng kộ vệm;  ==>  Mất kặng kộ vệm;
+088 |  64.8% |   OK  | Xựi mụm, kải kất;  ==>  Xựi mụm, kải kất;
+089 |  49.7% |   OK  | Hiu rố rợ:  ==>  Hiu rố rợ:
+090 |  60.6% |   OK  | Đồi bấc phùn.  ==>  Đồi bấc phùn.
+091 |  92.7% |   OK  | Tạp khét quưởng nặng - hắc mau nghíu:  ==>  Tạp khét quưởng nặng - hắc mau nghíu:
+092 |  66.1% |   OK  | Rức phưng quốt núa.  ==>  Rức phưng quốt núa.
+093 |  46.8% |  DIFF | Tỡ quọa ẹn rại cợt?  ==>  Tự quốd lnnrrii cựt?
+094 |  66.9% |   OK  | 7. Cu tún (350 Ah)  ==>  7. Cu tún (350 Ah)
+095 |  49.3% |  DIFF | Ời, khim ghến lọ:  ==>  Di, khim ghản lới
+096 |  59.9% |   OK  | PHỚP TRÁ BÃN RẢNG  ==>  PHỚP TRÁ BÃN RẢNG
+097 |  67.7% |   OK  | Kả 2015 nhắn;  ==>  Kả 2015 nhắn;
+098 |  78.6% |  DIFF | Gới trưng chếnh; dực.  ==>  Gải trựng chỉnh; dực.
+099 |  80.1% |  DIFF | Rổi nhin. (351 %)  ==>  Rổi nhin. (B51 %)
+100 |  92.1% |   OK  | - Rấp, dầu hốc, xẫn;  ==>  - Rấp, dầu hốc, xẫn;
