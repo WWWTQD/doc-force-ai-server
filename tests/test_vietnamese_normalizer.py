@@ -64,3 +64,31 @@ def test_normalize_is_idempotent(monkeypatch, sample: str):
     once = normalize_vietnamese_text(sample)
     twice = normalize_vietnamese_text(once)
     assert twice == once
+
+
+def test_punctuation_list_markers_and_quotes():
+    from worker.vietnamese_normalizer import sanitize_punctuation_and_symbols, finalize_paragraph_punctuation
+
+    assert sanitize_punctuation_and_symbols("a! Ngành, nghề kinh doanh;") == "a) Ngành, nghề kinh doanh;"
+    assert sanitize_punctuation_and_symbols("b! Cổ đông sáng lập") == "b) Cổ đông sáng lập"
+    assert sanitize_punctuation_and_symbols("1.!! Doanh nghiệp phải thông báo") == "1. Doanh nghiệp phải thông báo"
+    assert sanitize_punctuation_and_symbols('Cuộc đời! Không? -! Có" đổi thay..!') == 'Cuộc đời "Không" - "Có" đổi thay..!'
+    assert sanitize_punctuation_and_symbols('Cuộc đời! Không" - "Có" đổi thay..!') == 'Cuộc đời "Không" - "Có" đổi thay..!'
+    assert (
+        finalize_paragraph_punctuation(
+            'Câu 5. Giải thích nhận định "Tiêu chuẩn ghi nhận doanh thu, chi phí gắn liền với tiêu chuẩn ghi nhận tài sản hoặc tiêu chuẩn ghi nhận nợ phải trả?'
+        )
+        == 'Câu 5. Giải thích nhận định "Tiêu chuẩn ghi nhận doanh thu, chi phí gắn liền với tiêu chuẩn ghi nhận tài sản hoặc tiêu chuẩn ghi nhận nợ phải trả"'
+    )
+    assert (
+        finalize_paragraph_punctuation(
+            'Câu 9. Giải thích nhận định? Mỗi nghiệp vụ kinh tế phát sinh đều ảnh hưởng đến ít nhất hai đối tượng trong cân bằng kế toán?'
+        )
+        == 'Câu 9. Giải thích nhận định "Mỗi nghiệp vụ kinh tế phát sinh đều ảnh hưởng đến ít nhất hai đối tượng trong cân bằng kế toán"'
+    )
+    assert (
+        finalize_paragraph_punctuation(
+            'Câu 10. Giải thích nhận định? Mỗi nghiệp vụ kinh tế phát sinh không bao giờ phá vỡ được tính cân bằng đã được xác lập".'
+        )
+        == 'Câu 10. Giải thích nhận định "Mỗi nghiệp vụ kinh tế phát sinh không bao giờ phá vỡ được tính cân bằng đã được xác lập".'
+    )

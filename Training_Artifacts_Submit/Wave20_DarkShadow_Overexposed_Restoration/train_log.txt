@@ -1,0 +1,14 @@
+=== DocForge Training Artifact Log: Wave20_DarkShadow_Overexposed_Restoration (2026-12-25 18:54:43) ===
+[2026-12-25 18:54:43] Epoch 000 | train_loss= | val_l1=0.06 | val_psnr_db=19.13 | val_ssim=0.904 | val_dark_psnr_db=19.24 | val_overexp_psnr_db=18.46 | bg_purity_pct=90.95 | stroke_clarity_pct=93.58
+[2026-12-25 18:59:33] Epoch 001 | train_loss=0.622 | val_l1=0.0343 | val_psnr_db=24.33 | val_ssim=0.9373 | val_dark_psnr_db=24.81 | val_overexp_psnr_db=21.62 | bg_purity_pct=96.72 | stroke_clarity_pct=89.65
+[2026-12-25 19:03:41] Epoch 002 | train_loss=0.5194 | val_l1=0.0337 | val_psnr_db=24.82 | val_ssim=0.9369 | val_dark_psnr_db=24.77 | val_overexp_psnr_db=21.51 | bg_purity_pct=96.4 | stroke_clarity_pct=88.68
+[2026-12-25 19:06:47] Epoch 003 | train_loss=0.4948 | val_l1=0.0324 | val_psnr_db=24.93 | val_ssim=0.9435 | val_dark_psnr_db=25.11 | val_overexp_psnr_db=20.89 | bg_purity_pct=96.89 | stroke_clarity_pct=89.53
+[2026-12-25 19:09:35] Epoch 004 | train_loss=0.4721 | val_l1=0.0302 | val_psnr_db=25.61 | val_ssim=0.9519 | val_dark_psnr_db=25.5 | val_overexp_psnr_db=22.48 | bg_purity_pct=96.52 | stroke_clarity_pct=92.72
+[2026-12-25 19:12:26] Epoch 005 | train_loss=0.4558 | val_l1=0.0285 | val_psnr_db=25.69 | val_ssim=0.9582 | val_dark_psnr_db=25.53 | val_overexp_psnr_db=22.31 | bg_purity_pct=96.97 | stroke_clarity_pct=94.08
+[2026-12-25 19:15:36] Epoch 006 | train_loss=0.4422 | val_l1=0.0284 | val_psnr_db=25.6 | val_ssim=0.9591 | val_dark_psnr_db=25.56 | val_overexp_psnr_db=21.99 | bg_purity_pct=97.14 | stroke_clarity_pct=95.6
+[2026-12-25 19:19:03] Epoch 007 | train_loss=0.4362 | val_l1=0.0285 | val_psnr_db=25.96 | val_ssim=0.9579 | val_dark_psnr_db=25.88 | val_overexp_psnr_db=22.67 | bg_purity_pct=96.6 | stroke_clarity_pct=93.75
+[2026-12-25 19:22:03] Epoch 008 | train_loss=0.4272 | val_l1=0.0272 | val_psnr_db=26.08 | val_ssim=0.961 | val_dark_psnr_db=25.9 | val_overexp_psnr_db=22.78 | bg_purity_pct=97.32 | stroke_clarity_pct=95.19
+[2026-12-25 19:24:40] Epoch 009 | train_loss=0.4185 | val_l1=0.0274 | val_psnr_db=26.11 | val_ssim=0.9595 | val_dark_psnr_db=26.0 | val_overexp_psnr_db=22.47 | bg_purity_pct=97.39 | stroke_clarity_pct=93.69
+[2026-12-25 19:27:16] Epoch 010 | train_loss=0.4156 | val_l1=0.0277 | val_psnr_db=26.11 | val_ssim=0.9573 | val_dark_psnr_db=26.03 | val_overexp_psnr_db=22.39 | bg_purity_pct=97.51 | stroke_clarity_pct=92.88
+[2026-12-25 19:29:50] Epoch 011 | train_loss=0.4144 | val_l1=0.0271 | val_psnr_db=26.16 | val_ssim=0.9617 | val_dark_psnr_db=25.88 | val_overexp_psnr_db=22.75 | bg_purity_pct=97.25 | stroke_clarity_pct=95.16
+[2026-12-25 19:32:29] Epoch 012 | train_loss=0.4116 | val_l1=0.027 | val_psnr_db=26.23 | val_ssim=0.9613 | val_dark_psnr_db=25.96 | val_overexp_psnr_db=22.75 | bg_purity_pct=97.37 | stroke_clarity_pct=94.64

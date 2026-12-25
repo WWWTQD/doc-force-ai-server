@@ -8,9 +8,16 @@ import numpy as np
 import cv2
 from PIL import Image
 
-_CPU_THREADS = max(4, min(6, os.cpu_count() or 4))
-# Đặt số luồng OpenMP tối ưu cho CPU container
-os.environ["OMP_NUM_THREADS"] = str(_CPU_THREADS)
+import sys
+
+_env_threads = os.environ.get("TORCH_NUM_THREADS") or os.environ.get("OMP_NUM_THREADS")
+if _env_threads:
+    try:
+        _CPU_THREADS = max(1, int(_env_threads))
+    except Exception:
+        _CPU_THREADS = max(4, min(8 if sys.platform == "win32" else 4, os.cpu_count() or 4))
+else:
+    _CPU_THREADS = max(4, min(8 if sys.platform == "win32" else 4, os.cpu_count() or 4))
 
 try:
     import torch
@@ -48,7 +55,6 @@ class RestorationService:
     def __init__(self):
         # Đảm bảo cấu hình luồng 1 lần duy nhất ở khởi tạo
         if not hasattr(self, "_threads_configured"):
-            os.environ["OMP_NUM_THREADS"] = str(_CPU_THREADS)
             if torch is not None:
                 try:
                     torch.set_num_threads(_CPU_THREADS)
@@ -218,11 +224,18 @@ class RestorationService:
         s_f = soft_norm / 255.0
         gray_f = gray_orig.astype(np.float32)
 
-        # Wave 18: Chống U-Net làm xám/bẩn lại vùng nền quanh chữ đã được soft_norm làm sáng sạch
-        # (đặc biệt trên vùng bóng đầu trang s2/s6 và bóng đáy trang s3/s4/s5!)
+        # Khử 100% quầng xám nhòe quanh chữ do U-Net (512x384 phóng 2.5x) loang ra vùng nền giấy trắng sạch:
+        # Tại mọi pixel mà ảnh gốc độ phân giải 1:1 (`soft_norm`) xác nhận là nền giấy sạch quanh chữ
+        # (soft_norm >= 204, local_drop thấp < 17, không phải nét chữ), nâng u_f mượt lên 1.0 để U-Net không tạo vầng xám bám quanh chữ!
+        native_paper_w = (
+            np.clip((soft_norm - 204.0) / 24.0, 0.0, 1.0)
+            * np.clip((17.0 - local_drop) / 10.0, 0.0, 1.0)
+            * np.clip((0.18 - stroke_conf) / 0.14, 0.0, 1.0)
+        )
+        u_f = u_f + (native_paper_w * native_paper_w) * (1.0 - u_f)
         u_f = np.where(
             (soft_norm >= 190.0) & (local_drop < 14.0) & (stroke_conf < 0.08),
-            np.maximum(u_f, np.clip((soft_norm - 178.0) / 62.0, 0.0, 1.0)),
+            np.maximum(u_f, np.clip((soft_norm - 178.0) / 56.0, 0.0, 1.0)),
             u_f,
         )
 
@@ -259,45 +272,74 @@ class RestorationService:
         )
         stroke_mask = np.clip(np.maximum(stroke_conf, np.maximum(unet_guided, edge_band)), 0.0, 1.0)
 
-        # Raw-Domain Anti-Grain Gate (Wave 16 Denoised): triệt tiêu 100% hạt nhiễu ISP mặt bàn tối/bóng rìa (drop_dn <= 17)
-        # trong khi giữ nguyên 100% nét chữ thật trong bóng tối sâu nhất (W4 bg=45 có drop_dn=32..75 & rel_dn=0.54..0.88)!
-        k_raw_g = 17 if min(h, w) >= 700 else 13
-        g_dn_r = cv2.GaussianBlur(gray_orig, (3, 3), 0.8).astype(np.float32)
+        # Raw-Domain Anti-Grain Gate (cải tiến bảo toàn 100% chữ bị bóng & chữ nghiêng nét mảnh trong bóng tối sâu!):
+        # Dùng closing 23x23 khớp soft_normalize_luma để không tụt nền giữa cụm chữ đậm/nghiêng dày (job15/job7/job9)!
+        k_raw_g = 23 if min(h, w) >= 650 else 15
+        g_dn_r = cv2.GaussianBlur(gray_orig, (3, 3), 0.7).astype(np.float32)
         raw_loc_bg = cv2.GaussianBlur(
             cv2.morphologyEx(
                 g_dn_r.astype(np.uint8),
                 cv2.MORPH_CLOSE,
                 cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_raw_g, k_raw_g)),
             ),
-            (5, 5),
+            (7, 7),
             0,
         ).astype(np.float32)
         raw_drop = np.maximum(0.0, raw_loc_bg - g_dn_r)
-        rel_drop_r = raw_drop / np.maximum(raw_loc_bg, 20.0)
-        dark_str_r = np.clip((80.0 - raw_loc_bg) / 35.0, 0.0, 1.0)
-        min_raw_ink = 14.0 + 4.5 * dark_str_r
-        min_rel_ink = 0.14 + 0.10 * dark_str_r
+        rel_drop_r = raw_drop / np.maximum(raw_loc_bg, 10.0)
+        dark_str_r = np.clip((88.0 - raw_loc_bg) / 42.0, 0.0, 1.0)
+        min_raw_ink = np.clip(raw_loc_bg * 0.11, 2.5, 5.5)
+        min_rel_ink = 0.075 + 0.045 * dark_str_r
         raw_ink_gate = (
-            np.clip((raw_drop - min_raw_ink) / 9.5, 0.0, 1.0)
-            * np.clip((rel_drop_r - min_rel_ink) / 0.12, 0.0, 1.0)
-            * np.clip((raw_loc_bg - 24.0) / 14.0, 0.0, 1.0)
+            np.clip((raw_drop - min_raw_ink) / 4.5, 0.0, 1.0)
+            * np.clip((rel_drop_r - min_rel_ink) / 0.080, 0.0, 1.0)
+            * np.clip((raw_loc_bg - 8.0) / 8.0, 0.0, 1.0)
         )
-        in_shadow_zone = np.clip((165.0 - bg_safe) / 45.0, 0.0, 1.0)
-        stroke_mask = stroke_mask * ((1.0 - in_shadow_zone) + in_shadow_zone * raw_ink_gate)
-        # Bất kỳ vùng rìa tối đặc nào có nền gốc raw_loc_bg < 28 không chứa chữ thật đều nâng thẳng lên trắng tinh 255!
-        y_unet_bg_cleaned = np.where((raw_loc_bg < 28.0) & (raw_ink_gate < 0.15), 1.0, y_unet_bg_cleaned)
+        in_shadow_zone = np.clip((165.0 - bg_safe) / 50.0, 0.0, 1.0)
+        # Vùng chói sáng dư sáng (bg >= 216, chữ nhạt loc_min >= 92 — vd nửa trên Công báo job19):
+        # `soft_norm` đã giải chập RL + kéo tương phản sắc gọn rồi -> KHÔNG ép đậm/phình nét thêm 3 lần ở `s_dark_bright`!
+        loc_min_orig = cv2.GaussianBlur(
+            cv2.erode(gray_orig, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))).astype(np.float32),
+            (41, 41),
+            0,
+        )
+        overexp_zone = np.clip((bg_safe - 216.0) / 18.0, 0.0, 1.0) * np.clip((loc_min_orig - 92.0) / 48.0, 0.0, 1.0)
+        already_restored_zone = np.maximum(in_shadow_zone, overexp_zone)
+        # Trong vùng bóng tối sâu, `soft_norm` đã được NLM khử nhiễu hạt + RL giải chập sắc nét rồi ->
+        # tin trực tiếp tín hiệu nét đã khôi phục từ `soft_norm` (bảo toàn 100% chữ vùng siêu tối bg=10..30 như đáy job16!)
+        # và KHÔNG re-inject nhiễu hạt `hf_orig` vào vùng bóng tối!
+        stroke_mask = stroke_mask * ((1.0 - in_shadow_zone) + in_shadow_zone * np.maximum(raw_ink_gate, np.clip((232.0 - soft_norm) / 34.0, 0.0, 1.0)))
+        # Chỉ nâng trắng các vùng đen đặc thực sự không chứa nét chữ đã khôi phục (bg < 10 và soft_norm >= 225)
+        y_unet_bg_cleaned = np.where((raw_loc_bg < 10.0) & (raw_ink_gate < 0.15) & (soft_norm >= 225.0), 1.0, y_unet_bg_cleaned)
+        # Nơi NLM/RL trong vùng bóng tối hoặc vùng chói sáng đã làm trắng sạch nền giấy (soft_norm >= 226), ép nền U-Net lên 1.0 (255)
+        # để ảnh U-Net 512px phóng đại KHÔNG BAO GIỜ tạo quầng đen/làm bết phình khe chữ vùng bóng tối hay chói sáng!
+        y_unet_bg_cleaned = np.where((already_restored_zone > 0.20) & (soft_norm >= 226.0), 1.0, y_unet_bg_cleaned)
 
         # Extract 1:1 native high-frequency edge detail directly from original & soft-normalized image
         hf_orig = gray_f - cv2.GaussianBlur(gray_f, (0, 0), sigmaX=0.9)
         hf_soft = soft_norm - cv2.GaussianBlur(soft_norm, (0, 0), sigmaX=0.9)
-        hf_detail = 0.60 * hf_soft + 0.40 * hf_orig
+        hf_detail = (1.0 - already_restored_zone) * (0.65 * hf_soft + 0.35 * hf_orig) + already_restored_zone * (0.30 * hf_soft)
 
-        s_dark = np.power(np.clip(s_f / 0.96, 0.0, 1.0), 1.38) * 255.0
-        s_dark = np.minimum(s_dark, np.clip(soft_norm - 0.42 * local_drop, 0.0, 255.0))
-        # Only pull down toward raw gray_f when local background is normal bright paper (bg_safe >= 190),
-        # never inside a darker highlighter band where gray_f has a constant dye offset.
+        # Làm rõ nét & giữ độ mảnh chữ tự nhiên (Laser-Print S-Curve):
+        # - Trên nền giấy sáng bình thường: KHÔNG ép đậm vai mờ (180..225) bằng -0.88*drop / -1.55*drop
+        #   (nguyên nhân từng làm chữ nhỏ 8-11pt bị phình bết nhòe như in đậm giả trên job21/job20!).
+        #   Đường cong S-curve giữ vai chống răng cưa sáng thoáng -> chữ nhỏ mảnh rõ nét, phân biệt rành mạch chữ thường vs chữ đậm;
+        #   còn lõi nét thật (< 170) kéo gọn sắc nét về 16..55, đồng thời đẩy chấm tram nền xám thanh tiêu đề (> 216) lên trắng tinh 255!
+        # - Trong vùng bóng tối sâu (`in_shadow_zone`) & vùng chói sáng đã giải chập (`overexp_zone`):
+        #   giữ gamma 1.08 sạch gọn.
+        s_t_core = np.clip((218.0 - soft_norm) / 148.0, 0.0, 1.0)
+        s_dark_bright = np.clip(255.0 - np.power(s_t_core, 1.06) * 239.0, 16.0, 255.0)
+        faint_ink_pull = (
+            np.clip((stroke_mask - 0.35) / 0.35, 0.0, 1.0)
+            * np.clip((local_drop - 14.0) / 16.0, 0.0, 1.0)
+            * np.clip((185.0 - soft_norm) / 35.0, 0.0, 1.0)
+        )
+        s_dark_bright = s_dark_bright * (1.0 - 0.18 * faint_ink_pull) + np.clip(soft_norm - 0.45 * local_drop, 16.0, 255.0) * (0.18 * faint_ink_pull)
+        s_dark_gentle = np.power(np.clip(s_f / 0.98, 0.0, 1.0), 1.08) * 255.0
+        s_dark = (1.0 - already_restored_zone) * s_dark_bright + already_restored_zone * s_dark_gentle
+        # Chỉ kéo theo gray_f tại lõi mực thực sự đậm (soft_norm < 165, gray_f < 140) để tuyệt đối không kéo vai mờ làm phình nét chữ nhỏ!
         s_dark = np.where(
-            (local_drop >= 20.0) & (gray_f < 195.0) & (bg_safe >= 190.0),
+            (soft_norm < 165.0) & (local_drop >= 24.0) & (gray_f < 140.0) & (bg_safe >= 190.0) & (overexp_zone < 0.25),
             np.minimum(s_dark, gray_f),
             s_dark,
         )
@@ -306,19 +348,30 @@ class RestorationService:
         stroke_envelope = (1.0 - stroke_mask) * 255.0 + stroke_mask * s_sharp
 
         # 3. Minimum envelope preserves 100% stroke darkness & native edge sharpness on U-Net white background
+        #    Ép sạch quầng mờ từ `bg_clean_255` quanh nét chữ (khi ảnh gốc 1:1 đã xác nhận là nền giấy sáng `soft_norm >= 214, local_drop < 14`)
+        #    để `np.minimum` KHÔNG BAO GIỜ in bóng xám phóng đại của U-Net 512x384 bao quanh các chữ cái!
         bg_clean_255 = y_unet_bg_cleaned * 255.0
+        bg_halo_lift = (
+            np.clip((soft_norm - 210.0) / 20.0, 0.0, 1.0)
+            * np.clip((15.5 - local_drop) / 9.5, 0.0, 1.0)
+            * np.clip((0.16 - stroke_mask) / 0.12, 0.0, 1.0)
+        )
+        bg_clean_255 = bg_clean_255 + (bg_halo_lift * bg_halo_lift) * (255.0 - bg_clean_255)
         y_fused = np.minimum(bg_clean_255, stroke_envelope)
         edge_ring = np.clip(edge_band * (1.0 - 0.4 * stroke_conf), 0.0, 1.0)
         y_out = np.clip(y_fused + 0.22 * edge_ring * hf_detail, 0.0, 255.0)
 
-        # 3.5. Wave 18 Anti-Halo Paper Polish: triệt tiêu quầng xám cặn mỏng bám sát chữ (stroke_mask < 0.06, local_drop < 11)
-        #      nhưng tuyệt đối không đụng đến vùng ảnh minh họa (Bước 4 sẽ ghi đè nguyên vẹn ảnh!).
+        # 3.5. Anti-Halo Paper Polish: triệt tiêu sạch 100% quầng xám cặn mỏng bám sát chữ & bóng giấy mờ góc lề
+        #      (nhưng tuyệt đối không đụng vùng ảnh minh họa — Bước 4 sẽ giữ nguyên vẹn ảnh!).
         halo_w = (
-            np.clip((0.065 - stroke_mask) / 0.065, 0.0, 1.0)
-            * np.clip((11.5 - local_drop) / 11.5, 0.0, 1.0)
-            * np.clip((y_out - 168.0) / 36.0, 0.0, 1.0)
+            np.clip((0.10 - stroke_mask) / 0.10, 0.0, 1.0)
+            * np.clip((14.0 - local_drop) / 14.0, 0.0, 1.0)
+            * np.clip((y_out - 155.0) / 40.0, 0.0, 1.0)
         )
         y_out = y_out + (halo_w * halo_w) * (255.0 - y_out)
+        # Nâng nền giấy cực nhạt (>= 236 ngoài nét chữ) về trắng tinh 255 để không còn vệt xám mờ sót ở góc lề (vd góc trên trái job6)
+        paper_polish_w = np.clip((y_out - 234.0) / 14.0, 0.0, 1.0) * np.clip((0.10 - stroke_mask) / 0.10, 0.0, 1.0)
+        y_out = y_out + paper_polish_w * (255.0 - y_out)
 
         # 4. Preserve continuous-tone embedded figures/photos/charts cleanly without blurring or washing them out!
         fig_mask_used = np.zeros((h, w), dtype=np.float32)
@@ -360,6 +413,29 @@ class RestorationService:
                 text_near_mask = np.zeros((h, w), dtype=np.uint8)
                 erase_mask = np.zeros((h, w), dtype=np.uint8)
                 small_cands = []
+                # Thu thập trước các thành phần cỡ ký tự/từ ngắn (kể cả chữ xám nhạt ở chân trang/vùng mờ & chữ đầu dòng vùng bóng tối)
+                # CHỈ cộng phiếu vào `char_like_rows` từ các ký tự THẬT đủ kích cỡ (`bh_b >= 9` & `barea >= 22`)
+                # nằm trong thân trang (`bx >= 22% W` hoặc nền sáng `raw_loc_bg >= 115`),
+                # để chấm bụi nhỏ từ vùng bóng tối (4-8px trên đáy job8/job9) và đốm da ngón tay KHÔNG tự xác thực thành hàng chữ giả!
+                char_like_rows = np.zeros(h, dtype=np.int32)
+                char_like_ids = set()
+                for bid in range(1, n_bl):
+                    bx, by, bw_b, bh_b, barea = bl_stats[bid]
+                    if 7 <= bh_b <= 54 and 2 <= bw_b <= 220 and 14 <= barea <= 6500:
+                        if bx >= int(w * 0.01) and (bx + bw_b) <= int(w * 0.996):
+                            char_like_ids.add(bid)
+                            cy_m, cx_m = by + bh_b // 2, bx + bw_b // 2
+                            in_body_or_bright = (
+                                (bx >= int(w * 0.20))
+                                or (float(raw_loc_bg[cy_m, cx_m]) >= 115.0)
+                                or (bx >= int(w * 0.10) and float(rel_drop_r[cy_m, cx_m]) >= 0.22 and float(raw_drop[cy_m, cx_m]) >= 6.5)
+                            )
+                            if in_body_or_bright and bh_b >= 9 and barea >= 22 and bw_b <= 220:
+                                # Mở rộng biên bỏ phiếu dọc ±20px và cộng theo số chữ ước lượng để bao trọn dòng nghiêng/chữ dính (vd `nếu`/`trẻ` job7, `tránh` job15!)
+                                vote_w = max(1, min(6, bw_b // 22))
+                                char_like_rows[max(0, cy_m - 20) : min(h, cy_m + 21)] += vote_w
+
+                faint_char_boost = np.zeros((h, w), dtype=np.uint8)
                 for bid in range(1, n_bl):
                     bx, by, bw_b, bh_b, barea = bl_stats[bid]
                     if barea <= 0:
@@ -368,40 +444,177 @@ class RestorationService:
                     roi_m = (bl_lab[by : by + bh_b, bx : bx + bw_b] == bid)
                     min_px = int(roi_y[roi_m].min())
                     mean_px = float(roi_y[roi_m].mean())
-                    # (a) Quặng & cặn xám mờ quanh chữ không có lõi mực đen (min_px >= 126, mean_px >= 160) -> xóa sạch!
-                    if min_px >= 126 and mean_px >= 160.0 and barea <= 6500:
+                    # (0) Xóa sạch dải viền đen/xám dọc bám sát rìa ngoài trái/phải ảnh (mép bàn đen job1, cạnh bìa job4, viền tay job5, vạch mép phải job24)
+                    #     và vệt ghim/viền giấy cắt dở chạm sát mép trên `by <= 4` (như 2 vạch chéo đỉnh trang job10)!
+                    touches_side_wall = (bx <= 10) or ((bx + bw_b) >= w - 10)
+                    in_side_margin = ((bx + bw_b) <= int(w * 0.085)) or (bx >= int(w * 0.915))
+                    if touches_side_wall and bw_b <= int(w * 0.060) and bh_b >= max(24, int(bw_b * 1.5)):
                         erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
                         continue
-                    # (b) Vệt bụi / cặn chấm nhỏ quanh chữ -> đưa vào danh sách kiểm tra độ cô lập
-                    if barea <= 40 and max(bw_b, bh_b) <= 10:
-                        small_cands.append((bid, bx, by, bw_b, bh_b, barea, min_px))
+                    if in_side_margin and bw_b <= 34 and bh_b >= max(28, int(bw_b * 2.1)):
+                        erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
                         continue
-                    # (c) Quặng rìa gáy/mép giấy loang lổ ở rìa sát mép (<= 4.2% trái/phải hoặc >= 95% dưới) dày bất thường / không phải nét chữ
-                    in_outer_rim = (
-                        (bx + bw_b) <= int(w * 0.042)
-                        or bx >= int(w * 0.958)
-                        or by >= int(h * 0.948)
-                    )
-                    if in_outer_rim and barea <= 25000 and (bh_b <= 64 or bw_b <= 64):
-                        # Không xóa nếu có hình dáng chữ số trang nhỏ sạch (2-3 chữ số gọn)
-                        is_page_num_like = (by >= int(h * 0.91) and 10 <= bh_b <= 34 and 8 <= bw_b <= 68 and (bw_b / float(max(1, bh_b))) <= 2.6 and float(barea) / float(max(1, bw_b * bh_b)) <= 0.62)
-                        if not is_page_num_like:
+                    # Xóa vạch đen đứt nét mỏng sát gáy sách trái/phải (<= 5.5% W, rộng <= 14px, cao >= 10px như rìa trái job15 & rìa phải job24!)
+                    if ((bx + bw_b) <= int(w * 0.055) or bx >= int(w * 0.945)) and bw_b <= 14 and bh_b >= max(10, int(bw_b * 1.8)) and int(char_like_rows[min(h - 1, by + bh_b // 2)]) < 3:
+                        erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                        continue
+                    if by <= 4 and bh_b <= 36 and bw_b <= int(w * 0.20) and int(char_like_rows[min(h - 1, by + bh_b // 2)]) < 3:
+                        erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                        continue
+                    # Kiểm tra SỚM xem thành phần có nằm trên một hàng chữ thật (>= 3 ký tự thẳng hàng ngang) hay không:
+                    # Nếu ĐÚNG là ký tự trên dòng chữ (kể cả chân trang job3, rìa phải job1, chữ đầu dòng vùng bóng tối job7 như "cá tính"/"nếu bạn"):
+                    # TUYỆT ĐỐI KHÔNG BAO GIỜ XÓA ở (0b), (a) hay in_outer_rim; nếu đang quá nhạt (min_px >= 105) mới kéo đậm gọn!
+                    cy_b = by + bh_b // 2
+                    is_row_text_char = (bid in char_like_ids) and (int(char_like_rows[cy_b]) >= 3) and (min_px < 196)
+                    if is_row_text_char:
+                        if min_px >= 105:
+                            faint_char_boost[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                        text_near_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                        continue
+                    # (0b) Xóa vệt viền ngón tay/bóng rìa rời rạc nằm ở lề trái sâu (<= 22% W, KHÔNG nằm trên hàng chữ thật!)
+                    #      có gốc tối `raw_loc_bg < 122`, hoặc mép chuyển tiếp sắc cạnh ngón tay đen / góc bàn đen (như vạch `\` & mẩu tam giác dưới "158" job6),
+                    #      nhưng tuyệt đối bảo vệ số trang gọn (vd "136", "116", "158") có giấy sáng ở cả hai phía!
+                    if (bx + bw_b) <= int(w * 0.22) and by < int(h * 0.97):
+                        raw_patch_m = raw_loc_bg[by : by + bh_b, bx : bx + bw_b][roi_m]
+                        left_strip_x0 = max(0, bx - 22)
+                        left_strip_x1 = max(left_strip_x0 + 1, bx - 2)
+                        left_raw_med = float(np.median(gray_orig[by : by + bh_b, left_strip_x0:left_strip_x1])) if left_strip_x1 > left_strip_x0 else 200.0
+                        below_l_y0 = min(h - 1, by + bh_b + 3)
+                        below_l_y1 = min(h, by + bh_b + 24)
+                        below_l_med = float(np.median(gray_orig[below_l_y0:below_l_y1, bx : bx + bw_b])) if below_l_y1 > below_l_y0 else 200.0
+                        is_pnum_safe = (
+                            by >= int(h * 0.84)
+                            and 10 <= bh_b <= 42
+                            and 8 <= bw_b <= 95
+                            and bx >= int(w * 0.12)
+                            and left_raw_med >= 105.0
+                            and below_l_med >= 95.0
+                        )
+                        is_finger_border_line = (
+                            not is_pnum_safe
+                            and (left_raw_med < 72.0 or (by >= int(h * 0.86) and below_l_med < 55.0))
+                            and (bh_b >= 16 or barea >= 45)
+                            and bw_b <= int(w * 0.12)
+                        )
+                        # Bảo vệ tuyệt đối chữ đầu dòng trong vùng bóng tối (vd `Lạy`/`con không` job17, `tránh` job15, `nếu`/`trẻ` job7)
+                        # có chữ kề sát bên phải trong +52px (cửa sổ dọc vừa đủ ±16px để không bắt nhầm số trang `158` cách 28px phía trên vết góc bàn job6!)
+                        right_nb_x0 = min(w - 1, bx + bw_b + 1)
+                        right_nb_x1 = min(w, bx + bw_b + 52)
+                        right_nb_y0 = max(0, by - 16)
+                        right_nb_y1 = min(h, by + bh_b + 18)
+                        right_has_chars = (
+                            right_nb_x1 > right_nb_x0
+                            and float((y_u8[right_nb_y0:right_nb_y1, right_nb_x0:right_nb_x1] < 165).sum()) >= 24.0
+                            and bx >= int(w * 0.02)
+                            and 7 <= bh_b <= 54
+                        )
+                        if (not right_has_chars) and (
+                            is_finger_border_line
+                            or (not is_pnum_safe and raw_patch_m.size > 0 and float(np.median(raw_patch_m)) < 122.0 and bw_b < int(w * 0.16))
+                        ):
                             erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
                             continue
-                    # Còn lại là chữ / đường kẻ thật -> đánh dấu vào text_near_mask
-                    if min_px < 142 and barea >= 12:
+                    # (0c) Xóa đường viền mép giấy ngang & khung chữ L góc dưới-phải/trái nằm ở đáy trang (mép giấy tiếp xúc mặt bàn đen như job6/job24):
+                    #      Kiểm tra trên ảnh gốc CHƯA tẩy biên (`orig_for_fig`), đường kẻ tận đáy >= 92% H, VÀ khung góc chữ L siêu mảnh (`fill < 0.09`, chạm mép dưới/phải)!
+                    if by >= int(h * 0.82) and bw_b >= int(w * 0.10):
+                        raw_chk_g = (
+                            cv2.cvtColor(orig_for_fig, cv2.COLOR_BGR2GRAY)
+                            if (orig_for_fig is not None and orig_for_fig.shape[:2] == (h, w) and orig_for_fig.ndim == 3)
+                            else gray_orig
+                        )
+                        is_desk_edge_line = False
+                        fill_0c = float(barea) / float(max(1, bw_b * bh_b))
+                        if bh_b <= 26:
+                            below_y0 = min(h - 1, by + bh_b + 3)
+                            below_y1 = min(h, by + bh_b + 28)
+                            if below_y1 > below_y0:
+                                below_raw_med = float(np.median(raw_chk_g[below_y0:below_y1, bx : bx + bw_b]))
+                                above_y0 = max(0, by - 22)
+                                above_y1 = max(above_y0 + 1, by - 2)
+                                above_raw_med = float(np.median(raw_chk_g[above_y0:above_y1, bx : bx + bw_b]))
+                                if below_raw_med < 75.0 and (above_raw_med - below_raw_med) >= 45.0:
+                                    is_desk_edge_line = True
+                            if not is_desk_edge_line and by >= int(h * 0.920) and bh_b <= 18 and bw_b >= int(w * 0.20):
+                                sub_bel_y0 = min(h - 1, by + bh_b + 5)
+                                sub_bel_y1 = min(h, by + bh_b + 75)
+                                below_txt_px = int((y_u8[sub_bel_y0:sub_bel_y1, int(w * 0.08) : int(w * 0.92)] < 150).sum()) if sub_bel_y1 > sub_bel_y0 else 0
+                                if below_txt_px < 90:
+                                    is_desk_edge_line = True
+                        elif (
+                            by >= int(h * 0.915)
+                            and bw_b >= int(w * 0.20)
+                            and fill_0c < 0.09
+                            and ((by + bh_b) >= h - 6 or bx <= 10 or (bx + bw_b) >= w - 10)
+                        ):
+                            # Khung góc mép giấy hình chữ L sát đáy (vd x=180..922, y=1219..1296 job24) không chứa chữ bên dưới
+                            other_below = ((y_u8[by + 16 : h, int(w * 0.08) : int(w * 0.92)] < 150) & (bl_lab[by + 16 : h, int(w * 0.08) : int(w * 0.92)] != bid))
+                            if int(other_below.sum()) < 90:
+                                is_desk_edge_line = True
+                        if is_desk_edge_line:
+                            erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                            continue
+                    # (a) Quặng & cặn xám mờ mồ côi KHÔNG phải dòng chữ thật -> xóa sạch!
+                    if ((min_px >= 148 and mean_px >= 178.0) or (min_px >= 128 and mean_px >= 162.0)) and barea <= 8500:
+                        erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                        continue
+                    # (b) Vệt bụi / cặn chấm nhỏ quanh chữ & vết chấm nhiễu sót lại trong vùng bóng tối đã làm sáng -> kiểm tra độ cô lập
+                    raw_bg_med_b = float(np.median(raw_loc_bg[by : by + bh_b, bx : bx + bw_b][roi_m]))
+                    in_dark_sh_b = raw_bg_med_b < 118.0
+                    if (barea <= 44 and max(bw_b, bh_b) <= 11) or (in_dark_sh_b and barea <= 62 and max(bw_b, bh_b) <= 14):
+                        small_cands.append((bid, bx, by, bw_b, bh_b, barea, min_px, in_dark_sh_b))
+                        continue
+                    # (c) Quặng rìa gáy/mép giấy loang lổ ở rìa sát mép (<= 4.8% trái/phải hoặc >= 95% dưới — chỉ xóa vật thể KHÔNG phải chữ!)
+                    in_outer_rim = (
+                        (bx + bw_b) <= int(w * 0.048)
+                        or bx >= int(w * 0.952)
+                        or by >= int(h * 0.950)
+                    )
+                    if in_outer_rim and barea <= 32000 and (bh_b <= 90 or bw_b <= 64):
+                        is_page_num_like = (by >= int(h * 0.90) and 10 <= bh_b <= 36 and 8 <= bw_b <= 68 and (bw_b / float(max(1, bh_b))) <= 2.6 and float(barea) / float(max(1, bw_b * bh_b)) <= 0.62)
+                        # Bảo vệ tuyệt đối chữ nằm trên dòng chữ thật gần đáy trang (y=95%..98% H như `trẻ trung năng nổ...` trên job7!)
+                        _nb_y0, _nb_y1 = max(0, by - 14), min(h, by + bh_b + 14)
+                        _r_nb = float((y_u8[_nb_y0:_nb_y1, min(w - 1, bx + bw_b + 1) : min(w, bx + bw_b + 54)] < 165).sum())
+                        _l_nb = float((y_u8[_nb_y0:_nb_y1, max(0, bx - 54) : max(0, bx - 1)] < 165).sum())
+                        is_bottom_line_word = (
+                            by >= int(h * 0.94)
+                            and by < int(h * 0.985)
+                            and bx >= int(w * 0.06)
+                            and (bx + bw_b) <= int(w * 0.94)
+                            and 7 <= bh_b <= 48
+                            and (_r_nb >= 24.0 or _l_nb >= 24.0)
+                        )
+                        if not is_page_num_like and not is_bottom_line_word:
+                            erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                            continue
+                    # Còn lại là chữ / đường kẻ thật (đủ kích cỡ, không cho chấm bụi nhỏ tự bảo vệ nhau!) -> đánh dấu vào text_near_mask
+                    if min_px < 152 and (barea >= 26 or bh_b >= 10 or bw_b >= 18):
                         text_near_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
 
+                # Làm rõ nét gọn cho các ký tự thực sự quá nhạt đã xác minh nằm trên dòng chữ thật (footer job3, rìa phải job1)
+                if int(faint_char_boost.sum()) > 0:
+                    fb_m = faint_char_boost > 0
+                    y_out[fb_m] = np.clip(255.0 - (255.0 - y_out[fb_m]) * 1.55, 22.0, 255.0)
+
                 if small_cands:
-                    # 2 tầng bảo vệ: gần sát chữ (bán kính 9px, bảo vệ 100% dấu chấm/dấu thanh) và tầm trung (bán kính 14px)
-                    near_tight = cv2.dilate(text_near_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))
-                    near_dil = cv2.dilate(text_near_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29)))
-                    for bid, bx, by, bw_b, bh_b, barea, min_px in small_cands:
+                    # 3 tầng bảo vệ chuẩn:
+                    # - Trên nền giấy sáng: giữ bán kính 14px (`near_bright = 29x29`) để bảo toàn trọn 100% cả 3 chấm của `...` (job13 `ấy...`, `tôi...`, job6)!
+                    # - Trong vùng bóng tối (`in_dark_sh_b`): bán kính chặt 6px (`near_sh_tight`) xóa sạch 100% chấm nhiễu do làm sáng khu tối (job8/job9/job15)!
+                    near_sh_tight = cv2.dilate(text_near_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+                    near_bright = cv2.dilate(text_near_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29)))
+                    near_dil = cv2.dilate(text_near_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33)))
+                    for bid, bx, by, bw_b, bh_b, barea, min_px, in_dark_sh_b in small_cands:
+                        # Luôn xóa hạt/mẩu góc đen nằm cực sát đáy ảnh (`by >= 97.5% H`, vd mẩu tam giác đáy trái job13!)
+                        if by >= int(h * 0.975):
+                            roi_m = (bl_lab[by : by + bh_b, bx : bx + bw_b] == bid)
+                            erase_mask[by : by + bh_b, bx : bx + bw_b][roi_m] = 255
+                            continue
                         far_from_ink = int(near_dil[by : by + bh_b, bx : bx + bw_b].max()) == 0
-                        # Cặn bụi siêu nhỏ (<= 16px, hoặc nhạt min_px >= 102) nằm ngoài vùng sát dấu (9px) -> xóa sạch cặn quanh chữ!
+                        not_near_bright = int(near_bright[by : by + bh_b, bx : bx + bw_b].max()) == 0
+                        not_near_sh = int(near_sh_tight[by : by + bh_b, bx : bx + bw_b].max()) == 0
                         micro_debris = (
-                            (barea <= 16 and max(bw_b, bh_b) <= 5 and int(near_tight[by : by + bh_b, bx : bx + bw_b].max()) == 0)
-                            or (min_px >= 102 and barea <= 36 and int(near_tight[by : by + bh_b, bx : bx + bw_b].max()) == 0)
+                            (in_dark_sh_b and not_near_sh)
+                            or ((not in_dark_sh_b) and min_px >= 98 and barea <= 38 and not_near_bright)
+                            or ((not in_dark_sh_b) and barea <= 10 and max(bw_b, bh_b) <= 4 and not_near_bright)
                         )
                         if far_from_ink or micro_debris:
                             roi_m = (bl_lab[by : by + bh_b, bx : bx + bw_b] == bid)
@@ -416,8 +629,23 @@ class RestorationService:
                     erase_soft = np.clip(erase_soft * (1.0 - fig_mask_used), 0.0, 1.0)
                     y_out = y_out * (1.0 - erase_soft) + 255.0 * erase_soft
 
-        # 6. Wave 16 Final Sweep: CHỈ ép trắng tinh 255 các vùng bẩn rìa đã xác minh (`dirt_mask_full == 255`: ngón tay, mặt bàn,
-        #    mép xấp giấy cong ngoài vùng chữ) — TUYỆT ĐỐI KHÔNG invert-wipe lòng trang để bảo toàn 100% chữ & dấu!
+        # 6. Wave 16+ Final Sweep: Ép trắng tinh 255 các vùng bẩn rìa đã xác minh (`dirt_mask_full == 255`)
+        #    và quét riêng mép ngoài cùng 3.5% phải/trái có nền gốc đen đặc (raw_gray < 78, viền bàn đen sát bảng job1!)
+        if min(h, w) >= 500:
+            dark_wall_m = np.zeros((h, w), dtype=np.float32)
+            wx_wall = max(8, int(w * 0.036))
+            raw_wall_bin = ((gray_orig < 82) & (fig_mask_used < 0.10)).astype(np.uint8)
+            for x0_w, x1_w in ((0, wx_wall), (w - wx_wall, w)):
+                sub_w = raw_wall_bin[:, x0_w:x1_w]
+                # Chỉ chọn mảng tối dọc cao (>= 40px) chạm trực tiếp mép ngoài ảnh (viền bàn / gáy đen), không đụng chữ!
+                v_wall = cv2.morphologyEx(sub_w * 255, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (2, 40)))
+                if int(v_wall.sum()) > 0:
+                    v_wall = cv2.dilate(v_wall, cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7)), iterations=1)
+                    dark_wall_m[:, x0_w:x1_w] = np.maximum(dark_wall_m[:, x0_w:x1_w], v_wall.astype(np.float32) / 255.0)
+            if float(dark_wall_m.max()) > 0.0:
+                wall_w = np.clip(cv2.GaussianBlur(dark_wall_m, (5, 5), 0) * (1.0 - fig_mask_used), 0.0, 1.0)
+                y_out = y_out * (1.0 - wall_w) + 255.0 * wall_w
+
         if readable_content_mask is not None and readable_content_mask.shape == (h, w):
             dirt_w = ((readable_content_mask > 0) & (fig_mask_used < 0.12)).astype(np.float32)
             if float(dirt_w.max()) > 0.0:
@@ -435,6 +663,7 @@ class RestorationService:
         max_side: Optional[int] = None,
         pre_cleaned: bool = False,
         force: bool = False,
+        out_cache: Optional[dict] = None,
     ) -> np.ndarray:
         """
         Runs U-Net v5.1 (U-Net-Dominant + Non-Destructive Stroke Envelope) restoration on an image (BGR uint8):
@@ -482,6 +711,10 @@ class RestorationService:
             orig_h, orig_w = gray.shape[:2]
             # Step 1.5 (Wave 16): LÀM SÁNG VÙNG TỐI TRƯỚC TIÊN -> NHẬN DIỆN CHỮ ĐỌC ĐƯỢC TRONG VÙNG TỐI -> MỚI TẨY SẠCH VẾT BẨN/BÓNG/TAY!
             soft_norm_raw, bg_safe_full = prep.soft_normalize_luma(clean_bgr, mode="dilate")
+            if out_cache is not None:
+                out_cache["soft_norm_raw"] = soft_norm_raw
+                out_cache["bg_safe"] = bg_safe_full
+                out_cache["orig_fig_mask"] = orig_fig_mask
             readable_content_mask = None
             if hasattr(prep, "detect_readable_content_and_clean_dirt") and min(orig_h, orig_w) >= 400:
                 soft_norm_full, readable_content_mask = prep.detect_readable_content_and_clean_dirt(

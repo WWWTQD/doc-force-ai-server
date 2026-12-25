@@ -1,0 +1,39 @@
+{
+  "baseline_val": {
+    "psnr_db": 19.13,
+    "ssim": 0.904,
+    "l1": 0.06,
+    "dark_psnr_db": 19.24,
+    "overexp_psnr_db": 18.46,
+    "bg_purity_pct": 90.95,
+    "stroke_clarity_pct": 93.58
+  },
+  "wave20_val": {
+    "psnr_db": 26.23,
+    "ssim": 0.9613,
+    "l1": 0.027,
+    "dark_psnr_db": 25.96,
+    "overexp_psnr_db": 22.75,
+    "bg_purity_pct": 97.37,
+    "stroke_clarity_pct": 94.64
+  },
+  "baseline_test": {
+    "psnr_db": 18.98,
+    "ssim": 0.8834,
+    "l1": 0.0617,
+    "dark_psnr_db": 19.53,
+    "overexp_psnr_db": 17.08,
+    "bg_purity_pct": 90.4,
+    "stroke_clarity_pct": 92.88
+  },
+  "wave20_test": {
+    "psnr_db": 25.57,
+    "ssim": 0.9471,
+    "l1": 0.0304,
+    "dark_psnr_db": 25.74,
+    "overexp_psnr_db": 21.09,
+    "bg_purity_pct": 97.22,
+    "stroke_clarity_pct": 92.14
+  },
+  "elapsed_sec": 2603.8
+}

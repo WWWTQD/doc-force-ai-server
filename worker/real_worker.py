@@ -406,10 +406,10 @@ def _process_ocr_job(job: dict, pipeline: ScanPipeline):
                 lease_token=lease_token,
             )
 
-            # 1. Bắt tờ giấy + nắn phẳng + xoay -> 2. Deskew/Denoise/Magic Color hoặc U-Net v5.1 -> 3. Layout + OCR
+            # 1. Bắt tờ giấy + nắn phẳng + xoay -> 2. Khôi phục & làm sạch ảnh -> 3. Layout + OCR
             LOG.info(
                 "  -> Scan tài liệu + %s + OCR...",
-                "U-Net v5.1 Hybrid" if job_options.get("useUnet") else "OpenCV Magic Enhance",
+                "AI Khôi phục ảnh chuyên sâu" if job_options.get("useUnet") else "Tiền xử lý cơ bản",
             )
             result = pipeline.process_bytes(
                 image_bytes,
@@ -606,6 +606,85 @@ def _try_fail(job_id: str, lease_token: str, error_code: str, error_message: str
         LOG.warning("  Không thể báo fail cho job %s: %s", job_id, exc)
 
 
+def _configure_windows_foreground_performance() -> None:
+    """
+    Chỉ áp dụng tạm thời trên Windows (bỏ qua hoàn toàn trên Docker/Linux):
+      1. Đặt mức ưu tiên tiến trình python.exe lên ABOVE_NORMAL để giữ mượt FE nhưng không bị hạ ưu tiên nền.
+      2. Tắt Windows 11 EcoQoS / Power Throttling (ProcessPowerThrottling) để CPU Intel Hybrid (Gen 12+)
+         không đẩy AI worker từ nhân mạnh (P-core) xuống nhân yếu (E-core) khi bạn chuyển sang trình duyệt FE.
+      3. Tắt QuickEdit Mode của cửa sổ Console hiện tại để lỡ click chuột vào vùng chữ cũng không treo log.
+    Mọi thiết lập chỉ tồn tại trong tiến trình này và tự mất hoàn toàn khi tắt worker.
+    """
+    if sys.platform != "win32":
+        return
+
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+        # 1. Nâng mức ưu tiên tiến trình lên ABOVE_NORMAL_PRIORITY_CLASS (0x00008000)
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.SetPriorityClass.restype = wintypes.BOOL
+        h_proc = kernel32.GetCurrentProcess()
+        prio_ok = bool(kernel32.SetPriorityClass(h_proc, 0x00008000))
+
+        # 2. Tắt EcoQoS / Power Throttling (ProcessPowerThrottling = 4, ExecutionSpeed = 0x1, State = 0)
+        class _ProcessPowerThrottlingState(ctypes.Structure):
+            _fields_ = [
+                ("Version", wintypes.ULONG),
+                ("ControlMask", wintypes.ULONG),
+                ("StateMask", wintypes.ULONG),
+            ]
+
+        eco_ok = False
+        try:
+            kernel32.SetProcessInformation.argtypes = [
+                wintypes.HANDLE,
+                ctypes.c_int,
+                ctypes.c_void_p,
+                wintypes.DWORD,
+            ]
+            kernel32.SetProcessInformation.restype = wintypes.BOOL
+            state = _ProcessPowerThrottlingState(Version=1, ControlMask=0x1, StateMask=0x0)
+            eco_ok = bool(
+                kernel32.SetProcessInformation(h_proc, 4, ctypes.byref(state), ctypes.sizeof(state))
+            )
+        except Exception:
+            eco_ok = False
+
+        # 3. Tắt QuickEdit Mode trên Console hiện tại (tránh treo print/log khi click nhầm)
+        quickedit_ok = False
+        try:
+            kernel32.GetStdHandle.argtypes = [wintypes.DWORD]
+            kernel32.GetStdHandle.restype = wintypes.HANDLE
+            kernel32.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+            kernel32.GetConsoleMode.restype = wintypes.BOOL
+            kernel32.SetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+            kernel32.SetConsoleMode.restype = wintypes.BOOL
+
+            h_in = kernel32.GetStdHandle(wintypes.DWORD(-10))  # STD_INPUT_HANDLE
+            invalid_handle = ctypes.c_void_p(-1).value
+            if h_in and h_in != invalid_handle:
+                mode = wintypes.DWORD(0)
+                if kernel32.GetConsoleMode(h_in, ctypes.byref(mode)):
+                    new_mode = (mode.value & ~0x0040) | 0x0080  # Clear QUICK_EDIT, set EXTENDED_FLAGS
+                    quickedit_ok = bool(kernel32.SetConsoleMode(h_in, new_mode))
+        except Exception:
+            quickedit_ok = False
+
+        LOG.info(
+            "✓ Windows Anti-Throttling đã bật (Priority=ABOVE_NORMAL:%s, EcoQoS=OFF:%s, QuickEdit=OFF:%s)",
+            "OK" if prio_ok else "SKIP",
+            "OK" if eco_ok else "SKIP",
+            "OK" if quickedit_ok else "N/A",
+        )
+    except Exception as exc:
+        LOG.debug("Bỏ qua cấu hình ưu tiên Windows: %s", exc)
+
+
 def main():
     print("╔══════════════════════════════════════╗", flush=True)
     print("║   Doc Forge — Real AI Worker v1.3    ║", flush=True)
@@ -617,6 +696,7 @@ def main():
     # Đảm bảo logging ra console không bị PaddleOCR đè level
     _configure_worker_logging(clear_file=True)
     LOG.info("Backend URL: %s | Worker ID: %s | Poll interval: %.0fs", BACKEND_URL, WORKER_INSTANCE_ID, POLL_INTERVAL)
+    _configure_windows_foreground_performance()
 
     # Khởi tạo sẵn DocumentRestorationUNet v5.1 trong RAM để sẵn sàng khi người dùng bật useUnet=true trên UI
     restoration_service = None

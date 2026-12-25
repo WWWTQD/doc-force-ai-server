@@ -428,6 +428,9 @@ class DocumentScanner:
                 if sc > best_score:
                     best_score = sc
                     best_rot = cand
+                # Khi hướng đầu tiên (vd 0°) đã đạt độ tin cậy rất cao (>= 0.92), chốt ngay không cần xoay kiểm tra thêm
+                if cand == candidates[0] and sc >= 0.92:
+                    break
             if best_score < 0.25:
                 for cand in (0, 90, 180, 270):
                     if cand in scores:

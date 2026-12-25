@@ -1,0 +1,18 @@
+run_name: Wave20_DarkShadow_Overexposed_Restoration
+started_at: 2026-12-25 18:54:43
+class_names: []
+arch: DocumentRestorationUNet
+wave: Wave20_DarkShadow_Overexposed
+params_total: 18218563
+params_trainable: 1091906
+patch_size: 192
+epochs: 12
+batch_size: 8
+lr: 0.00022
+pages_train: 40
+pages_val: 8
+pages_test: 8
+patches_train: 160
+patches_val: 32
+patches_test: 32
+device: cpu
